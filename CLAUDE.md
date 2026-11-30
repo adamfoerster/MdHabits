@@ -16,11 +16,11 @@ an append-only ledger rather than stored — this keeps the app resilient to man
 ```
 MdHabits/
 ├── androidApp/                  Android entry point (MainActivity, app Gradle module)
-│   └── build.gradle.kts         ← Android versionCode / versionName live here
+│   └── build.gradle.kts         ← versionCode / versionName derive from gradle.properties `app.version`
 ├── iosApp/                      iOS entry point (SwiftUI shell hosting Compose)
 │   └── iosApp.xcodeproj/        ← iOS MARKETING_VERSION / CURRENT_PROJECT_VERSION live here
 ├── desktopApp/                  Desktop entry point (Compose Desktop `main`, packaging)
-│   └── build.gradle.kts         ← Desktop `appVersion` lives here
+│   └── build.gradle.kts         ← Desktop `appVersion` derives from gradle.properties `app.version`
 ├── shared/                      All shared code (logic + Compose UI)
 │   └── src/
 │       ├── commonMain/kotlin/com/adamfoerster/mdhabits/
@@ -97,7 +97,7 @@ Do all of the following, in order, for any change to app behavior:
    (English, Portuguese, Spanish). The entry for the installed version is what the "What's new"
    popup shows once after an update, and what *Settings → About → Release notes* reopens.
    (A version without an entry shows no popup.)
-5. **Bump the version** on all platforms (see below). Keep Android and iOS in sync.
+5. **Bump the version**: `app.version` plus the iOS project (see below). `./gradlew verify` checks they agree.
 
 ### Versioning
 
@@ -108,20 +108,16 @@ Bump the version with every released change (the examples below start from `0.1.
 - **MINOR** (`0.1.0` → `0.2.0`): new feature, backward compatible.
 - **MAJOR** (`0.1.0` → `1.0.0`): breaking change / milestone.
 
-Update **both** platforms:
+The version lives in **one** place: `app.version` in `gradle.properties`. Android `versionName` /
+`versionCode` (`MAJOR*10000 + MINOR*100 + PATCH`, e.g. 0.30.1 -> 3001), the desktop package version and the
+generated `AppVersion` (`shared`) all derive from it. Xcode cannot read it, so update by hand, in **both**
+the Debug and Release configurations of `iosApp/iosApp.xcodeproj/project.pbxproj`:
 
-- **Android** — `androidApp/build.gradle.kts`:
-  - `versionName` → the new semver string (e.g. `"0.2.0"`).
-  - `versionCode` → increment by 1 (monotonic integer; never reuse).
-- **iOS** — `iosApp/iosApp.xcodeproj/project.pbxproj` (both the Debug and Release build
-  configurations of the app target):
-  - `MARKETING_VERSION` → the new semver string (matches Android `versionName`).
-  - `CURRENT_PROJECT_VERSION` → increment by 1 (matches Android `versionCode`).
+- `MARKETING_VERSION` -> the new semver string.
+- `CURRENT_PROJECT_VERSION` -> the same `MAJOR*10000 + MINOR*100 + PATCH` code.
 
-- **Desktop** — `desktopApp/build.gradle.kts`: `appVersion` → the new semver string.
-
-Keep the CHANGELOG.md heading, the `ReleaseNotes.kt` entry, `versionName`, `MARKETING_VERSION`, and desktop
-`appVersion` identical.
+`./gradlew verify` fails when `app.version`, the newest CHANGELOG.md heading, the newest `ReleaseNotes.kt`
+entry and the iOS project disagree.
 
 ## Build & run reference
 
@@ -131,6 +127,7 @@ Keep the CHANGELOG.md heading, the `ReleaseNotes.kt` entry, `versionName`, `MARK
 | Shared framework (Android) | `./gradlew :shared:assembleAndroidMain` |
 | Desktop app | `./gradlew :desktopApp:run` |
 | Windows installer (.exe) | `./gradlew :desktopApp:windowsExe` → `desktopApp/build/windows/` |
+| Full gate (version check + tests + compile checks) | `./gradlew verify` |
 | Desktop tests (JVM) | `./gradlew :shared:desktopTest` |
 | iOS compile check | `./gradlew :shared:compileKotlinIosSimulatorArm64` |
 | Shared tests (JVM host) | `./gradlew :shared:testAndroidHostTest` |

@@ -6,8 +6,7 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
-// Keep in sync with Android versionName and iOS MARKETING_VERSION (see CLAUDE.md).
-val appVersion = "0.30.0"
+val appVersion: String = providers.gradleProperty("app.version").get()
 
 dependencies {
     implementation(projects.shared)
@@ -17,7 +16,6 @@ dependencies {
 compose.desktop {
     application {
         mainClass = "com.adamfoerster.mdhabits.MainKt"
-        jvmArgs += "-Dmdhabits.version=$appVersion"
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb)

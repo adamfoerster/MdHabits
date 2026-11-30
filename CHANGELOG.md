@@ -5,6 +5,10 @@ All notable changes to MdHabits. Versions follow [Semantic Versioning](https://s
 The short, user-facing version of these notes is shown in the app (the "What's new" popup and
 *Settings → About → Release notes*) and lives in `ReleaseNotes.kt`.
 
+### 0.30.1 — One version number
+
+- The version now lives only in `gradle.properties` (`app.version`); Android `versionName`/`versionCode`, the desktop package and a generated `AppVersion` derive from it. `versionCode` switches to `MAJOR*10000+MINOR*100+PATCH` (41 -> 3001). New `./gradlew verify` gate: JVM tests, compile checks, and CHANGELOG / ReleaseNotes / iOS `MARKETING_VERSION` + `CURRENT_PROJECT_VERSION` agreement. Desktop Settings shows the version even when started without the packaging jvm argument.
+
 ### 0.30.0 — Monthly tasks
 
 - New `MONTHLY` frequency: a task done once per calendar month, any day. Home lists it under "This

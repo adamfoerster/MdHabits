@@ -7,6 +7,12 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// From app.version in gradle.properties; 0.30.1 becomes 3001 (MAJOR*10000 + MINOR*100 + PATCH).
+val appVersionName: String = providers.gradleProperty("app.version").get()
+val appVersionCode: Int = appVersionName.split(".").let { (major, minor, patch) ->
+    major.toInt() * 10_000 + minor.toInt() * 100 + patch.toInt()
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_11
@@ -34,8 +40,8 @@ android {
         applicationId = "com.adamfoerster.mdhabits"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 41
-        versionName = "0.30.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
     packaging {
         resources {

@@ -1,5 +1,6 @@
 package com.adamfoerster.mdhabits.platform
 
+import com.adamfoerster.mdhabits.AppVersion
 import com.adamfoerster.mdhabits.core.platform.AppInfo
 import com.adamfoerster.mdhabits.core.settings.AppSettings
 import com.adamfoerster.mdhabits.storage.VaultPicker
@@ -13,20 +14,16 @@ import javax.swing.JFileChooser
 import javax.swing.UIManager
 
 /**
- * The version comes from the `mdhabits.version` system property, which the `desktopApp` module
- * sets from its own version, so the value shown in Settings matches the packaged build.
+ * The version is the generated [AppVersion] (from `app.version` in gradle.properties), so it is
+ * shown even when the app is started without the packaging jvm arguments.
  */
 class DesktopAppInfo : AppInfo {
     override val version: String
-        get() = System.getProperty(VERSION_PROPERTY).orEmpty()
+        get() = AppVersion.NAME
 
     override val device: String
         get() = "${System.getProperty("os.name")} ${System.getProperty("os.version")} " +
             "(${System.getProperty("os.arch")}, Java ${System.getProperty("java.version")})"
-
-    companion object {
-        const val VERSION_PROPERTY = "mdhabits.version"
-    }
 }
 
 /** [AppSettings] backed by [java.util.prefs.Preferences] (registry on Windows, plist on macOS). */

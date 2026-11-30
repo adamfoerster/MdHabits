@@ -44,6 +44,16 @@ object ReleaseNotes {
 
     val all: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "0.30.1",
+            fixes = listOf(
+                LocalizedText(
+                    "The desktop app now always shows its version in Settings → About.",
+                    "O app para computador agora sempre mostra sua versão em Ajustes → Sobre.",
+                    "La app de escritorio ahora siempre muestra su versión en Ajustes → Acerca de.",
+                ),
+            ),
+        ),
+        ReleaseNote(
             version = "0.30.0",
             features = listOf(
                 LocalizedText(

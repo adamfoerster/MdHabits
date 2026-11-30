@@ -7,9 +7,9 @@
 | Modules | `:shared` (all logic + UI), `:androidApp`, `:desktopApp`, `iosApp/` (Xcode) |
 | Desktop target / source sets | `desktop` → `desktopMain`, `desktopTest`; also `androidHostTest`, `iosTest` |
 | Tests (fast) | `./gradlew :shared:desktopTest` |
-| **Gate** | `./gradlew :shared:testAndroidHostTest :shared:desktopTest :shared:assembleAndroidMain :desktopApp:compileKotlin` |
+| **Gate** | `./gradlew verify` (version agreement + `:shared:testAndroidHostTest :shared:desktopTest :shared:assembleAndroidMain :desktopApp:compileKotlin`) |
 | iOS checks | `:shared:compileKotlinIosSimulatorArm64`, `:shared:iosSimulatorArm64Test` — macOS only |
-| Version lives in | `androidApp/build.gradle.kts` (`versionName`, `versionCode` +1), `desktopApp/build.gradle.kts` (`appVersion`), `iosApp/iosApp.xcodeproj/project.pbxproj` (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` +1, Debug **and** Release) |
+| Version lives in | `gradle.properties` (`app.version`; Android code and desktop derive from it) and `iosApp/iosApp.xcodeproj/project.pbxproj` (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` = MAJOR*10000+MINOR*100+PATCH, Debug **and** Release) |
 | CHANGELOG style | `### X.Y.Z — Short title` + bullets, newest first (no `[Unreleased]`) |
 | In-app release notes | `shared/src/commonMain/kotlin/com/adamfoerster/mdhabits/core/releasenotes/ReleaseNotes.kt` (`ReleaseNotes.all`, newest first, EN/PT/ES) |
 | Strings | `core/i18n/Strings.kt` — **at the 255-param JVM limit**: reuse or nest a group before adding |
@@ -23,9 +23,9 @@
 | Site page | `../obsidian/90. Assets/reinoeterno.online/MdHabits - novidades.md` |
 
 ## Convergence backlog (gaps vs MDSUITE.md) — fix with `/refactor G<n>`
-- [ ] **G1** Version in 3 hand-edited places → single `app.version` in `gradle.properties` +
+- [x] **G1** Version in 3 hand-edited places → single `app.version` in `gradle.properties` +
       generated `AppVersion`, like MdBible/MdPrayer.
-- [ ] **G2** No `./gradlew verify` task → add one (tests + version/CHANGELOG/iOS agreement).
+- [x] **G2** No `./gradlew verify` task → add one (tests + version/CHANGELOG/iOS agreement).
 - [ ] **G3** MVVM screens → State/Action/Event + Root/Screen split (one feature per refactor).
 - [ ] **G4** Android release has no `signingConfig`/minify → read `mdhabits.*` Gradle properties.
 - [ ] **G5** Packages `ui/`, `storage/` → `feature/`, `core/data`, `core/designsystem` layout.

@@ -8,6 +8,39 @@ plugins {
     alias(libs.plugins.kotlinSerialization)
 }
 
+val appVersionName: String = providers.gradleProperty("app.version").get()
+val appVersionCode: Int = appVersionName.split(".").let { (major, minor, patch) ->
+    major.toInt() * 10_000 + minor.toInt() * 100 + patch.toInt()
+}
+
+/** Writes `app.version` into one generated file so common code can print it. */
+val generateAppVersion = tasks.register("generateAppVersion") {
+    val outputDir = layout.buildDirectory.dir("generated/version/kotlin")
+    val name = appVersionName
+    val code = appVersionCode
+
+    inputs.property("name", name)
+    inputs.property("code", code)
+    outputs.dir(outputDir)
+
+    doLast {
+        val file = outputDir.get().asFile.resolve("com/adamfoerster/mdhabits/AppVersion.kt")
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            package com.adamfoerster.mdhabits
+
+            /** Generated from `app.version` in gradle.properties. Do not edit. */
+            object AppVersion {
+                const val NAME: String = "$name"
+                const val CODE: Int = $code
+            }
+
+            """.trimIndent(),
+        )
+    }
+}
+
 kotlin {
     listOf(
         iosArm64(),
@@ -47,6 +80,9 @@ kotlin {
             dependencies {
                 implementation(libs.kotlinx.coroutines.swing)
             }
+        }
+        commonMain {
+            kotlin.srcDir(generateAppVersion)
         }
         commonMain.dependencies {
             implementation(libs.compose.runtime)
