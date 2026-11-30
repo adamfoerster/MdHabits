@@ -54,11 +54,11 @@ MdHabits/
 
 - **Layering:** `ui` → `domain` (usecases/repositories) → `data`. Nothing above the
   repository interfaces knows about files or Markdown.
-- **MVVM:** every screen is a `*Screen` composable + a `*ViewModel` (Koin-injected via
-  `koinViewModel()`), exposing a `StateFlow` of an immutable UI-state data class.
-  Screens are migrating to MVI (`State`/`Action`/`Event`; `*Root` holds the VM and observes one-off events via
-  `core/presentation/ObserveAsEvents`; `*Screen` takes `state` + `onAction`). Redeem is the reference (Theme, WeekReport, Review, Settings, Onboarding and Register are migrated too; Onboarding has no events, finishing navigates via `state.finished`). Events
-  are a `MutableSharedFlow` with no replay, so one emitted while the screen is off is dropped, not delivered late (Settings is the exception: its ViewModel waits for a collector before each emit, because its results follow an external activity; so does Diagnostics, whose report write can finish while the user is on another tab). Consequence: a sync/report toast that finished while the user was on another tab shows when they return to Settings.
+- **MVI:** every stateful screen is a `*Root` + `*Screen` pair over a Koin-injected `*ViewModel` (`koinViewModel()`) that exposes
+  `state: StateFlow<*State>`, `events: Flow<*Event>` and `onAction(*Action)`. `*Root` holds the VM, collects the state, observes
+  one-off events via `core/presentation/ObserveAsEvents` (toasts) and intercepts navigation actions; `*Screen` takes `state` + `onAction`
+  and knows no VM or Koin. Purely visual flags (open sheets, expanders) stay as `remember` in the Screen. Redeem is the reference; Onboarding has no events, finishing navigates via `state.finished`. Events
+  are a `MutableSharedFlow` with no replay, so one emitted while the screen is off is dropped, not delivered late (Home drops them too; Settings is the exception: its ViewModel waits for a collector before each emit, because its results follow an external activity; so does Diagnostics, whose report write can finish while the user is on another tab). Consequence: a sync/report toast that finished while the user was on another tab shows when they return to Settings.
 - **Points are derived** from the ledger: sum the `PointsEvent.delta` entries of the open weeks on
   top of the last closed week's `pointsAtWeekEnd` checkpoint (see `weekPoints` in `MarkdownWeekStore.kt`).
 - **Design system:** use the shared widgets and the `Paper`/`PaperFonts` tokens in
@@ -185,7 +185,7 @@ entry and the iOS project disagree.
   `WeekCalculator.monthGrid`) listing only weeks `PointsLedgerRepository.observeRecordedWeekIds`
   reports, and the week it opens (`WeekReportScreen`) only reads the ledger and that week's review.
   Editing stays on Home, which is always the current week — plus, under *Show previous days*
-  (`HomeUiState.pastDays`), the ended days of the weeks still open (`WeekCalculator.isPastClosing`
+  (`HomeState.pastDays`), the ended days of the weeks still open (`WeekCalculator.isPastClosing`
   and `isWeekClosed` both false), whose per-day tasks can be checked off late. Checking off an
   ended habit day reverses its `HABIT_MISS` charge, and unchecking one charges it right away
   (`CompleteTaskUseCase`).

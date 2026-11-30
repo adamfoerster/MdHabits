@@ -26,6 +26,7 @@ import com.adamfoerster.mdhabits.domain.usecase.ApplyPenaltyUseCase
 import com.adamfoerster.mdhabits.domain.usecase.CompleteTaskUseCase
 import com.adamfoerster.mdhabits.domain.usecase.PenalizeMissedHabitsUseCase
 import com.adamfoerster.mdhabits.domain.usecase.PenalizeMissedHabitsUseCase.Companion.missRefId
+import com.adamfoerster.mdhabits.ui.screens.home.HomeAction
 import com.adamfoerster.mdhabits.ui.screens.home.HomeViewModel
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DateTimeUnit
@@ -260,7 +261,7 @@ class HabitOnHomeTest : MainDispatcherTest() {
         assertEquals(-10, vm.state.value.balance)
 
         // Doing it today earns the points as any other task does.
-        vm.onToggleComplete(theHabit, completed = true)
+        vm.onAction(HomeAction.OnToggleTask(theHabit, true))
         assertEquals(-5, vm.state.value.balance)
         assertTrue(vm.state.value.todayTasks.single().completed)
     }

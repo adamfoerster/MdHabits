@@ -14,6 +14,7 @@ import com.adamfoerster.mdhabits.domain.model.completing
 import com.adamfoerster.mdhabits.domain.repository.PointsLedgerRepository
 import com.adamfoerster.mdhabits.domain.usecase.ApplyPenaltyUseCase
 import com.adamfoerster.mdhabits.domain.usecase.CompleteTaskUseCase
+import com.adamfoerster.mdhabits.ui.screens.home.HomeAction
 import com.adamfoerster.mdhabits.ui.screens.home.HomeViewModel
 import com.adamfoerster.mdhabits.ui.screens.home.pointsSign
 import kotlinx.coroutines.flow.first
@@ -121,7 +122,7 @@ class PastDaysTest : MainDispatcherTest() {
         // A plain daily task costs nothing when missed.
         assertFalse(yesterdayRows.single { it.task.id == "d1" }.missed)
 
-        vm.onTogglePastDay(floss, yesterday, completed = true)
+        vm.onAction(HomeAction.OnTogglePastDay(floss, yesterday, true))
         assertFalse(vm.state.value.pastDays.first().tasks.single { it.task.id == "h1" }.missed)
         // Today's row is never flagged: the day isn't over.
         assertFalse(vm.state.value.todayTasks.any { it.missed })
@@ -140,9 +141,9 @@ class PastDaysTest : MainDispatcherTest() {
         assertEquals("+", vm.state.value.todayTasks.single { it.task.id == "d1" }.pointsSign)
         assertEquals("−", vm.state.value.pastDays.first().tasks.single { it.task.id == "h1" }.pointsSign)
 
-        vm.onToggleComplete(floss, completed = true)
+        vm.onAction(HomeAction.OnToggleTask(floss, true))
         assertEquals("+", vm.state.value.todayTasks.single { it.task.id == "h1" }.pointsSign)
-        vm.onTogglePastDay(floss, yesterday, completed = true)
+        vm.onAction(HomeAction.OnTogglePastDay(floss, yesterday, true))
         assertEquals("+", vm.state.value.pastDays.first().tasks.single { it.task.id == "h1" }.pointsSign)
     }
 
@@ -156,7 +157,7 @@ class PastDaysTest : MainDispatcherTest() {
         keepHot(vm.state)
         val lastSunday = LocalDate(2026, 6, 28)
 
-        vm.onTogglePastDay(read, lastSunday, completed = true)
+        vm.onAction(HomeAction.OnTogglePastDay(read, lastSunday, true))
 
         assertEquals(listOf(lastSunday), tasks.observeInstances(wc.previousWeekId()).first().single().completedDates)
         assertEquals(2, ledger.currentBalance())
@@ -173,9 +174,9 @@ class PastDaysTest : MainDispatcherTest() {
         val vm = newViewModel(tasks)
         keepHot(vm.state)
 
-        vm.onToggleComplete(read, completed = true)
-        vm.onTogglePastDay(read, yesterday, completed = true)
-        vm.onTogglePastDay(read, yesterday, completed = false)
+        vm.onAction(HomeAction.OnToggleTask(read, true))
+        vm.onAction(HomeAction.OnTogglePastDay(read, yesterday, true))
+        vm.onAction(HomeAction.OnTogglePastDay(read, yesterday, false))
 
         val instance = tasks.observeInstances(wc.weekId()).first().single()
         assertEquals(listOf(today), instance.completedDates)
@@ -195,11 +196,11 @@ class PastDaysTest : MainDispatcherTest() {
         keepHot(vm.state)
         assertEquals(-4, ledger.currentBalance())
 
-        vm.onTogglePastDay(floss, yesterday, completed = true)
+        vm.onAction(HomeAction.OnTogglePastDay(floss, yesterday, true))
         // The charge is gone and the day earns its points like any completed day.
         assertEquals(4, ledger.currentBalance())
 
-        vm.onTogglePastDay(floss, yesterday, completed = false)
+        vm.onAction(HomeAction.OnTogglePastDay(floss, yesterday, false))
         assertEquals(-4, ledger.currentBalance())
 
         // The sweep sees the day as charged already and leaves it alone.

@@ -11,6 +11,7 @@ import com.adamfoerster.mdhabits.domain.model.Recurrence
 import com.adamfoerster.mdhabits.domain.model.Task
 import com.adamfoerster.mdhabits.domain.usecase.ApplyPenaltyUseCase
 import com.adamfoerster.mdhabits.domain.usecase.CompleteTaskUseCase
+import com.adamfoerster.mdhabits.ui.screens.home.HomeAction
 import com.adamfoerster.mdhabits.ui.screens.home.HomeViewModel
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek
@@ -107,8 +108,8 @@ class HomeSectionsTest : MainDispatcherTest() {
 
         val thursdayVm = newViewModel(tasks, ledger, iso = thursday)
         keepHot(thursdayVm.state)
-        thursdayVm.onToggleComplete(daily, completed = true)
-        thursdayVm.onToggleComplete(weekly, completed = true)
+        thursdayVm.onAction(HomeAction.OnToggleTask(daily, true))
+        thursdayVm.onAction(HomeAction.OnToggleTask(weekly, true))
         assertTrue(thursdayVm.state.value.todayTasks.first { it.task.id == "daily" }.completed)
 
         // The next day (same ISO week) the daily task is due again, but the weekly one stays done.
@@ -118,7 +119,7 @@ class HomeSectionsTest : MainDispatcherTest() {
         assertTrue(fridayVm.state.value.weeklyTasks.first { it.task.id == "weekly" }.completed)
 
         // Completing it again on Friday earns points for the new day.
-        fridayVm.onToggleComplete(daily, completed = true)
+        fridayVm.onAction(HomeAction.OnToggleTask(daily, true))
         assertTrue(fridayVm.state.value.todayTasks.first { it.task.id == "daily" }.completed)
         assertEquals(15, ledger.currentBalance())
     }

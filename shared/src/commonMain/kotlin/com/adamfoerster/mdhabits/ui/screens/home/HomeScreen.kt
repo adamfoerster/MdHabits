@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adamfoerster.mdhabits.core.datetime.WeekRange
 import com.adamfoerster.mdhabits.core.i18n.LocalStrings
 import com.adamfoerster.mdhabits.core.i18n.Strings
+import com.adamfoerster.mdhabits.core.presentation.ObserveAsEvents
 import com.adamfoerster.mdhabits.domain.model.PointsEvent
 import com.adamfoerster.mdhabits.domain.model.Recurrence
 import com.adamfoerster.mdhabits.ui.components.Chevron
@@ -58,7 +59,7 @@ import kotlinx.datetime.isoDayNumber
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun HomeScreen(
+fun HomeRoot(
     onOpenTheme: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenRedeem: () -> Unit,
@@ -68,13 +69,36 @@ fun HomeScreen(
 ) {
     val strings = LocalStrings.current
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val penalties by viewModel.penalties.collectAsStateWithLifecycle()
-    val recordedWeeks by viewModel.recordedWeekIds.collectAsStateWithLifecycle()
+    val toast = rememberToastState()
+
+    ObserveAsEvents(viewModel.events) { event ->
+        when (event) {
+            is HomeEvent.PointsEarned -> toast.show("+${event.points} ${strings.pointsWord} · ${event.title}")
+            is HomeEvent.PenaltyApplied -> toast.show("−${event.pointCost} ${strings.pointsWord} · ${event.name}")
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        HomeScreen(state) { action ->
+            when (action) {
+                HomeAction.OnThemeClick -> onOpenTheme()
+                HomeAction.OnSettingsClick -> onOpenSettings()
+                HomeAction.OnRedeemClick -> onOpenRedeem()
+                HomeAction.OnReviewClick -> onOpenReview()
+                is HomeAction.OnWeekSelect -> onOpenWeekReport(action.weekId)
+                else -> viewModel.onAction(action)
+            }
+        }
+        PaperToast(toast)
+    }
+}
+
+@Composable
+fun HomeScreen(state: HomeState, onAction: (HomeAction) -> Unit) {
+    val strings = LocalStrings.current
     var showPenalties by remember { mutableStateOf(false) }
     var showWeeks by remember { mutableStateOf(false) }
     var showPastDays by remember { mutableStateOf(false) }
-    var monthsAgo by remember { mutableStateOf(0) }
-    val toast = rememberToastState()
 
     Box(Modifier.fillMaxSize().background(Paper.bg)) {
         Column(
@@ -90,10 +114,10 @@ fun HomeScreen(
             Header(
                 state = state,
                 strings = strings,
-                onOpenTheme = onOpenTheme,
-                onOpenSettings = onOpenSettings,
+                onOpenTheme = { onAction(HomeAction.OnThemeClick) },
+                onOpenSettings = { onAction(HomeAction.OnSettingsClick) },
                 onOpenWeeks = {
-                    monthsAgo = 0
+                    onAction(HomeAction.OnWeekPickerOpen)
                     showWeeks = true
                 },
             )
@@ -123,7 +147,7 @@ fun HomeScreen(
                         .hardShadow(Paper.shadow, radius = 8, dy = 2f, dx = 2f)
                         .clip(RoundedCornerShape(8.dp))
                         .background(Paper.ink)
-                        .paperClick(onClick = onOpenRedeem),
+                        .paperClick { onAction(HomeAction.OnRedeemClick) },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
@@ -155,7 +179,7 @@ fun HomeScreen(
                 ).filter { it.second.isNotEmpty() }
                 sections.forEachIndexed { index, (label, rows) ->
                     TaskSectionLabel(label, topPadding = if (index == 0) 12 else 16)
-                    rows.forEach { row -> TaskRow(row, strings) { toggled -> onToggle(viewModel, toast, strings, row, toggled) } }
+                    rows.forEach { row -> TaskRow(row, strings) { toggled -> onAction(HomeAction.OnToggleTask(row.task, toggled)) } }
                 }
 
                 // Penalties applied this week, in the penalty colour so they never read as tasks.
@@ -192,8 +216,7 @@ fun HomeScreen(
                             )
                             pastDay.tasks.forEach { row ->
                                 TaskRow(row, strings) { toggled ->
-                                    viewModel.onTogglePastDay(row.task, date, toggled)
-                                    if (toggled) toast.show("+${row.task.points} ${strings.pointsWord} · ${row.task.title}")
+                                    onAction(HomeAction.OnTogglePastDay(row.task, date, toggled))
                                 }
                             }
                         }
@@ -209,7 +232,7 @@ fun HomeScreen(
                             .dashedBorder(radius = 12)
                             .clip(RoundedCornerShape(12.dp))
                             .background(Paper.inset)
-                            .paperClick(onClick = onOpenReview)
+                            .paperClick { onAction(HomeAction.OnReviewClick) }
                             .padding(horizontal = 16.dp, vertical = 15.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(13.dp),
@@ -224,53 +247,43 @@ fun HomeScreen(
                 }
             }
         }
-
-        PaperToast(toast)
     }
 
     if (showWeeks) {
-        // Recomputed whenever the month or the recorded weeks change; the picker itself is dumb.
-        val month = remember(monthsAgo, recordedWeeks) { viewModel.weekPicker(monthsAgo) }
-        WeekPickerSheet(
-            grid = month.grid,
-            canGoBack = month.canGoBack,
-            canGoForward = month.canGoForward,
-            onMonthChange = { delta -> monthsAgo = (monthsAgo + delta).coerceAtLeast(0) },
-            onSelectWeek = { weekId ->
-                showWeeks = false
-                onOpenWeekReport(weekId)
-            },
-            onDismiss = { showWeeks = false },
-        )
+        state.weekPicker?.let { month ->
+            WeekPickerSheet(
+                grid = month.grid,
+                canGoBack = month.canGoBack,
+                canGoForward = month.canGoForward,
+                onMonthChange = { delta -> onAction(HomeAction.OnWeekPickerMonthChange(delta)) },
+                onSelectWeek = { weekId ->
+                    showWeeks = false
+                    onAction(HomeAction.OnWeekPickerOpen)
+                    onAction(HomeAction.OnWeekSelect(weekId))
+                },
+                onDismiss = {
+                    showWeeks = false
+                    onAction(HomeAction.OnWeekPickerOpen)
+                },
+            )
+        }
     }
 
     if (showPenalties) {
         PenaltyListSheet(
-            penalties = penalties,
+            penalties = state.penalties,
             onDismiss = { showPenalties = false },
             onApply = { penalty ->
-                viewModel.onApplyPenalty(penalty)
+                onAction(HomeAction.OnApplyPenalty(penalty))
                 showPenalties = false
-                toast.show("−${penalty.pointCost} ${strings.pointsWord} · ${penalty.name}")
             },
         )
     }
 }
 
-private fun onToggle(
-    viewModel: HomeViewModel,
-    toast: com.adamfoerster.mdhabits.ui.components.ToastState,
-    strings: Strings,
-    row: HomeTaskRow,
-    completed: Boolean,
-) {
-    viewModel.onToggleComplete(row.task, completed)
-    if (completed) toast.show("+${row.task.points} ${strings.pointsWord} · ${row.task.title}")
-}
-
 @Composable
 private fun Header(
-    state: HomeUiState,
+    state: HomeState,
     strings: Strings,
     onOpenTheme: () -> Unit,
     onOpenSettings: () -> Unit,

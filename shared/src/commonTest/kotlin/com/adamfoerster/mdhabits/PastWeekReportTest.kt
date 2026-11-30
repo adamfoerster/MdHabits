@@ -19,6 +19,7 @@ import com.adamfoerster.mdhabits.domain.model.WeeklyReview
 import com.adamfoerster.mdhabits.domain.repository.PointsLedgerRepository
 import com.adamfoerster.mdhabits.domain.usecase.ApplyPenaltyUseCase
 import com.adamfoerster.mdhabits.domain.usecase.CompleteTaskUseCase
+import com.adamfoerster.mdhabits.ui.screens.home.HomeAction
 import com.adamfoerster.mdhabits.ui.screens.home.HomeViewModel
 import com.adamfoerster.mdhabits.ui.screens.report.WeekReportViewModel
 import kotlinx.coroutines.flow.first
@@ -240,19 +241,33 @@ class WeekPickerOnHomeTest : MainDispatcherTest() {
             syncHealth = disabledHealthSync(weekCalculator),
             healthLogRepository = InMemoryHealthLogRepository(),
         )
-        keepHot(vm.recordedWeekIds)
+        keepHot(vm.state)
 
         // July: only the current week has records, and there is no month after it to walk into.
-        val july = vm.weekPicker(monthsAgo = 0)
+        val july = vm.state.value.weekPicker!!
         assertEquals(2026 to 7, july.grid.year to july.grid.month)
         assertEquals(listOf("2026-W27"), july.grid.weeks.filter { it.hasRecords }.map { it.weekId })
         assertFalse(july.canGoForward)
         assertTrue(july.canGoBack)
 
         // May holds the oldest record, so the back arrow stops there.
-        val may = vm.weekPicker(monthsAgo = 2)
+        vm.onAction(HomeAction.OnWeekPickerMonthChange(+1))
+        vm.onAction(HomeAction.OnWeekPickerMonthChange(+1))
+        val may = vm.state.value.weekPicker!!
         assertEquals(listOf("2026-W22"), may.grid.weeks.filter { it.hasRecords }.map { it.weekId })
         assertTrue(may.canGoForward)
         assertFalse(may.canGoBack)
+
+        // Never past the current month, and opening the picker again starts back at it.
+        vm.onAction(HomeAction.OnWeekPickerMonthChange(-5))
+        vm.onAction(HomeAction.OnWeekPickerOpen)
+        val reopened = vm.state.value.weekPicker!!
+        assertEquals(2026 to 7, reopened.grid.year to reopened.grid.month)
+
+        // Dismissing or selecting sends the same reset, so the next open never paints a stale month.
+        vm.onAction(HomeAction.OnWeekPickerMonthChange(+1))
+        assertEquals(2026 to 6, vm.state.value.weekPicker!!.let { it.grid.year to it.grid.month })
+        vm.onAction(HomeAction.OnWeekPickerOpen)
+        assertEquals(2026 to 7, vm.state.value.weekPicker!!.let { it.grid.year to it.grid.month })
     }
 }

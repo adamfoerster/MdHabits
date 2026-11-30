@@ -15,7 +15,7 @@
 | Strings | `core/i18n/Strings.kt` — **at the 255-param JVM limit**: reuse or nest a group before adding |
 | Cache / writes | `storage/CachedVaultFileSystem` (memory + `NoteCacheStorage` snapshot, queued writes, `flush()`); `MarkdownWeekStore` owns `weeks/<weekId>.md`; `VaultWatcher` + `FolderStamps` |
 | Test fakes | `data/repo/InMemory*` repositories; for background-scope writes use `advanceTimeBy` + `runCurrent()` |
-| Presentation pattern | MVVM: `*Screen` + `*ViewModel` with a UI-state data class; Redeem, Theme, WeekReport, Review, Settings (+ Diagnostics), Onboarding and Register are MVI (`*State`/`*Action`/`*Event`, `ObserveAsEvents`), the other screens are still MVVM |
+| Presentation pattern | MVI everywhere (`*State`/`*Action`/`*Event`, `*Root` + `*Screen`, `ObserveAsEvents`) |
 | Android release | `./gradlew :androidApp:bundleRelease :androidApp:assembleRelease` → `androidApp/build/outputs/` |
 | Signing prefix | `mdhabits` (no `signingConfig` in the build yet → publisher signs with jarsigner/apksigner) |
 | Windows .exe | `./gradlew :desktopApp:windowsExe` → `desktopApp/build/windows/` (per-user install) |
@@ -26,8 +26,8 @@
 - [x] **G1** Version in 3 hand-edited places → single `app.version` in `gradle.properties` +
       generated `AppVersion`, like MdBible/MdPrayer.
 - [x] **G2** No `./gradlew verify` task → add one (tests + version/CHANGELOG/iOS agreement).
-- [ ] **G3** MVVM screens → State/Action/Event + Root/Screen split (one feature per refactor).
-      Progress: Redeem, Theme, WeekReport, Review, Settings (+ Diagnostics), Onboarding, Register done (pattern + `ObserveAsEvents` in `core/presentation`); Home remains.
+- [x] **G3** MVVM screens → State/Action/Event + Root/Screen split (one feature per refactor).
+      Progress: Redeem, Theme, WeekReport, Review, Settings (+ Diagnostics), Onboarding, Register, Home done (pattern + `ObserveAsEvents` in `core/presentation`); all screens done; HealthPrivacy is a static page without a ViewModel.
 - [ ] **G4** Android release has no `signingConfig`/minify → read `mdhabits.*` Gradle properties.
 - [ ] **G5** Packages `ui/`, `storage/` → `feature/`, `core/data`, `core/designsystem` layout.
 - [ ] **G6** CHANGELOG → Keep-a-Changelog form with `[Unreleased]`.

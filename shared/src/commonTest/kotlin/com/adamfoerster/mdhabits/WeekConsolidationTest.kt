@@ -18,6 +18,7 @@ import com.adamfoerster.mdhabits.domain.model.WeeklyReview
 import com.adamfoerster.mdhabits.domain.model.completing
 import com.adamfoerster.mdhabits.domain.usecase.ApplyPenaltyUseCase
 import com.adamfoerster.mdhabits.domain.usecase.CompleteTaskUseCase
+import com.adamfoerster.mdhabits.ui.screens.home.HomeAction
 import com.adamfoerster.mdhabits.ui.screens.home.HomeViewModel
 import com.adamfoerster.mdhabits.ui.screens.review.ReviewAction
 import com.adamfoerster.mdhabits.ui.screens.review.ReviewViewModel
@@ -161,7 +162,7 @@ class WeekFileReviewFlowTest : MainDispatcherTest() {
         assertTrue(vm.state.value.showReviewCta)
 
         // Anything that creates the week note hides the call to action.
-        vm.onToggleComplete(task, completed = true)
+        vm.onAction(HomeAction.OnToggleTask(task, true))
         assertTrue("weeks/2026-W27.md" in vault.files)
         assertFalse(vm.state.value.showReviewCta)
     }

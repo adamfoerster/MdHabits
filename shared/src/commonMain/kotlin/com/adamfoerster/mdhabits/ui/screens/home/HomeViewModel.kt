@@ -22,9 +22,13 @@ import com.adamfoerster.mdhabits.domain.usecase.CompleteTaskUseCase
 import com.adamfoerster.mdhabits.domain.usecase.PenalizeMissedHabitsUseCase
 import com.adamfoerster.mdhabits.domain.usecase.SyncHealthUseCase
 import com.adamfoerster.mdhabits.domain.usecase.SyncMdPrayerUseCase
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
@@ -75,7 +79,7 @@ private data class HomeSources(
     val everCompleted: Set<String>,
 )
 
-data class HomeUiState(
+data class HomeState(
     val weekNumber: Int = 0,
     val range: WeekRange? = null,
     val themeName: String = "",
@@ -104,9 +108,34 @@ data class HomeUiState(
      * late. A closed week (its final balance written into its note) is settled and never listed.
      */
     val pastDays: List<HomePastDay> = emptyList(),
+    /** The penalties the penalty sheet lists. */
+    val penalties: List<Penalty> = emptyList(),
+    /** The week picker's current month; null until the recorded weeks have been read. */
+    val weekPicker: WeekPickerMonth? = null,
     val loading: Boolean = true,
 ) {
     val allTasks: List<HomeTaskRow> get() = todayTasks + weeklyTasks + monthlyTasks + adhocTasks
+}
+
+sealed interface HomeAction {
+    data class OnToggleTask(val task: Task, val completed: Boolean) : HomeAction
+    data class OnTogglePastDay(val task: Task, val day: LocalDate, val completed: Boolean) : HomeAction
+    data class OnApplyPenalty(val penalty: Penalty) : HomeAction
+    /** Opening the picker always starts at the current month. */
+    data object OnWeekPickerOpen : HomeAction
+    data class OnWeekPickerMonthChange(val delta: Int) : HomeAction
+
+    // Navigation: intercepted by HomeRoot, no-ops in the ViewModel.
+    data object OnThemeClick : HomeAction
+    data object OnSettingsClick : HomeAction
+    data object OnRedeemClick : HomeAction
+    data object OnReviewClick : HomeAction
+    data class OnWeekSelect(val weekId: String) : HomeAction
+}
+
+sealed interface HomeEvent {
+    data class PointsEarned(val title: String, val points: Int) : HomeEvent
+    data class PenaltyApplied(val name: String, val pointCost: Int) : HomeEvent
 }
 
 class HomeViewModel(
@@ -124,7 +153,7 @@ class HomeViewModel(
     healthLogRepository: HealthLogRepository,
 ) : ViewModel() {
 
-    val weekId: String = weekCalculator.weekId()
+    private val weekId: String = weekCalculator.weekId()
     private val previousWeekId: String = weekCalculator.previousWeekId()
     private val year = weekCalculator.today().year
 
@@ -140,7 +169,7 @@ class HomeViewModel(
         }
     }
 
-    val state: StateFlow<HomeUiState> = combine(
+    private val content: Flow<HomeState> = combine(
         combine(
             taskRepository.observeTasks(activeOnly = true),
             taskRepository.observeInstances(weekId),
@@ -212,7 +241,7 @@ class HomeViewModel(
             it.task.recurrence == Recurrence.ADHOC && (!it.completed || instanceByTask[it.task.id]?.completed == true)
         }
         val weekEvents = ledgerRepository.eventsForWeek(weekId)
-        HomeUiState(
+        HomeState(
             weekNumber = weekNumber,
             range = weekCalculator.rangeOf(),
             themeName = theme?.name.orEmpty(),
@@ -235,21 +264,35 @@ class HomeViewModel(
             pastDays = pastDays,
             loading = false,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+    }
 
-    val penalties: StateFlow<List<Penalty>> = penaltyRepository.observePenalties()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    private val penalties: Flow<List<Penalty>> = penaltyRepository.observePenalties()
 
     /** The weeks the journal has a note for — the only ones the week picker lets through. */
-    val recordedWeekIds: StateFlow<List<String>> = ledgerRepository.observeRecordedWeekIds()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    private val recordedWeekIds: Flow<List<String>> = ledgerRepository.observeRecordedWeekIds()
+
+    private val monthsAgo = MutableStateFlow(0)
+
+    private val pickerFlow: Flow<WeekPickerMonth> = combine(
+        recordedWeekIds.onStart { emit(emptyList()) },
+        monthsAgo,
+    ) { recorded, months -> weekPickerMonth(recorded.toSet(), months) }
+
+    val state: StateFlow<HomeState> = combine(
+        content.onStart { emit(HomeState()) },
+        penalties.onStart { emit(emptyList()) },
+        pickerFlow,
+    ) { s, p, w -> s.copy(penalties = p, weekPicker = w) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState())
+
+    private val _events = MutableSharedFlow<HomeEvent>()
+    val events: Flow<HomeEvent> = _events
 
     /**
      * The picker's calendar for the month [monthsAgo] months back. Forward stops at the current
      * month, back at the oldest recorded week, so the arrows never wander into empty calendars.
      */
-    fun weekPicker(monthsAgo: Int): WeekPickerMonth {
-        val recorded = recordedWeekIds.value.toSet()
+    private fun weekPickerMonth(recorded: Set<String>, monthsAgo: Int): WeekPickerMonth {
         val grid = weekCalculator.monthGrid(monthsAgo, recorded)
         val firstShownWeekId = grid.weeks.firstOrNull()?.weekId
         return WeekPickerMonth(
@@ -276,16 +319,35 @@ class HomeViewModel(
             .toList()
     }
 
-    fun onToggleComplete(task: Task, completed: Boolean) = viewModelScope.launch {
+    fun onAction(action: HomeAction) {
+        when (action) {
+            is HomeAction.OnToggleTask -> onToggleComplete(action.task, action.completed)
+            is HomeAction.OnTogglePastDay -> onTogglePastDay(action.task, action.day, action.completed)
+            is HomeAction.OnApplyPenalty -> onApplyPenalty(action.penalty)
+            HomeAction.OnWeekPickerOpen -> monthsAgo.value = 0
+            is HomeAction.OnWeekPickerMonthChange ->
+                monthsAgo.value = (monthsAgo.value + action.delta).coerceAtLeast(0)
+            HomeAction.OnThemeClick,
+            HomeAction.OnSettingsClick,
+            HomeAction.OnRedeemClick,
+            HomeAction.OnReviewClick,
+            is HomeAction.OnWeekSelect -> Unit
+        }
+    }
+
+    private fun onToggleComplete(task: Task, completed: Boolean) = viewModelScope.launch {
+        if (completed) _events.emit(HomeEvent.PointsEarned(task.title, task.points))
         completeTask(task, weekId, completed)
     }
 
     /** Checks off (or undoes) a per-day task for an earlier day of a week still open. */
-    fun onTogglePastDay(task: Task, day: LocalDate, completed: Boolean) = viewModelScope.launch {
+    private fun onTogglePastDay(task: Task, day: LocalDate, completed: Boolean) = viewModelScope.launch {
+        if (completed) _events.emit(HomeEvent.PointsEarned(task.title, task.points))
         completeTask(task, weekCalculator.weekId(day), completed, on = day)
     }
 
-    fun onApplyPenalty(penalty: Penalty) = viewModelScope.launch {
+    private fun onApplyPenalty(penalty: Penalty) = viewModelScope.launch {
+        _events.emit(HomeEvent.PenaltyApplied(penalty.name, penalty.pointCost))
         applyPenalty(weekId, penalty)
     }
 }

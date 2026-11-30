@@ -39,7 +39,7 @@ import com.adamfoerster.mdhabits.ui.components.HomeTabIcon
 import com.adamfoerster.mdhabits.ui.components.ListTabIcon
 import com.adamfoerster.mdhabits.ui.components.paperClick
 import com.adamfoerster.mdhabits.ui.components.sansStyle
-import com.adamfoerster.mdhabits.ui.screens.home.HomeScreen
+import com.adamfoerster.mdhabits.ui.screens.home.HomeRoot
 import com.adamfoerster.mdhabits.ui.screens.redeem.RedeemRoot
 import com.adamfoerster.mdhabits.ui.screens.register.RegisterRoot
 import com.adamfoerster.mdhabits.ui.screens.report.WeekReportRoot
@@ -128,7 +128,7 @@ fun MainScaffold() {
                 .statusBarsPadding(),
         ) {
             composable<HomeTab> {
-                HomeScreen(
+                HomeRoot(
                     onOpenTheme = { navController.navigate(ThemeScreenRoute) },
                     onOpenSettings = { switchTab(SettingsTab) },
                     onOpenRedeem = { switchTab(RedeemTab) },

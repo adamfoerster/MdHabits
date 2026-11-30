@@ -22,6 +22,20 @@ import com.adamfoerster.mdhabits.domain.usecase.ApplyPenaltyUseCase
 import com.adamfoerster.mdhabits.domain.usecase.CompleteTaskUseCase
 import com.adamfoerster.mdhabits.domain.usecase.RedeemRewardUseCase
 import com.adamfoerster.mdhabits.domain.usecase.SyncHealthUseCase
+import com.adamfoerster.mdhabits.domain.usecase.SyncMdPrayerUseCase
+import com.adamfoerster.mdhabits.domain.repository.MdPrayerRepository
+import com.adamfoerster.mdhabits.domain.repository.PenaltyRepository
+import com.adamfoerster.mdhabits.domain.repository.PointsLedgerRepository
+import com.adamfoerster.mdhabits.core.datetime.WeekRange
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import com.adamfoerster.mdhabits.ui.screens.home.HomeAction
+import com.adamfoerster.mdhabits.ui.screens.home.HomeEvent
+import com.adamfoerster.mdhabits.ui.screens.home.HomeState
 import com.adamfoerster.mdhabits.ui.screens.home.HomeViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -33,15 +47,53 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
+private class PrayedMdPrayerRepository(private val dates: Set<LocalDate>) : MdPrayerRepository {
+    override suspend fun looksLikeMdPrayerVault(ref: String): Boolean = true
+    override suspend fun completedDates(ref: String, range: WeekRange): Set<LocalDate> = dates
+}
+
+private class NeverEmittingPenalties : PenaltyRepository {
+    override fun observePenalties(): Flow<List<Penalty>> = flow { awaitCancellation() }
+    override suspend fun getPenalty(id: String): Penalty? = null
+    override suspend fun upsert(penalty: Penalty) {}
+    override suspend fun delete(id: String) {}
+}
+
+/** A ledger whose append never finishes: anything emitted after the use case would never be seen. */
+private class HangingAppendLedger(
+    private val delegate: InMemoryPointsLedgerRepository = InMemoryPointsLedgerRepository(),
+) : PointsLedgerRepository by delegate {
+    override suspend fun append(event: PointsEvent) = awaitCancellation()
+}
+
 class HomeViewModelTest : MainDispatcherTest() {
+
+    @Test
+    fun toastEventsAreEmittedBeforeTheLedgerWriteFinishes() = runTest {
+        val tasks = InMemoryTaskRepository()
+        val meditate = Task("t1", "Meditate", points = 5)
+        tasks.upsert(meditate)
+        val vm = newViewModel(tasks = tasks, ledger = HangingAppendLedger())
+        val events = mutableListOf<HomeEvent>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.events.collect { events += it } }
+
+        vm.onAction(HomeAction.OnToggleTask(meditate, true))
+        vm.onAction(HomeAction.OnApplyPenalty(Penalty("p1", "Skipped", pointCost = 8)))
+
+        assertEquals(
+            listOf(HomeEvent.PointsEarned("Meditate", 5), HomeEvent.PenaltyApplied("Skipped", 8)),
+            events,
+        )
+    }
 
     private fun newViewModel(
         tasks: InMemoryTaskRepository = InMemoryTaskRepository(),
-        ledger: InMemoryPointsLedgerRepository = InMemoryPointsLedgerRepository(),
+        ledger: PointsLedgerRepository = InMemoryPointsLedgerRepository(),
         values: InMemoryValueRepository = InMemoryValueRepository(),
-        penalties: InMemoryPenaltyRepository = InMemoryPenaltyRepository(),
+        penalties: PenaltyRepository = InMemoryPenaltyRepository(),
         healthLog: InMemoryHealthLogRepository = InMemoryHealthLogRepository(),
         syncHealth: SyncHealthUseCase? = null,
+        syncMdPrayer: SyncMdPrayerUseCase? = null,
     ): HomeViewModel {
         val theme = InMemoryThemeRepository()
         val wc = fixedWeekCalculator()
@@ -54,7 +106,7 @@ class HomeViewModelTest : MainDispatcherTest() {
             completeTask = CompleteTaskUseCase(tasks, ledger, fixedClock(), TimeZone.UTC),
             applyPenalty = ApplyPenaltyUseCase(ledger),
             weekCalculator = wc,
-            syncMdPrayer = disabledMdPrayerSync(wc),
+            syncMdPrayer = syncMdPrayer ?: disabledMdPrayerSync(wc),
             penalizeMissedHabits = habitSweep(tasks, ledger),
             syncHealth = syncHealth ?: disabledHealthSync(wc),
             healthLogRepository = healthLog,
@@ -85,7 +137,7 @@ class HomeViewModelTest : MainDispatcherTest() {
         val vm = newViewModel(tasks = tasks, ledger = ledger)
         keepHot(vm.state)
 
-        vm.onToggleComplete(Task("t1", "Meditate", points = 5), completed = true)
+        vm.onAction(HomeAction.OnToggleTask(Task("t1", "Meditate", points = 5), true))
 
         assertEquals(5, ledger.currentBalance())
         assertEquals(5, vm.state.value.balance)
@@ -101,8 +153,8 @@ class HomeViewModelTest : MainDispatcherTest() {
         val vm = newViewModel(tasks = tasks, ledger = ledger)
         keepHot(vm.state)
 
-        vm.onToggleComplete(Task("t1", "Meditate", points = 20), completed = true)
-        vm.onApplyPenalty(Penalty("p1", "Skipped", pointCost = 8))
+        vm.onAction(HomeAction.OnToggleTask(Task("t1", "Meditate", points = 20), true))
+        vm.onAction(HomeAction.OnApplyPenalty(Penalty("p1", "Skipped", pointCost = 8)))
 
         assertEquals(12, vm.state.value.balance)
     }
@@ -120,7 +172,7 @@ class HomeViewModelTest : MainDispatcherTest() {
 
         assertFalse(vm.state.value.visibleAdhocTasks.first { it.task.id == "t1" }.completed)
 
-        vm.onToggleComplete(adhoc, completed = true)
+        vm.onAction(HomeAction.OnToggleTask(adhoc, true))
 
         val listed = vm.state.value.visibleAdhocTasks
         assertEquals(listOf("t2", "t1"), listed.map { it.task.id })
@@ -155,8 +207,8 @@ class HomeViewModelTest : MainDispatcherTest() {
 
         assertTrue(vm.state.value.appliedPenalties.isEmpty())
 
-        vm.onApplyPenalty(Penalty("p1", "Skipped", pointCost = 8))
-        vm.onApplyPenalty(Penalty("p2", "Sugar", pointCost = 3))
+        vm.onAction(HomeAction.OnApplyPenalty(Penalty("p1", "Skipped", pointCost = 8)))
+        vm.onAction(HomeAction.OnApplyPenalty(Penalty("p2", "Sugar", pointCost = 3)))
 
         val listed = vm.state.value.appliedPenalties
         assertEquals(setOf("Skipped", "Sugar"), listed.map { it.label }.toSet())
@@ -238,5 +290,182 @@ class HomeViewModelTest : MainDispatcherTest() {
 
         assertEquals(listOf(wednesday), tasks.observeInstances(wc.weekId()).first().single().completedDates)
         assertTrue(ledger.eventsForWeek(wc.weekId()).none { it.source == PointsSource.HABIT_MISS })
+    }
+
+    /** p1 (mdPrayer-linked), w1 (health-goal) and h1 (habit since Wed) with all three syncs wired. */
+    private class SweepFixture(
+        val tasks: InMemoryTaskRepository,
+        val ledger: InMemoryPointsLedgerRepository,
+        val mdPrayer: SyncMdPrayerUseCase,
+        val health: SyncHealthUseCase,
+    )
+
+    private suspend fun sweepFixture(): SweepFixture {
+        val tasks = InMemoryTaskRepository()
+        val ledger = InMemoryPointsLedgerRepository()
+        val healthLog = InMemoryHealthLogRepository()
+        val wc = fixedWeekCalculator()
+        val wednesday = LocalDate(2026, 7, 1)
+        val thursday = LocalDate(2026, 7, 2)
+        tasks.upsert(Task("p1", "Pray", points = 3, recurrence = Recurrence.DAILY))
+        tasks.upsert(
+            Task(
+                "w1", "Walk", points = 4, recurrence = Recurrence.DAILY,
+                healthGoal = HealthGoal(HealthMetric.STEPS, HealthComparison.AT_LEAST, 8000.0),
+            ),
+        )
+        tasks.upsert(Task("h1", "Floss", points = 2, recurrence = Recurrence.HABIT, habitSince = wednesday))
+        val complete = CompleteTaskUseCase(tasks, ledger, fixedClock(), TimeZone.UTC)
+        val mdSettings = FakeAppSettings().apply {
+            mdPrayerEnabled = true
+            mdPrayerFolderRef = "f"
+            mdPrayerLinkedTaskId = "p1"
+        }
+        val mdPrayer = SyncMdPrayerUseCase(mdSettings, PrayedMdPrayerRepository(setOf(thursday)), tasks, complete, wc)
+        val healthSettings = FakeAppSettings().apply { healthConnectEnabled = true }
+        val health = SyncHealthUseCase(
+            healthSettings, FakeHealthDataSource(listOf(DailyHealth(thursday, steps = 9000))), healthLog, tasks, ledger,
+            complete, wc,
+        )
+        return SweepFixture(tasks, ledger, mdPrayer, health)
+    }
+
+    @Test
+    fun openSweepRunsMdPrayerThenHealthThenTheHabitCharge() = runTest {
+        val f = sweepFixture()
+
+        newViewModel(tasks = f.tasks, ledger = f.ledger, syncHealth = f.health, syncMdPrayer = f.mdPrayer)
+
+        assertEquals(
+            listOf(
+                PointsSource.TASK to "p1",
+                PointsSource.TASK to "w1",
+                PointsSource.HABIT_MISS to "h1@2026-07-01",
+            ),
+            f.ledger.eventsForWeek("2026-W27").map { it.source to it.refId },
+        )
+        assertEquals(5, f.ledger.currentBalance())
+    }
+
+    @Test
+    fun openSweepRunsOncePerViewModelEvenWithNothingCollectingState() = runTest {
+        val f = sweepFixture()
+        val vm = newViewModel(tasks = f.tasks, ledger = f.ledger, syncHealth = f.health, syncMdPrayer = f.mdPrayer)
+        assertEquals(3, f.ledger.eventsForWeek("2026-W27").size)
+
+        val first = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.state.collect {} }
+        first.cancel()
+        advanceTimeBy(6_000)
+        keepHot(vm.state)
+
+        assertEquals(3, f.ledger.eventsForWeek("2026-W27").size)
+        assertEquals(5, f.ledger.currentBalance())
+    }
+
+    @Test
+    fun togglingATaskOnAndOffMovesTheBalanceAndAPenaltyIsListedWithItsCost() = runTest {
+        val tasks = InMemoryTaskRepository()
+        val ledger = InMemoryPointsLedgerRepository()
+        tasks.upsert(Task("t1", "Meditate", points = 5))
+        val vm = newViewModel(tasks = tasks, ledger = ledger)
+        keepHot(vm.state)
+
+        vm.onAction(HomeAction.OnToggleTask(Task("t1", "Meditate", points = 5), true))
+        assertEquals(5, ledger.currentBalance())
+        vm.onAction(HomeAction.OnToggleTask(Task("t1", "Meditate", points = 5), false))
+        assertEquals(0, ledger.currentBalance())
+
+        vm.onAction(HomeAction.OnApplyPenalty(Penalty("p1", "Skipped", pointCost = 8)))
+        val applied = vm.state.value.appliedPenalties.single()
+        assertEquals("Skipped", applied.label)
+        assertEquals(-8, applied.delta)
+    }
+
+    @Test
+    fun slowPenaltiesDoNotGateTheContent() = runTest {
+        val tasks = InMemoryTaskRepository()
+        tasks.upsert(Task("t1", "Meditate", points = 5))
+        val vm = newViewModel(tasks = tasks, penalties = NeverEmittingPenalties())
+        keepHot(vm.state)
+
+        assertFalse(vm.state.value.loading)
+        assertEquals(listOf("t1"), vm.state.value.allTasks.map { it.task.id })
+    }
+
+    @Test
+    fun penaltyListReachesTheUi() = runTest {
+        val penalties = InMemoryPenaltyRepository()
+        penalties.upsert(Penalty("p1", "Skipped", pointCost = 8))
+        penalties.upsert(Penalty("p2", "Sugar", pointCost = 3))
+        val vm = newViewModel(penalties = penalties)
+        keepHot(vm.state)
+
+        assertEquals(setOf("Skipped", "Sugar"), vm.state.value.penalties.map { it.name }.toSet())
+    }
+
+    @Test
+    fun defaultStateHasNoPenaltiesAndNoWeekPicker() {
+        val state = HomeState()
+        assertEquals(emptyList(), state.penalties)
+        assertEquals(null, state.weekPicker)
+        assertTrue(state.loading)
+    }
+
+    @Test
+    fun actionsEmitTheToastEventsFirstAndUncheckingEmitsNothing() = runTest {
+        val tasks = InMemoryTaskRepository()
+        val ledger = InMemoryPointsLedgerRepository()
+        val floss = Task("f1", "Floss", points = 2, recurrence = Recurrence.DAILY)
+        tasks.upsert(Task("t1", "Meditate", points = 5))
+        tasks.upsert(floss)
+        val vm = newViewModel(tasks = tasks, ledger = ledger)
+        val events = mutableListOf<HomeEvent>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.events.collect { events += it } }
+
+        vm.onAction(HomeAction.OnToggleTask(Task("t1", "Meditate", points = 5), true))
+        vm.onAction(HomeAction.OnToggleTask(Task("t1", "Meditate", points = 5), false))
+        vm.onAction(HomeAction.OnTogglePastDay(floss, LocalDate(2026, 7, 1), true))
+        vm.onAction(HomeAction.OnApplyPenalty(Penalty("p1", "Skipped", pointCost = 8)))
+
+        assertEquals(
+            listOf(
+                HomeEvent.PointsEarned("Meditate", 5),
+                HomeEvent.PointsEarned("Floss", 2),
+                HomeEvent.PenaltyApplied("Skipped", 8),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun checkingOffAnAlreadyDoneAdhocTaskStillEmitsOnceAndLeavesTheBalance() = runTest {
+        val tasks = InMemoryTaskRepository()
+        val ledger = InMemoryPointsLedgerRepository()
+        val adhoc = Task("t1", "Fix bike", points = 5, recurrence = Recurrence.ADHOC)
+        tasks.upsert(adhoc)
+        val vm = newViewModel(tasks = tasks, ledger = ledger)
+        keepHot(vm.state)
+        vm.onAction(HomeAction.OnToggleTask(adhoc, true))
+        assertEquals(5, ledger.currentBalance())
+
+        val events = mutableListOf<HomeEvent>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.events.collect { events += it } }
+        vm.onAction(HomeAction.OnToggleTask(adhoc, true))
+
+        assertEquals(listOf<HomeEvent>(HomeEvent.PointsEarned("Fix bike", 5)), events)
+        assertEquals(5, ledger.currentBalance())
+    }
+
+    @Test
+    fun eventsEmittedWithNoCollectorAreDropped() = runTest {
+        val tasks = InMemoryTaskRepository()
+        tasks.upsert(Task("t1", "Meditate", points = 5))
+        val vm = newViewModel(tasks = tasks)
+        vm.onAction(HomeAction.OnToggleTask(Task("t1", "Meditate", points = 5), true))
+
+        val events = mutableListOf<HomeEvent>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.events.collect { events += it } }
+
+        assertTrue(events.isEmpty())
     }
 }
