@@ -15,6 +15,7 @@ import com.adamfoerster.mdhabits.domain.repository.UnsupportedHealthDataSource
 import com.adamfoerster.mdhabits.storage.VaultMigrator
 import com.adamfoerster.mdhabits.storage.VaultPicker
 import com.adamfoerster.mdhabits.storage.VaultSelection
+import com.adamfoerster.mdhabits.ui.onboarding.OnboardingAction
 import com.adamfoerster.mdhabits.ui.onboarding.OnboardingViewModel
 import com.adamfoerster.mdhabits.ui.screens.settings.SettingsAction
 import com.adamfoerster.mdhabits.ui.screens.settings.SettingsViewModel
@@ -137,9 +138,9 @@ class LanguageSelectionViewModelTest : MainDispatcherTest() {
             controller,
         )
 
-        viewModel.setLanguage(Lang.ES)
+        viewModel.onAction(OnboardingAction.OnLanguageSelect(Lang.ES))
 
-        assertEquals(Lang.ES, viewModel.lang.value)
+        assertEquals(Lang.ES, viewModel.state.value.lang)
         assertEquals("es", settings.languageTag)
     }
 }

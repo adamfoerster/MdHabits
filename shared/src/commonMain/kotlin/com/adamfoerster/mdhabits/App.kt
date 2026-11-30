@@ -27,7 +27,7 @@ import com.adamfoerster.mdhabits.ui.components.ReleaseNotesSheet
 import com.adamfoerster.mdhabits.ui.navigation.MainGraph
 import com.adamfoerster.mdhabits.ui.navigation.MainScaffold
 import com.adamfoerster.mdhabits.ui.navigation.OnboardingGraph
-import com.adamfoerster.mdhabits.ui.onboarding.OnboardingFlow
+import com.adamfoerster.mdhabits.ui.onboarding.OnboardingRoot
 import com.adamfoerster.mdhabits.ui.theme.MdHabitsTheme
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
@@ -88,7 +88,7 @@ fun App() = KoinContext {
                 startDestination = if (startOnboarded) MainGraph else OnboardingGraph,
             ) {
                 composable<OnboardingGraph> {
-                    OnboardingFlow(
+                    OnboardingRoot(
                         onDone = {
                             navController.navigate(MainGraph) {
                                 popUpTo(OnboardingGraph) { inclusive = true }

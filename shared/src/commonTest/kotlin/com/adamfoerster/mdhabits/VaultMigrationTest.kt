@@ -20,6 +20,7 @@ import com.adamfoerster.mdhabits.storage.VaultFileSystem
 import com.adamfoerster.mdhabits.storage.VaultMigrator
 import com.adamfoerster.mdhabits.storage.VaultPicker
 import com.adamfoerster.mdhabits.storage.VaultSelection
+import com.adamfoerster.mdhabits.ui.onboarding.OnboardingAction
 import com.adamfoerster.mdhabits.ui.onboarding.OnboardingViewModel
 import com.adamfoerster.mdhabits.ui.screens.settings.SettingsAction
 import com.adamfoerster.mdhabits.ui.screens.settings.SettingsViewModel
@@ -75,13 +76,13 @@ class OnboardingVaultPersistenceTest : MainDispatcherTest() {
             LocaleController(settings),
         )
 
-        viewModel.pickFolder()
-        viewModel.addValue("Health", "")
-        viewModel.setThemeName("Year of Health")
-        viewModel.addObjective("Run a marathon", 100)
-        viewModel.addTask("Meditate", 5)
-        viewModel.addPenalty("Junk food", 10)
-        viewModel.finish()
+        viewModel.onAction(OnboardingAction.OnFolderClick)
+        viewModel.onAction(OnboardingAction.OnAddValue("Health", ""))
+        viewModel.onAction(OnboardingAction.OnThemeNameChange("Year of Health"))
+        viewModel.onAction(OnboardingAction.OnAddObjective("Run a marathon", 100))
+        viewModel.onAction(OnboardingAction.OnAddTask("Meditate", 5))
+        viewModel.onAction(OnboardingAction.OnAddPenalty("Junk food", 10))
+        viewModel.onAction(OnboardingAction.OnFinishClick)
 
         assertEquals("picked-vault", settings.vaultRef)
         // Simulate a relaunch: fresh repositories load from the picked vault.

@@ -13,6 +13,7 @@ import com.adamfoerster.mdhabits.data.markdown.VaultInspector
 import com.adamfoerster.mdhabits.domain.model.AnnualTheme
 import com.adamfoerster.mdhabits.storage.VaultMigrator
 import com.adamfoerster.mdhabits.storage.VaultSelection
+import com.adamfoerster.mdhabits.ui.onboarding.OnboardingAction
 import com.adamfoerster.mdhabits.ui.onboarding.OnboardingViewModel
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -51,9 +52,9 @@ class OnboardingExistingVaultTest : MainDispatcherTest() {
         vault.root("picked-vault").files["theme/2026.md"] = existingTheme
         val viewModel = viewModel(settings, vault)
 
-        viewModel.pickFolder()
+        viewModel.onAction(OnboardingAction.OnFolderClick)
 
-        assertTrue(viewModel.draft.value.vaultHasTheme)
+        assertTrue(viewModel.state.value.vaultHasTheme)
     }
 
     @Test
@@ -62,9 +63,9 @@ class OnboardingExistingVaultTest : MainDispatcherTest() {
         val vault = RoutedFakeVaultFileSystem(settings)
         val viewModel = viewModel(settings, vault)
 
-        viewModel.pickFolder()
+        viewModel.onAction(OnboardingAction.OnFolderClick)
 
-        assertFalse(viewModel.draft.value.vaultHasTheme)
+        assertFalse(viewModel.state.value.vaultHasTheme)
     }
 
     @Test
@@ -74,9 +75,9 @@ class OnboardingExistingVaultTest : MainDispatcherTest() {
         vault.root("picked-vault").files["theme/2026.md"] = "not a theme note"
         val viewModel = viewModel(settings, vault)
 
-        viewModel.pickFolder()
+        viewModel.onAction(OnboardingAction.OnFolderClick)
 
-        assertFalse(viewModel.draft.value.vaultHasTheme)
+        assertFalse(viewModel.state.value.vaultHasTheme)
     }
 
     @Test
@@ -87,12 +88,12 @@ class OnboardingExistingVaultTest : MainDispatcherTest() {
         picked.files["theme/2026.md"] = existingTheme
         val viewModel = viewModel(settings, vault)
 
-        viewModel.pickFolder()
+        viewModel.onAction(OnboardingAction.OnFolderClick)
         // Anything typed before the vault was recognized must not be written over its notes.
-        viewModel.setThemeName("A new theme that must be discarded")
-        viewModel.addValue("Health", "")
-        viewModel.addTask("Meditate", 5)
-        viewModel.finish()
+        viewModel.onAction(OnboardingAction.OnThemeNameChange("A new theme that must be discarded"))
+        viewModel.onAction(OnboardingAction.OnAddValue("Health", ""))
+        viewModel.onAction(OnboardingAction.OnAddTask("Meditate", 5))
+        viewModel.onAction(OnboardingAction.OnFinishClick)
 
         assertTrue(settings.onboardingComplete)
         assertEquals("picked-vault", settings.vaultRef)

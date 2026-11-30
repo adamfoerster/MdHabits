@@ -31,7 +31,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.DayOfWeek
 
 /** Draft accumulated across the onboarding steps before it is persisted on finish. */
-data class OnboardingDraft(
+data class OnboardingState(
     val vault: VaultSelection? = null,
     /** The picked folder already holds an annual theme note, so the setup steps are skipped. */
     val vaultHasTheme: Boolean = false,
@@ -44,7 +44,34 @@ data class OnboardingDraft(
     val rewards: List<Reward> = emptyList(),
     val pickingFolder: Boolean = false,
     val finished: Boolean = false,
+    /** The effective UI language; the welcome step's selector applies changes app-wide. */
+    val lang: Lang = Lang.EN,
 )
+
+sealed interface OnboardingAction {
+    data class OnLanguageSelect(val lang: Lang) : OnboardingAction
+    data object OnFolderClick : OnboardingAction
+    data class OnAddValue(val name: String, val description: String = "") : OnboardingAction
+    data class OnRemoveValue(val id: String) : OnboardingAction
+    data class OnThemeNameChange(val name: String) : OnboardingAction
+    data class OnThemeDescriptionChange(val text: String) : OnboardingAction
+    data class OnAddObjective(val title: String, val points: Int) : OnboardingAction
+    data class OnRemoveObjective(val id: String) : OnboardingAction
+    data class OnAddTask(
+        val title: String,
+        val points: Int,
+        val recurrence: Recurrence = Recurrence.WEEKLY,
+        val daysOfWeek: List<DayOfWeek> = emptyList(),
+        val valueIds: List<String> = emptyList(),
+        val objectiveIds: List<String> = emptyList(),
+    ) : OnboardingAction
+    data class OnRemoveTask(val id: String) : OnboardingAction
+    data class OnAddPenalty(val name: String, val cost: Int) : OnboardingAction
+    data class OnRemovePenalty(val id: String) : OnboardingAction
+    data class OnAddReward(val name: String, val cost: Int) : OnboardingAction
+    data class OnRemoveReward(val id: String) : OnboardingAction
+    data object OnFinishClick : OnboardingAction
+}
 
 class OnboardingViewModel(
     private val valueRepository: ValueRepository,
@@ -60,15 +87,41 @@ class OnboardingViewModel(
     private val localeController: LocaleController,
 ) : ViewModel() {
 
-    private val _draft = MutableStateFlow(OnboardingDraft())
-    val draft = _draft.asStateFlow()
+    private val _draft = MutableStateFlow(OnboardingState(lang = localeController.lang.value))
+    val state = _draft.asStateFlow()
 
-    /** The effective UI language; the welcome step's selector applies changes app-wide. */
-    val lang = localeController.lang
+    init {
+        viewModelScope.launch {
+            localeController.lang.collect { l -> _draft.update { it.copy(lang = l) } }
+        }
+    }
 
-    fun setLanguage(lang: Lang) = localeController.setLanguage(lang.tag)
+    fun onAction(action: OnboardingAction) {
+        when (action) {
+            is OnboardingAction.OnLanguageSelect -> setLanguage(action.lang)
+            OnboardingAction.OnFolderClick -> pickFolder()
+            is OnboardingAction.OnAddValue -> addValue(action.name, action.description)
+            is OnboardingAction.OnRemoveValue -> removeValue(action.id)
+            is OnboardingAction.OnThemeNameChange -> setThemeName(action.name)
+            is OnboardingAction.OnThemeDescriptionChange -> setThemeDescription(action.text)
+            is OnboardingAction.OnAddObjective -> addObjective(action.title, action.points)
+            is OnboardingAction.OnRemoveObjective -> removeObjective(action.id)
+            is OnboardingAction.OnAddTask -> addTask(
+                action.title, action.points, action.recurrence, action.daysOfWeek,
+                action.valueIds, action.objectiveIds,
+            )
+            is OnboardingAction.OnRemoveTask -> removeTask(action.id)
+            is OnboardingAction.OnAddPenalty -> addPenalty(action.name, action.cost)
+            is OnboardingAction.OnRemovePenalty -> removePenalty(action.id)
+            is OnboardingAction.OnAddReward -> addReward(action.name, action.cost)
+            is OnboardingAction.OnRemoveReward -> removeReward(action.id)
+            OnboardingAction.OnFinishClick -> finish()
+        }
+    }
 
-    fun pickFolder() {
+    private fun setLanguage(lang: Lang) = localeController.setLanguage(lang.tag)
+
+    private fun pickFolder() {
         if (_draft.value.pickingFolder) return
         _draft.update { it.copy(pickingFolder = true) }
         viewModelScope.launch {
@@ -84,23 +137,23 @@ class OnboardingViewModel(
         }
     }
 
-    fun addValue(name: String, description: String) = _draft.update {
+    private fun addValue(name: String, description: String) = _draft.update {
         it.copy(values = it.values + PersonalValue(newId("v"), name.trim(), description.trim()))
     }
 
-    fun removeValue(id: String) = _draft.update { it.copy(values = it.values.filterNot { v -> v.id == id }) }
+    private fun removeValue(id: String) = _draft.update { it.copy(values = it.values.filterNot { v -> v.id == id }) }
 
-    fun setThemeName(name: String) = _draft.update { it.copy(themeName = name) }
-    fun setThemeDescription(text: String) = _draft.update { it.copy(themeDescription = text) }
+    private fun setThemeName(name: String) = _draft.update { it.copy(themeName = name) }
+    private fun setThemeDescription(text: String) = _draft.update { it.copy(themeDescription = text) }
 
-    fun addObjective(title: String, points: Int) = _draft.update {
+    private fun addObjective(title: String, points: Int) = _draft.update {
         it.copy(objectives = it.objectives + Objective(newId("obj"), title.trim(), points))
     }
 
-    fun removeObjective(id: String) =
+    private fun removeObjective(id: String) =
         _draft.update { it.copy(objectives = it.objectives.filterNot { o -> o.id == id }) }
 
-    fun addTask(
+    private fun addTask(
         title: String,
         points: Int,
         recurrence: Recurrence = Recurrence.WEEKLY,
@@ -121,23 +174,23 @@ class OnboardingViewModel(
         )
     }
 
-    fun removeTask(id: String) = _draft.update { it.copy(tasks = it.tasks.filterNot { t -> t.id == id }) }
+    private fun removeTask(id: String) = _draft.update { it.copy(tasks = it.tasks.filterNot { t -> t.id == id }) }
 
-    fun addPenalty(name: String, cost: Int) = _draft.update {
+    private fun addPenalty(name: String, cost: Int) = _draft.update {
         it.copy(penalties = it.penalties + Penalty(newId("p"), name.trim(), cost))
     }
 
-    fun removePenalty(id: String) =
+    private fun removePenalty(id: String) =
         _draft.update { it.copy(penalties = it.penalties.filterNot { p -> p.id == id }) }
 
-    fun addReward(name: String, cost: Int) = _draft.update {
+    private fun addReward(name: String, cost: Int) = _draft.update {
         it.copy(rewards = it.rewards + Reward(newId("r"), name.trim(), cost))
     }
 
-    fun removeReward(id: String) =
+    private fun removeReward(id: String) =
         _draft.update { it.copy(rewards = it.rewards.filterNot { r -> r.id == id }) }
 
-    fun finish() {
+    private fun finish() {
         val d = _draft.value
         viewModelScope.launch {
             // The vault choice must be persisted before anything is written: repositories write

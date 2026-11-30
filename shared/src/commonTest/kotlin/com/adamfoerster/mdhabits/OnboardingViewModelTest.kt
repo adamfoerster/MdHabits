@@ -1,5 +1,6 @@
 package com.adamfoerster.mdhabits
 
+import com.adamfoerster.mdhabits.ui.onboarding.OnboardingAction
 import com.adamfoerster.mdhabits.core.i18n.LocaleController
 import com.adamfoerster.mdhabits.data.repo.InMemoryPenaltyRepository
 import com.adamfoerster.mdhabits.data.repo.InMemoryRewardRepository
@@ -34,9 +35,9 @@ class OnboardingViewModelTest : MainDispatcherTest() {
         )
         val description = "Um ano de saúde.\nCorpo são,\nmente sã."
 
-        viewModel.setThemeName("Ano da Saúde")
-        viewModel.setThemeDescription(description)
-        viewModel.finish()
+        viewModel.onAction(OnboardingAction.OnThemeNameChange("Ano da Saúde"))
+        viewModel.onAction(OnboardingAction.OnThemeDescriptionChange(description))
+        viewModel.onAction(OnboardingAction.OnFinishClick)
 
         assertEquals(description, themes.getTheme(2026)?.description)
     }

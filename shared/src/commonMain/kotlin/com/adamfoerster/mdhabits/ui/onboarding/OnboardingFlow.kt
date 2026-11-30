@@ -58,26 +58,35 @@ import org.koin.compose.viewmodel.koinViewModel
 private const val STEP_COUNT = 6
 
 @Composable
-fun OnboardingFlow(
+fun OnboardingRoot(
     onDone: () -> Unit,
     viewModel: OnboardingViewModel = koinViewModel(),
 ) {
-    val strings = LocalStrings.current
-    val draft by viewModel.draft.collectAsStateWithLifecycle()
-    var step by remember { mutableStateOf(0) }
-    var sheetKind by remember { mutableStateOf<EntityKind?>(null) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
-    if (draft.finished) {
+    if (state.finished) {
         LaunchedEffect(Unit) { onDone() }
         return
     }
 
+    OnboardingScreen(state, viewModel::onAction)
+}
+
+@Composable
+fun OnboardingScreen(
+    state: OnboardingState,
+    onAction: (OnboardingAction) -> Unit,
+) {
+    val strings = LocalStrings.current
+    var step by remember { mutableStateOf(0) }
+    var sheetKind by remember { mutableStateOf<EntityKind?>(null) }
+
     val canAdvance = when (step) {
         0 -> true
-        1 -> draft.values.size >= 2
-        2 -> draft.themeName.isNotBlank() && draft.objectives.size == 3
-        3 -> (draft.tasks.size + draft.penalties.size) >= 3
-        4 -> draft.rewards.size >= 2
+        1 -> state.values.size >= 2
+        2 -> state.themeName.isNotBlank() && state.objectives.size == 3
+        3 -> (state.tasks.size + state.penalties.size) >= 3
+        4 -> state.rewards.size >= 2
         else -> true
     }
 
@@ -112,11 +121,11 @@ fun OnboardingFlow(
                 .padding(start = 26.dp, end = 26.dp, top = 14.dp, bottom = 26.dp),
         ) {
             when (step) {
-                0 -> WelcomeStep(viewModel, draft)
-                1 -> ValuesStep(viewModel, draft) { sheetKind = EntityKind.VALUE }
-                2 -> ThemeStep(viewModel, draft) { sheetKind = EntityKind.OBJECTIVE }
-                3 -> TasksStep(viewModel, draft, onAddTask = { sheetKind = EntityKind.TASK }, onAddPenalty = { sheetKind = EntityKind.PENALTY })
-                4 -> RewardsStep(viewModel, draft) { sheetKind = EntityKind.REWARD }
+                0 -> WelcomeStep(state, onAction)
+                1 -> ValuesStep(state, onAction) { sheetKind = EntityKind.VALUE }
+                2 -> ThemeStep(state, onAction) { sheetKind = EntityKind.OBJECTIVE }
+                3 -> TasksStep(state, onAction, onAddTask = { sheetKind = EntityKind.TASK }, onAddPenalty = { sheetKind = EntityKind.PENALTY })
+                4 -> RewardsStep(state, onAction) { sheetKind = EntityKind.REWARD }
                 5 -> DoneStep()
             }
         }
@@ -129,7 +138,7 @@ fun OnboardingFlow(
             // A picked folder that already holds an annual theme is an existing vault: the setup
             // steps would only duplicate its notes, so the flow jumps straight to the last step.
             if (step > 0) {
-                BackSquareButton { step = if (draft.vaultHasTheme) 0 else step - 1 }
+                BackSquareButton { step = if (state.vaultHasTheme) 0 else step - 1 }
             }
             PrimaryButton(
                 text = if (step == STEP_COUNT - 1) strings.onbEnterApp else strings.onbContinue,
@@ -137,8 +146,8 @@ fun OnboardingFlow(
                 enabled = canAdvance,
             ) {
                 when {
-                    step == STEP_COUNT - 1 -> viewModel.finish()
-                    draft.vaultHasTheme -> step = STEP_COUNT - 1
+                    step == STEP_COUNT - 1 -> onAction(OnboardingAction.OnFinishClick)
+                    state.vaultHasTheme -> step = STEP_COUNT - 1
                     else -> step++
                 }
             }
@@ -146,8 +155,8 @@ fun OnboardingFlow(
     }
 
     sheetKind?.let { kind ->
-        val linkOptions = draft.values.map { LinkOption(it.id, it.name, isValue = true) } +
-            draft.objectives.map { LinkOption(it.id, it.title, isValue = false) }
+        val linkOptions = state.values.map { LinkOption(it.id, it.name, isValue = true) } +
+            state.objectives.map { LinkOption(it.id, it.title, isValue = false) }
         EntityFormSheet(
             kind = kind,
             linkOptions = linkOptions,
@@ -155,18 +164,20 @@ fun OnboardingFlow(
             // Onboarding comes before the health integration is set up, so no health goal here.
             onSave = { name, points, recurrence, daysOfWeek, linkIds, _, _, _ ->
                 when (kind) {
-                    EntityKind.VALUE -> viewModel.addValue(name, "")
-                    EntityKind.OBJECTIVE -> viewModel.addObjective(name, points)
-                    EntityKind.TASK -> viewModel.addTask(
-                        title = name,
-                        points = points,
-                        recurrence = recurrence,
-                        daysOfWeek = daysOfWeek,
-                        valueIds = linkIds.filter { id -> draft.values.any { it.id == id } },
-                        objectiveIds = linkIds.filter { id -> draft.objectives.any { it.id == id } },
+                    EntityKind.VALUE -> onAction(OnboardingAction.OnAddValue(name, ""))
+                    EntityKind.OBJECTIVE -> onAction(OnboardingAction.OnAddObjective(name, points))
+                    EntityKind.TASK -> onAction(
+                        OnboardingAction.OnAddTask(
+                            title = name,
+                            points = points,
+                            recurrence = recurrence,
+                            daysOfWeek = daysOfWeek,
+                            valueIds = linkIds.filter { id -> state.values.any { it.id == id } },
+                            objectiveIds = linkIds.filter { id -> state.objectives.any { it.id == id } },
+                        ),
                     )
-                    EntityKind.PENALTY -> viewModel.addPenalty(name, points)
-                    EntityKind.REWARD -> viewModel.addReward(name, points)
+                    EntityKind.PENALTY -> onAction(OnboardingAction.OnAddPenalty(name, points))
+                    EntityKind.REWARD -> onAction(OnboardingAction.OnAddReward(name, points))
                 }
                 sheetKind = null
             },
@@ -177,9 +188,8 @@ fun OnboardingFlow(
 /* ------------------------------------------------------------------ steps */
 
 @Composable
-private fun WelcomeStep(viewModel: OnboardingViewModel, draft: OnboardingDraft) {
+private fun WelcomeStep(state: OnboardingState, onAction: (OnboardingAction) -> Unit) {
     val strings = LocalStrings.current
-    val lang by viewModel.lang.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxWidth()) {
         Text(strings.onbWelcomeTitle, Modifier.padding(top = 6.dp), style = handStyle(40.sp))
         Text(
@@ -189,7 +199,7 @@ private fun WelcomeStep(viewModel: OnboardingViewModel, draft: OnboardingDraft) 
         )
         Spacer(Modifier.height(28.dp))
         SectionLabel(strings.cfgLanguage, Modifier.padding(bottom = 8.dp))
-        LanguageSelector(selected = lang, onSelect = viewModel::setLanguage)
+        LanguageSelector(selected = state.lang, onSelect = { onAction(OnboardingAction.OnLanguageSelect(it)) })
         Spacer(Modifier.height(20.dp))
         SectionLabel(strings.onbWhereData, Modifier.padding(bottom = 8.dp))
         Row(
@@ -198,7 +208,7 @@ private fun WelcomeStep(viewModel: OnboardingViewModel, draft: OnboardingDraft) 
                 .dashedBorder(radius = 14)
                 .clip(RoundedCornerShape(14.dp))
                 .background(Paper.card)
-                .paperClick { viewModel.pickFolder() }
+                .paperClick { onAction(OnboardingAction.OnFolderClick) }
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -211,20 +221,20 @@ private fun WelcomeStep(viewModel: OnboardingViewModel, draft: OnboardingDraft) 
             }
             Column(Modifier.weight(1f)) {
                 Text(
-                    draft.vault?.displayName ?: strings.onbChooseFolder,
+                    state.vault?.displayName ?: strings.onbChooseFolder,
                     style = sansStyle(14.5.sp, Paper.ink, FontWeight.SemiBold),
                 )
                 Text(
                     when {
-                        draft.vaultHasTheme -> strings.onbExistingVaultHint
-                        draft.vault != null -> strings.onbFolderSavedHint
+                        state.vaultHasTheme -> strings.onbExistingVaultHint
+                        state.vault != null -> strings.onbFolderSavedHint
                         else -> strings.onbFolderTapHint
                     },
                     style = sansStyle(12.sp, Paper.muted),
                 )
             }
             Text(
-                if (draft.vault != null) strings.onbSwap else strings.onbOpen,
+                if (state.vault != null) strings.onbSwap else strings.onbOpen,
                 style = sansStyle(13.sp, Paper.accent, FontWeight.SemiBold),
             )
         }
@@ -232,7 +242,7 @@ private fun WelcomeStep(viewModel: OnboardingViewModel, draft: OnboardingDraft) 
 }
 
 @Composable
-private fun ValuesStep(viewModel: OnboardingViewModel, draft: OnboardingDraft, onAdd: () -> Unit) {
+private fun ValuesStep(state: OnboardingState, onAction: (OnboardingAction) -> Unit, onAdd: () -> Unit) {
     val strings = LocalStrings.current
     Column(Modifier.fillMaxWidth()) {
         Text(strings.onbValuesTitle, Modifier.padding(top = 6.dp), style = handStyle(36.sp))
@@ -242,7 +252,7 @@ private fun ValuesStep(viewModel: OnboardingViewModel, draft: OnboardingDraft, o
             style = sansStyle(14.sp, Paper.body, lineHeight = 21.sp),
         )
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            draft.values.forEach { value ->
+            state.values.forEach { value ->
                 Row(
                     Modifier.fillMaxWidth().paperCard(radius = 12).padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -252,7 +262,7 @@ private fun ValuesStep(viewModel: OnboardingViewModel, draft: OnboardingDraft, o
                     Text(value.name, Modifier.weight(1f), style = sansStyle(15.sp, Paper.ink, FontWeight.SemiBold))
                     Text(
                         strings.remove,
-                        Modifier.paperClick { viewModel.removeValue(value.id) },
+                        Modifier.paperClick { onAction(OnboardingAction.OnRemoveValue(value.id)) },
                         style = sansStyle(13.sp, Paper.faded),
                     )
                 }
@@ -263,7 +273,7 @@ private fun ValuesStep(viewModel: OnboardingViewModel, draft: OnboardingDraft, o
 }
 
 @Composable
-private fun ThemeStep(viewModel: OnboardingViewModel, draft: OnboardingDraft, onAddObjective: () -> Unit) {
+private fun ThemeStep(state: OnboardingState, onAction: (OnboardingAction) -> Unit, onAddObjective: () -> Unit) {
     val strings = LocalStrings.current
     Column(Modifier.fillMaxWidth()) {
         Text(strings.onbThemeTitle, Modifier.padding(top = 6.dp), style = handStyle(36.sp))
@@ -274,15 +284,15 @@ private fun ThemeStep(viewModel: OnboardingViewModel, draft: OnboardingDraft, on
         )
         SectionLabel(strings.onbThemeName, Modifier.padding(bottom = 5.dp))
         PaperTextField(
-            value = draft.themeName,
-            onValueChange = viewModel::setThemeName,
+            value = state.themeName,
+            onValueChange = { onAction(OnboardingAction.OnThemeNameChange(it)) },
             placeholder = strings.onbThemeNamePh,
         )
         Spacer(Modifier.height(12.dp))
         SectionLabel(strings.onbThemeDescription, Modifier.padding(bottom = 5.dp))
         PaperTextField(
-            value = draft.themeDescription,
-            onValueChange = viewModel::setThemeDescription,
+            value = state.themeDescription,
+            onValueChange = { onAction(OnboardingAction.OnThemeDescriptionChange(it)) },
             placeholder = strings.onbThemeDescPh,
             bold = false,
             singleLine = false,
@@ -291,7 +301,7 @@ private fun ThemeStep(viewModel: OnboardingViewModel, draft: OnboardingDraft, on
         Spacer(Modifier.height(16.dp))
         SectionLabel(strings.onbObjectivesTitle, Modifier.padding(bottom = 8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            draft.objectives.forEachIndexed { index, objective ->
+            state.objectives.forEachIndexed { index, objective ->
                 Row(
                     Modifier.fillMaxWidth().paperCard(radius = 12).padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -302,13 +312,13 @@ private fun ThemeStep(viewModel: OnboardingViewModel, draft: OnboardingDraft, on
                     Text("+${objective.points}", style = sansStyle(13.sp, Paper.subtle, FontWeight.Bold))
                     Text(
                         strings.remove,
-                        Modifier.paperClick { viewModel.removeObjective(objective.id) },
+                        Modifier.paperClick { onAction(OnboardingAction.OnRemoveObjective(objective.id)) },
                         style = sansStyle(13.sp, Paper.faded),
                     )
                 }
             }
         }
-        if (draft.objectives.size < 3) {
+        if (state.objectives.size < 3) {
             DashedAddButton("+ ${strings.sheetObjectiveTitle}", Modifier.padding(top = 12.dp), onClick = onAddObjective)
         }
     }
@@ -316,8 +326,8 @@ private fun ThemeStep(viewModel: OnboardingViewModel, draft: OnboardingDraft, on
 
 @Composable
 private fun TasksStep(
-    viewModel: OnboardingViewModel,
-    draft: OnboardingDraft,
+    state: OnboardingState,
+    onAction: (OnboardingAction) -> Unit,
     onAddTask: () -> Unit,
     onAddPenalty: () -> Unit,
 ) {
@@ -331,7 +341,7 @@ private fun TasksStep(
         )
         SectionLabel(strings.cadTasks, Modifier.padding(bottom = 8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            draft.tasks.forEach { task ->
+            state.tasks.forEach { task ->
                 Row(
                     Modifier.fillMaxWidth().paperCard(radius = 12).padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -345,7 +355,7 @@ private fun TasksStep(
                     Text("+${task.points}", style = sansStyle(13.sp, Paper.green, FontWeight.Bold))
                     Text(
                         strings.remove,
-                        Modifier.paperClick { viewModel.removeTask(task.id) },
+                        Modifier.paperClick { onAction(OnboardingAction.OnRemoveTask(task.id)) },
                         style = sansStyle(13.sp, Paper.faded),
                     )
                 }
@@ -354,7 +364,7 @@ private fun TasksStep(
         DashedAddButton("+ ${strings.sheetTaskTitle}", Modifier.padding(top = 10.dp), onClick = onAddTask)
         SectionLabel(strings.onbPenaltiesTitle, Modifier.padding(top = 16.dp, bottom = 8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            draft.penalties.forEach { penalty ->
+            state.penalties.forEach { penalty ->
                 Row(
                     Modifier.fillMaxWidth().paperCard(radius = 12).padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -364,7 +374,7 @@ private fun TasksStep(
                     Text("−${penalty.pointCost}", style = sansStyle(13.sp, Paper.danger, FontWeight.Bold))
                     Text(
                         strings.remove,
-                        Modifier.paperClick { viewModel.removePenalty(penalty.id) },
+                        Modifier.paperClick { onAction(OnboardingAction.OnRemovePenalty(penalty.id)) },
                         style = sansStyle(13.sp, Paper.faded),
                     )
                 }
@@ -375,7 +385,7 @@ private fun TasksStep(
 }
 
 @Composable
-private fun RewardsStep(viewModel: OnboardingViewModel, draft: OnboardingDraft, onAdd: () -> Unit) {
+private fun RewardsStep(state: OnboardingState, onAction: (OnboardingAction) -> Unit, onAdd: () -> Unit) {
     val strings = LocalStrings.current
     Column(Modifier.fillMaxWidth()) {
         Text(strings.onbRewardsTitle, Modifier.padding(top = 6.dp), style = handStyle(36.sp))
@@ -385,7 +395,7 @@ private fun RewardsStep(viewModel: OnboardingViewModel, draft: OnboardingDraft, 
             style = sansStyle(14.sp, Paper.body, lineHeight = 21.sp),
         )
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            draft.rewards.forEach { reward ->
+            state.rewards.forEach { reward ->
                 Row(
                     Modifier.fillMaxWidth().paperCard(radius = 12).padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -396,7 +406,7 @@ private fun RewardsStep(viewModel: OnboardingViewModel, draft: OnboardingDraft, 
                     Text("${reward.pointCost} ${strings.pointsSuffix}", style = sansStyle(14.sp, Paper.subtle, FontWeight.Bold))
                     Text(
                         strings.remove,
-                        Modifier.paperClick { viewModel.removeReward(reward.id) },
+                        Modifier.paperClick { onAction(OnboardingAction.OnRemoveReward(reward.id)) },
                         style = sansStyle(13.sp, Paper.faded),
                     )
                 }
