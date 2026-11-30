@@ -40,7 +40,7 @@ import com.adamfoerster.mdhabits.ui.components.ListTabIcon
 import com.adamfoerster.mdhabits.ui.components.paperClick
 import com.adamfoerster.mdhabits.ui.components.sansStyle
 import com.adamfoerster.mdhabits.ui.screens.home.HomeScreen
-import com.adamfoerster.mdhabits.ui.screens.redeem.RedeemScreen
+import com.adamfoerster.mdhabits.ui.screens.redeem.RedeemRoot
 import com.adamfoerster.mdhabits.ui.screens.register.RegisterScreen
 import com.adamfoerster.mdhabits.ui.screens.report.WeekReportScreen
 import com.adamfoerster.mdhabits.ui.screens.review.ReviewScreen
@@ -136,7 +136,7 @@ fun MainScaffold() {
                     onOpenWeekReport = { weekId -> navController.navigate(WeekReportRoute(weekId)) },
                 )
             }
-            composable<RedeemTab> { RedeemScreen() }
+            composable<RedeemTab> { RedeemRoot() }
             composable<RegisterTab> { RegisterScreen() }
             composable<SettingsTab> {
                 SettingsScreen(onOpenTheme = { navController.navigate(ThemeScreenRoute) })

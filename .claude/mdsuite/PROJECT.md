@@ -15,7 +15,7 @@
 | Strings | `core/i18n/Strings.kt` — **at the 255-param JVM limit**: reuse or nest a group before adding |
 | Cache / writes | `storage/CachedVaultFileSystem` (memory + `NoteCacheStorage` snapshot, queued writes, `flush()`); `MarkdownWeekStore` owns `weeks/<weekId>.md`; `VaultWatcher` + `FolderStamps` |
 | Test fakes | `data/repo/InMemory*` repositories; for background-scope writes use `advanceTimeBy` + `runCurrent()` |
-| Presentation pattern | MVVM: `*Screen` + `*ViewModel` with a UI-state data class (no Action/Event yet — see G3) |
+| Presentation pattern | MVVM: `*Screen` + `*ViewModel` with a UI-state data class; Redeem is MVI (`RedeemState`/`RedeemAction`/`RedeemEvent`, `ObserveAsEvents`), the other screens are still MVVM |
 | Android release | `./gradlew :androidApp:bundleRelease :androidApp:assembleRelease` → `androidApp/build/outputs/` |
 | Signing prefix | `mdhabits` (no `signingConfig` in the build yet → publisher signs with jarsigner/apksigner) |
 | Windows .exe | `./gradlew :desktopApp:windowsExe` → `desktopApp/build/windows/` (per-user install) |
@@ -27,6 +27,7 @@
       generated `AppVersion`, like MdBible/MdPrayer.
 - [x] **G2** No `./gradlew verify` task → add one (tests + version/CHANGELOG/iOS agreement).
 - [ ] **G3** MVVM screens → State/Action/Event + Root/Screen split (one feature per refactor).
+      Progress: Redeem done (pattern + `ObserveAsEvents` in `core/presentation`); other screens remain.
 - [ ] **G4** Android release has no `signingConfig`/minify → read `mdhabits.*` Gradle properties.
 - [ ] **G5** Packages `ui/`, `storage/` → `feature/`, `core/data`, `core/designsystem` layout.
 - [ ] **G6** CHANGELOG → Keep-a-Changelog form with `[Unreleased]`.

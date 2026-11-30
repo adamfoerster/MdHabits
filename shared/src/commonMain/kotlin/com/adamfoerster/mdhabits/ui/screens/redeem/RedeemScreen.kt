@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adamfoerster.mdhabits.core.i18n.LocalStrings
-import com.adamfoerster.mdhabits.domain.usecase.RedeemResult
+import com.adamfoerster.mdhabits.core.presentation.ObserveAsEvents
 import com.adamfoerster.mdhabits.ui.components.CoinIcon
 import com.adamfoerster.mdhabits.ui.components.GlyphPlate
 import com.adamfoerster.mdhabits.ui.components.Kicker
@@ -36,10 +36,27 @@ import com.adamfoerster.mdhabits.ui.theme.Paper
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun RedeemScreen(viewModel: RedeemViewModel = koinViewModel()) {
+fun RedeemRoot(viewModel: RedeemViewModel = koinViewModel()) {
     val strings = LocalStrings.current
     val state by viewModel.state.collectAsStateWithLifecycle()
     val toast = rememberToastState()
+
+    ObserveAsEvents(viewModel.events) { event ->
+        when (event) {
+            is RedeemEvent.Redeemed -> toast.show(strings.redeemed(event.rewardName))
+            RedeemEvent.InsufficientBalance -> toast.show(strings.insufficientBalance)
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        RedeemScreen(state, viewModel::onAction)
+        PaperToast(toast)
+    }
+}
+
+@Composable
+fun RedeemScreen(state: RedeemState, onAction: (RedeemAction) -> Unit) {
+    val strings = LocalStrings.current
 
     Box(Modifier.fillMaxSize().background(Paper.bg)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -100,12 +117,7 @@ fun RedeemScreen(viewModel: RedeemViewModel = koinViewModel()) {
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(if (canRedeem) Paper.ink else Paper.inset)
                                 .paperClick(enabled = canRedeem) {
-                                    viewModel.onRedeem(reward) { result ->
-                                        when (result) {
-                                            is RedeemResult.Success -> toast.show(strings.redeemed(reward.name))
-                                            is RedeemResult.InsufficientBalance -> toast.show(strings.insufficientBalance)
-                                        }
-                                    }
+                                    onAction(RedeemAction.OnRedeemClick(reward))
                                 }
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
                         ) {
@@ -119,7 +131,5 @@ fun RedeemScreen(viewModel: RedeemViewModel = koinViewModel()) {
                 }
             }
         }
-
-        PaperToast(toast)
     }
 }
