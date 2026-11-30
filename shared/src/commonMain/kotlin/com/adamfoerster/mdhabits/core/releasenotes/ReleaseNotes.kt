@@ -44,6 +44,16 @@ object ReleaseNotes {
 
     val all: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "0.30.2",
+            features = listOf(
+                LocalizedText(
+                    "The Android app is now smaller to download.",
+                    "O app para Android agora é menor para baixar.",
+                    "La app de Android ahora es más pequeña para descargar.",
+                ),
+            ),
+        ),
+        ReleaseNote(
             version = "0.30.1",
             fixes = listOf(
                 LocalizedText(

@@ -7,10 +7,31 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// From app.version in gradle.properties; 0.30.1 becomes 3001 (MAJOR*10000 + MINOR*100 + PATCH).
+// From app.version in gradle.properties; 0.30.2 becomes 3002 (MAJOR*10000 + MINOR*100 + PATCH).
 val appVersionName: String = providers.gradleProperty("app.version").get()
 val appVersionCode: Int = appVersionName.split(".").let { (major, minor, patch) ->
     major.toInt() * 10_000 + minor.toInt() * 100 + patch.toInt()
+}
+
+// Release signing: the four mdhabits.* properties from ~/.gradle/gradle.properties (values are never read by checks or printed).
+val keystorePath = providers.gradleProperty("mdhabits.keystore").orNull?.takeIf { it.isNotBlank() }
+val storePasswordValue = providers.gradleProperty("mdhabits.keystore.password").orNull?.takeIf { it.isNotBlank() }
+val keyAliasValue = providers.gradleProperty("mdhabits.key.alias").orNull?.takeIf { it.isNotBlank() }
+val keyPasswordValue = providers.gradleProperty("mdhabits.key.password").orNull?.takeIf { it.isNotBlank() }
+val keystoreFile = keystorePath?.let(::file)
+val canSign = keystoreFile != null && keystoreFile.exists() &&
+    storePasswordValue != null && keyAliasValue != null && keyPasswordValue != null
+
+if (!canSign) {
+    tasks.matching { it.name == "assembleRelease" || it.name == "bundleRelease" }.configureEach {
+        doLast {
+            logger.warn(
+                "UNSIGNED release: set mdhabits.keystore, mdhabits.keystore.password, " +
+                    "mdhabits.key.alias and mdhabits.key.password in ~/.gradle/gradle.properties " +
+                    "(and make sure the keystore file exists) to sign.",
+            )
+        }
+    }
 }
 
 kotlin {
@@ -48,9 +69,24 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    // The upload key never enters the repo: the four properties come from ~/.gradle/gradle.properties.
+    // Without them (or without the keystore file) the release builds unsigned and says so.
+    signingConfigs {
+        if (canSign) {
+            create("release") {
+                storeFile = keystoreFile
+                storePassword = storePasswordValue
+                keyAlias = keyAliasValue
+                keyPassword = keyPasswordValue
+            }
+        }
+    }
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     compileOptions {

@@ -7,7 +7,7 @@
 | Modules | `:shared` (all logic + UI), `:androidApp`, `:desktopApp`, `iosApp/` (Xcode) |
 | Desktop target / source sets | `desktop` → `desktopMain`, `desktopTest`; also `androidHostTest`, `iosTest` |
 | Tests (fast) | `./gradlew :shared:desktopTest` |
-| **Gate** | `./gradlew verify` (version agreement + `:shared:testAndroidHostTest :shared:desktopTest :shared:assembleAndroidMain :desktopApp:compileKotlin`) |
+| **Gate** | `./gradlew verify` (version agreement + `verifySigningHygiene`, `verifyReleaseConfig`, `verifyR8Output` — runs R8 on the release variant — + `:shared:testAndroidHostTest :shared:desktopTest :shared:assembleAndroidMain :desktopApp:compileKotlin`) |
 | iOS checks | `:shared:compileKotlinIosSimulatorArm64`, `:shared:iosSimulatorArm64Test` — macOS only |
 | Version lives in | `gradle.properties` (`app.version`; Android code and desktop derive from it) and `iosApp/iosApp.xcodeproj/project.pbxproj` (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` = MAJOR*10000+MINOR*100+PATCH, Debug **and** Release) |
 | CHANGELOG style | `### X.Y.Z — Short title` + bullets, newest first (no `[Unreleased]`) |
@@ -17,7 +17,7 @@
 | Test fakes | `data/repo/InMemory*` repositories; for background-scope writes use `advanceTimeBy` + `runCurrent()` |
 | Presentation pattern | MVI everywhere (`*State`/`*Action`/`*Event`, `*Root` + `*Screen`, `ObserveAsEvents`) |
 | Android release | `./gradlew :androidApp:bundleRelease :androidApp:assembleRelease` → `androidApp/build/outputs/` |
-| Signing prefix | `mdhabits` (no `signingConfig` in the build yet → publisher signs with jarsigner/apksigner) |
+| Signing prefix | `mdhabits` — `androidApp` signs release from these properties; unsigned with an UNSIGNED warning when absent |
 | Windows .exe | `./gradlew :desktopApp:windowsExe` → `desktopApp/build/windows/` (per-user install) |
 | macOS .dmg | `./gradlew :desktopApp:packageDmg` (macOS only; major shifted to 1.x for 0.x) |
 | Site page | `../obsidian/90. Assets/reinoeterno.online/MdHabits - novidades.md` |
@@ -28,7 +28,7 @@
 - [x] **G2** No `./gradlew verify` task → add one (tests + version/CHANGELOG/iOS agreement).
 - [x] **G3** MVVM screens → State/Action/Event + Root/Screen split (one feature per refactor).
       Progress: Redeem, Theme, WeekReport, Review, Settings (+ Diagnostics), Onboarding, Register, Home done (pattern + `ObserveAsEvents` in `core/presentation`); all screens done; HealthPrivacy is a static page without a ViewModel.
-- [ ] **G4** Android release has no `signingConfig`/minify → read `mdhabits.*` Gradle properties.
+- [x] **G4** Android release has no `signingConfig`/minify → read `mdhabits.*` Gradle properties.
 - [ ] **G5** Packages `ui/`, `storage/` → `feature/`, `core/data`, `core/designsystem` layout.
 - [ ] **G6** CHANGELOG → Keep-a-Changelog form with `[Unreleased]`.
 - [ ] **G7** `Strings` at the 255-parameter limit → split into nested groups.

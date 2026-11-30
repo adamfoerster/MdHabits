@@ -130,7 +130,8 @@ entry and the iOS project disagree.
 | Shared framework (Android) | `./gradlew :shared:assembleAndroidMain` |
 | Desktop app | `./gradlew :desktopApp:run` |
 | Windows installer (.exe) | `./gradlew :desktopApp:windowsExe` → `desktopApp/build/windows/` |
-| Full gate (version check + tests + compile checks) | `./gradlew verify` |
+| Signed, minified Android release | `./gradlew :androidApp:bundleRelease` (signs with `mdhabits.*` from `~/.gradle/gradle.properties`; unsigned otherwise) |
+| Full gate (version check + tests + compile checks) | `./gradlew verify` (now runs R8: slower first run) |
 | Desktop tests (JVM) | `./gradlew :shared:desktopTest` |
 | iOS compile check | `./gradlew :shared:compileKotlinIosSimulatorArm64` |
 | Shared tests (JVM host) | `./gradlew :shared:testAndroidHostTest` |
@@ -139,6 +140,7 @@ entry and the iOS project disagree.
 
 ## Notes & gotchas
 
+- Release is minified with R8: anything instantiated by name (Glance `ActionCallback`, AppFunctions, nav routes) needs a rule in `androidApp/proguard-rules.pro`, and `verifyR8Output` must list it.
 - `kotlinx-datetime` is pinned to `0.8.0-0.6.x-compat` in the version catalog because the
   standard 0.6.2 breaks iOS/native on Kotlin 2.4. Don't "upgrade" it blindly.
 - `Strings` (`core/i18n/Strings.kt`) sits at the JVM's limit of 255 constructor parameters: adding one more
@@ -227,3 +229,4 @@ entry and the iOS project disagree.
   pick) must go through `storage/VaultMigrator` *before* writing notes — persisting the
   selection after writing silently sends the notes to the previous root (this was the
   0.4.1 data-loss bug).
+- R8 full mode drops the no-arg constructor of a class kept by a members-less library rule (`-keep class * extends X`), which breaks anything created by reflection: WorkManager's `WorkDatabase_Impl` and `InputMerger`s (work-runtime 2.7.1 / room-runtime 2.2.5) would crash the app at launch (found by reading the APK, not seen on a device). `proguard-rules.pro` adds `{ <init>(); }` for them and `verifyR8Output` checks seeds.txt; after a dependency bump, look for removed `<init>` in `usage.txt`.

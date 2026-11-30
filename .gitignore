@@ -21,3 +21,8 @@ node_modules/
 # MdSuite orchestrator
 .claude/work/
 /dist/
+# Signing keys never enter the repo
+*.jks
+*.keystore
+*.p12
+*.pfx

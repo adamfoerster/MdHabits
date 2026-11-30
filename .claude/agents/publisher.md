@@ -29,6 +29,8 @@ never commit or stage.
     (from the Android SDK build-tools) for the `.apk`. Never print passwords; pass them via
     environment variables.
   - Properties missing → build unsigned, mark it **UNSIGNED** in the report, continue.
+- Keep `androidApp/build/outputs/mapping/release/mapping.txt` with each published APK (the AAB already
+  embeds it for Play) so crash traces can be retraced.
 - Verify: `jarsigner -verify` (aab) / `apksigner verify --print-certs` (apk).
 
 ## 3. Desktop installers

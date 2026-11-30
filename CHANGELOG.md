@@ -5,6 +5,10 @@ All notable changes to MdHabits. Versions follow [Semantic Versioning](https://s
 The short, user-facing version of these notes is shown in the app (the "What's new" popup and
 *Settings → About → Release notes*) and lives in `ReleaseNotes.kt`.
 
+### 0.30.2 — Smaller Android app
+
+- Android release builds are now shrunk and optimized with R8 (`isMinifyEnabled`, `isShrinkResources`, `androidApp/proguard-rules.pro`; the release APK went from 37.4 MiB to ~5.1 MiB: 5,309,415 B unsigned, ~5.3 MB signed) and sign themselves from the `mdhabits.*` Gradle properties (unsigned with a warning when absent). `./gradlew verify` gains `verifySigningHygiene`, `verifyReleaseConfig` and `verifyR8Output`.
+
 ### 0.30.1 — One version number
 
 - The version now lives only in `gradle.properties` (`app.version`); Android `versionName`/`versionCode`, the desktop package and a generated `AppVersion` derive from it. `versionCode` switches to `MAJOR*10000+MINOR*100+PATCH` (41 -> 3001). New `./gradlew verify` gate: JVM tests, compile checks, and CHANGELOG / ReleaseNotes / iOS `MARKETING_VERSION` + `CURRENT_PROJECT_VERSION` agreement. Desktop Settings shows the version even when started without the packaging jvm argument.
