@@ -42,10 +42,10 @@ import com.adamfoerster.mdhabits.ui.components.sansStyle
 import com.adamfoerster.mdhabits.ui.screens.home.HomeScreen
 import com.adamfoerster.mdhabits.ui.screens.redeem.RedeemRoot
 import com.adamfoerster.mdhabits.ui.screens.register.RegisterScreen
-import com.adamfoerster.mdhabits.ui.screens.report.WeekReportScreen
+import com.adamfoerster.mdhabits.ui.screens.report.WeekReportRoot
 import com.adamfoerster.mdhabits.ui.screens.review.ReviewScreen
 import com.adamfoerster.mdhabits.ui.screens.settings.SettingsScreen
-import com.adamfoerster.mdhabits.ui.screens.theme.ThemeScreen
+import com.adamfoerster.mdhabits.ui.screens.theme.ThemeRoot
 import com.adamfoerster.mdhabits.ui.theme.Paper
 import kotlin.reflect.KClass
 
@@ -141,10 +141,10 @@ fun MainScaffold() {
             composable<SettingsTab> {
                 SettingsScreen(onOpenTheme = { navController.navigate(ThemeScreenRoute) })
             }
-            composable<ThemeScreenRoute> { ThemeScreen(onBack = { navController.popBackStack() }) }
+            composable<ThemeScreenRoute> { ThemeRoot(onBack = { navController.popBackStack() }) }
             composable<ReviewRoute> { ReviewScreen(onBack = { navController.popBackStack() }) }
             composable<WeekReportRoute> { entry ->
-                WeekReportScreen(
+                WeekReportRoot(
                     weekId = entry.toRoute<WeekReportRoute>().weekId,
                     onBack = { navController.popBackStack() },
                 )

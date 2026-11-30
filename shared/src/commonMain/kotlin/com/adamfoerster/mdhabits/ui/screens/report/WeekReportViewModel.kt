@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-data class WeekReportUiState(
+data class WeekReportState(
     val weekId: String = "",
     val weekNumber: Int = 0,
     val range: WeekRange? = null,
@@ -34,6 +34,10 @@ data class WeekReportUiState(
         redemptions.isEmpty() && report?.achievedObjectives.orEmpty().isEmpty() && journal.isBlank()
 }
 
+sealed interface WeekReportAction {
+    data object OnBackClick : WeekReportAction
+}
+
 /**
  * A closed week, read only. The screen hands it the week from the route via [show]; everything it
  * shows is derived from the ledger and the week's review, and it writes nothing back — a past week
@@ -45,16 +49,16 @@ class WeekReportViewModel(
     private val weekCalculator: WeekCalculator,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(WeekReportUiState())
-    val state: StateFlow<WeekReportUiState> = _state.asStateFlow()
+    private val _state = MutableStateFlow(WeekReportState())
+    val state: StateFlow<WeekReportState> = _state.asStateFlow()
 
-    /** Loads [weekId]; re-loading the week already shown is a no-op. */
+    /** Route entry point (not a user action): loads [weekId]; re-loading the week already shown is a no-op. */
     fun show(weekId: String) = viewModelScope.launch {
         if (_state.value.weekId == weekId && !_state.value.loading) return@launch
-        _state.value = WeekReportUiState(weekId = weekId, loading = true)
+        _state.value = WeekReportState(weekId = weekId, loading = true)
         val report = ledgerRepository.weeklyReport(weekId)
         val review = reviewRepository.getReview(weekId)
-        _state.value = WeekReportUiState(
+        _state.value = WeekReportState(
             weekId = weekId,
             weekNumber = weekCalculator.weekNumberOf(weekId) ?: 0,
             range = weekCalculator.rangeOfWeekId(weekId),

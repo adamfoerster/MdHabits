@@ -11,6 +11,7 @@ import com.adamfoerster.mdhabits.data.repo.InMemoryPointsLedgerRepository
 import com.adamfoerster.mdhabits.data.repo.InMemoryTaskRepository
 import com.adamfoerster.mdhabits.data.repo.InMemoryThemeRepository
 import com.adamfoerster.mdhabits.data.repo.InMemoryValueRepository
+import com.adamfoerster.mdhabits.data.repo.InMemoryWeeklyReviewRepository
 import com.adamfoerster.mdhabits.domain.model.PointsEvent
 import com.adamfoerster.mdhabits.domain.model.PointsSource
 import com.adamfoerster.mdhabits.domain.model.Task
@@ -164,6 +165,42 @@ class WeekReportViewModelTest : MainDispatcherTest() {
         // The balance is the week's own, untouched by what the following weeks earned.
         assertEquals(2, state.report?.endingBalance)
         assertFalse(state.isEmpty)
+    }
+
+    @Test
+    fun startsLoadingAndEmptyUntilAWeekIsShown() = runTest {
+        val vm = WeekReportViewModel(
+            ledgerRepository = InMemoryPointsLedgerRepository(),
+            reviewRepository = InMemoryWeeklyReviewRepository(),
+            weekCalculator = fixedWeekCalculator(THURSDAY),
+        )
+
+        assertTrue(vm.state.value.loading)
+        assertEquals("", vm.state.value.weekId)
+        assertFalse(vm.state.value.isEmpty)
+    }
+
+    @Test
+    fun reShowingTheLoadedWeekDoesNotReloadButSwitchingWeeksDoes() = runTest {
+        val ledger = InMemoryPointsLedgerRepository()
+        ledger.append(event("2026-W25", 8, "Concluída: Ler"))
+        val vm = WeekReportViewModel(
+            ledgerRepository = ledger,
+            reviewRepository = InMemoryWeeklyReviewRepository(),
+            weekCalculator = fixedWeekCalculator(THURSDAY),
+        )
+
+        vm.show("2026-W25")
+        assertEquals(1, vm.state.value.completed.size)
+
+        ledger.append(event("2026-W25", 3, "Concluída: Correr"))
+        vm.show("2026-W25")
+        assertEquals(1, vm.state.value.completed.size)
+
+        vm.show("2026-W26")
+        vm.show("2026-W25")
+        assertEquals(2, vm.state.value.completed.size)
+        assertEquals(11, vm.state.value.report?.earned)
     }
 
     @Test

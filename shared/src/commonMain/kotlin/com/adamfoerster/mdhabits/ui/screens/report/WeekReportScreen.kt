@@ -38,28 +38,38 @@ import com.adamfoerster.mdhabits.ui.components.sansStyle
 import com.adamfoerster.mdhabits.ui.theme.Paper
 import org.koin.compose.viewmodel.koinViewModel
 
+@Composable
+fun WeekReportRoot(
+    weekId: String,
+    onBack: () -> Unit,
+    viewModel: WeekReportViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(weekId) { viewModel.show(weekId) }
+
+    WeekReportScreen(state) { action ->
+        when (action) {
+            WeekReportAction.OnBackClick -> onBack()
+        }
+    }
+}
+
 /**
  * The report of a week the user picked from Home's calendar. Everything here is read-only: a
  * closed week is history, so it shows what the ledger recorded and the journal that was written,
  * with nothing to toggle or type into.
  */
 @Composable
-fun WeekReportScreen(
-    weekId: String,
-    onBack: () -> Unit,
-    viewModel: WeekReportViewModel = koinViewModel(),
-) {
+fun WeekReportScreen(state: WeekReportState, onAction: (WeekReportAction) -> Unit) {
     val strings = LocalStrings.current
-    val state by viewModel.state.collectAsStateWithLifecycle()
-
-    LaunchedEffect(weekId) { viewModel.show(weekId) }
 
     Box(Modifier.fillMaxSize().background(Paper.bg)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Row(
                 Modifier
                     .padding(start = 20.dp, top = 6.dp, bottom = 8.dp)
-                    .paperClick(onClick = onBack),
+                    .paperClick { onAction(WeekReportAction.OnBackClick) },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {

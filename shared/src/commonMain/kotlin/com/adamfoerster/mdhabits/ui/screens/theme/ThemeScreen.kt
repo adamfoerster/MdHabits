@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adamfoerster.mdhabits.core.i18n.LocalStrings
+import com.adamfoerster.mdhabits.core.presentation.ObserveAsEvents
 import com.adamfoerster.mdhabits.ui.components.Chevron
 import com.adamfoerster.mdhabits.ui.components.Kicker
 import com.adamfoerster.mdhabits.ui.components.PaperToast
@@ -38,13 +39,36 @@ import com.adamfoerster.mdhabits.ui.theme.Paper
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun ThemeScreen(
+fun ThemeRoot(
     onBack: () -> Unit,
     viewModel: ThemeViewModel = koinViewModel(),
 ) {
     val strings = LocalStrings.current
-    val theme by viewModel.theme.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
     val toast = rememberToastState()
+
+    ObserveAsEvents(viewModel.events) { event ->
+        when (event) {
+            is ThemeEvent.ObjectiveAchieved ->
+                toast.show("+${event.points} ${strings.pointsWord} · ${event.title}")
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        ThemeScreen(state) { action ->
+            when (action) {
+                ThemeAction.OnBackClick -> onBack()
+                else -> viewModel.onAction(action)
+            }
+        }
+        PaperToast(toast)
+    }
+}
+
+@Composable
+fun ThemeScreen(state: ThemeState, onAction: (ThemeAction) -> Unit) {
+    val strings = LocalStrings.current
+    val theme = state.theme
 
     Box(Modifier.fillMaxSize().background(Paper.bg)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -52,7 +76,7 @@ fun ThemeScreen(
             Row(
                 Modifier
                     .padding(start = 20.dp, top = 6.dp, bottom = 8.dp)
-                    .paperClick(onClick = onBack),
+                    .paperClick { onAction(ThemeAction.OnBackClick) },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -61,7 +85,7 @@ fun ThemeScreen(
             }
 
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 18.dp)) {
-                Kicker(strings.themeKicker(viewModel.year))
+                Kicker(strings.themeKicker(state.year))
                 Text(theme?.name ?: strings.noTheme, Modifier.padding(top = 4.dp), style = handStyle(44.sp))
                 val description = theme?.description.orEmpty()
                 if (description.isNotBlank()) {
@@ -89,12 +113,7 @@ fun ThemeScreen(
                             Modifier
                                 .fillMaxWidth()
                                 .paperCard(radius = 16)
-                                .paperClick {
-                                    viewModel.onToggleAchieved(objective)
-                                    if (!objective.achieved) {
-                                        toast.show("+${objective.points} ${strings.pointsWord} · ${objective.title}")
-                                    }
-                                }
+                                .paperClick { onAction(ThemeAction.OnObjectiveClick(objective)) }
                                 .padding(18.dp),
                         ) {
                             Row(
@@ -148,7 +167,5 @@ fun ThemeScreen(
                 }
             }
         }
-
-        PaperToast(toast)
     }
 }
