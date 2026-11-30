@@ -13,24 +13,44 @@ import com.adamfoerster.mdhabits.domain.repository.TaskRepository
 import com.adamfoerster.mdhabits.domain.repository.ThemeRepository
 import com.adamfoerster.mdhabits.domain.repository.WeeklyReviewRepository
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.minus
 
-data class ReviewUiState(
+data class ReviewState(
     val step: Int = 1,
     val tasks: List<Task> = emptyList(),
     val completedCount: Int = 0,
     val report: WeeklyReport? = null,
     val commitIds: Set<String> = emptySet(),
+    val journal: String = "",
+    val proximity: Int = 3,
+    val reviewWeekNumber: Int = 0,
+    val planWeekNumber: Int = 0,
+    val planWeekRange: WeekRange? = null,
 )
+
+sealed interface ReviewAction {
+    data class OnJournalChange(val text: String) : ReviewAction
+    data class OnProximityClick(val value: Int) : ReviewAction
+    data object OnNextClick : ReviewAction
+    data object OnBackToStep1Click : ReviewAction
+    data class OnCommitToggle(val taskId: String) : ReviewAction
+    data object OnStartWeekClick : ReviewAction
+    data object OnBackClick : ReviewAction
+}
+
+sealed interface ReviewEvent {
+    data object Submitted : ReviewEvent
+}
 
 /** An ad-hoc task that was already completed, in any week — it never comes back to plan. */
 private fun Task.isFinishedAdhoc(everCompleted: Set<String>) =
@@ -49,91 +69,89 @@ class ReviewViewModel(
     // the journal/report target the previous week's note, the commitments create the new one.
     private val previousMonday = weekCalculator.rangeOf().start.minus(7, DateTimeUnit.DAY)
     val reviewWeekId: String = weekCalculator.weekId(previousMonday)
-    val reviewWeekNumber: Int = weekCalculator.isoWeek(previousMonday).second
 
     val planWeekId: String = weekCalculator.weekId()
-    val planWeekNumber: Int = weekCalculator.isoWeek(weekCalculator.today()).second
-    val planWeekRange: WeekRange = weekCalculator.rangeOf()
 
-    private val step = MutableStateFlow(1)
-    private val commitIds = MutableStateFlow<Set<String>>(emptySet())
-    private val report = MutableStateFlow<WeeklyReport?>(null)
+    private val _state = MutableStateFlow(
+        ReviewState(
+            reviewWeekNumber = weekCalculator.isoWeek(previousMonday).second,
+            planWeekNumber = weekCalculator.isoWeek(weekCalculator.today()).second,
+            planWeekRange = weekCalculator.rangeOf(),
+        ),
+    )
+    val state: StateFlow<ReviewState> = _state.asStateFlow()
 
-    private val _journal = MutableStateFlow("")
-    val journal: StateFlow<String> = _journal.asStateFlow()
-
-    private val _proximity = MutableStateFlow(3)
-    val proximity: StateFlow<Int> = _proximity.asStateFlow()
-
-    val state: StateFlow<ReviewUiState> = combine(
-        combine(
-            taskRepository.observeTasks(activeOnly = true),
-            taskRepository.observeInstances(reviewWeekId),
-            taskRepository.observeCompletedTaskIds(),
-        ) { tasks, instances, everCompleted -> Triple(tasks, instances, everCompleted) },
-        step,
-        commitIds,
-        report,
-    ) { (tasks, instances, everCompleted), currentStep, commits, currentReport ->
-        ReviewUiState(
-            step = currentStep,
-            tasks = tasks.filterNot { it.isFinishedAdhoc(everCompleted) },
-            completedCount = instances.count { it.completed },
-            report = currentReport,
-            commitIds = commits,
-        )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ReviewUiState())
+    // No replay and no buffer: an event produced while nobody observes (screen off) is dropped.
+    private val _events = MutableSharedFlow<ReviewEvent>()
+    val events: Flow<ReviewEvent> = _events
 
     init {
-        viewModelScope.launch { report.value = ledgerRepository.weeklyReport(reviewWeekId) }
+        viewModelScope.launch {
+            combine(
+                taskRepository.observeTasks(activeOnly = true),
+                taskRepository.observeInstances(reviewWeekId),
+                taskRepository.observeCompletedTaskIds(),
+            ) { tasks, instances, everCompleted ->
+                tasks.filterNot { it.isFinishedAdhoc(everCompleted) } to instances.count { it.completed }
+            }.collect { (tasks, completed) ->
+                _state.update { it.copy(tasks = tasks, completedCount = completed) }
+            }
+        }
+        viewModelScope.launch {
+            val report = ledgerRepository.weeklyReport(reviewWeekId)
+            _state.update { it.copy(report = report) }
+        }
         // Pre-select every task as a commitment for the new week; the user unchecks what's out.
         viewModelScope.launch {
             val tasks = taskRepository.observeTasks(activeOnly = true).first()
             val everCompleted = taskRepository.observeCompletedTaskIds().first()
-            commitIds.value = tasks.filterNot { it.isFinishedAdhoc(everCompleted) }.map { it.id }.toSet()
+            val ids = tasks.filterNot { it.isFinishedAdhoc(everCompleted) }.map { it.id }.toSet()
+            _state.update { it.copy(commitIds = ids) }
         }
         // Restore a draft review if one exists.
         viewModelScope.launch {
             reviewRepository.getReview(reviewWeekId)?.let { existing ->
-                _journal.value = existing.journal
-                existing.objectiveRatings.values.firstOrNull()?.let { _proximity.value = it }
+                _state.update { s ->
+                    s.copy(
+                        journal = existing.journal,
+                        proximity = existing.objectiveRatings.values.firstOrNull() ?: s.proximity,
+                    )
+                }
             }
         }
     }
 
-    fun setJournal(text: String) {
-        _journal.value = text
-    }
-
-    fun setProximity(value: Int) {
-        _proximity.value = value
-    }
-
-    fun next() {
-        step.value = 2
-    }
-
-    fun backToStep1() {
-        step.value = 1
-    }
-
-    fun toggleCommit(taskId: String) {
-        commitIds.value = if (taskId in commitIds.value) commitIds.value - taskId else commitIds.value + taskId
+    fun onAction(action: ReviewAction) {
+        when (action) {
+            is ReviewAction.OnJournalChange -> _state.update { it.copy(journal = action.text) }
+            is ReviewAction.OnProximityClick -> _state.update { it.copy(proximity = action.value) }
+            ReviewAction.OnNextClick -> _state.update { it.copy(step = 2) }
+            ReviewAction.OnBackToStep1Click -> _state.update { it.copy(step = 1) }
+            is ReviewAction.OnCommitToggle -> _state.update {
+                val ids = it.commitIds
+                it.copy(commitIds = if (action.taskId in ids) ids - action.taskId else ids + action.taskId)
+            }
+            ReviewAction.OnStartWeekClick -> submit()
+            ReviewAction.OnBackClick -> Unit // navigation is the Root's job
+        }
     }
 
     /** Writes the review into the previous week's note and plans the new week, creating its note. */
-    fun submit(onDone: () -> Unit) = viewModelScope.launch {
-        val objectives = themeRepository.getTheme(weekCalculator.today().year)?.objectives.orEmpty()
-        reviewRepository.upsert(
-            WeeklyReview(
-                weekId = reviewWeekId,
-                journal = _journal.value,
-                objectiveRatings = objectives.associate { it.id to _proximity.value },
-                plannedTaskIds = commitIds.value.toList(),
-                submittedAt = clock.now(),
-            ),
-        )
-        taskRepository.setPlanned(planWeekId, commitIds.value.toList())
-        onDone()
+    private fun submit() {
+        viewModelScope.launch {
+            val current = _state.value
+            val objectives = themeRepository.getTheme(weekCalculator.today().year)?.objectives.orEmpty()
+            reviewRepository.upsert(
+                WeeklyReview(
+                    weekId = reviewWeekId,
+                    journal = current.journal,
+                    objectiveRatings = objectives.associate { it.id to current.proximity },
+                    plannedTaskIds = current.commitIds.toList(),
+                    submittedAt = clock.now(),
+                ),
+            )
+            taskRepository.setPlanned(planWeekId, current.commitIds.toList())
+            _events.emit(ReviewEvent.Submitted)
+        }
     }
 }

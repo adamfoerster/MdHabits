@@ -19,6 +19,7 @@ import com.adamfoerster.mdhabits.domain.model.completing
 import com.adamfoerster.mdhabits.domain.usecase.ApplyPenaltyUseCase
 import com.adamfoerster.mdhabits.domain.usecase.CompleteTaskUseCase
 import com.adamfoerster.mdhabits.ui.screens.home.HomeViewModel
+import com.adamfoerster.mdhabits.ui.screens.review.ReviewAction
 import com.adamfoerster.mdhabits.ui.screens.review.ReviewViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -181,8 +182,8 @@ class WeekFileReviewFlowTest : MainDispatcherTest() {
             fixedClock(iso),
         )
         keepHot(vm.state)
-        vm.setJournal("Great week.")
-        vm.submit(onDone = {})
+        vm.onAction(ReviewAction.OnJournalChange("Great week."))
+        vm.onAction(ReviewAction.OnStartWeekClick)
 
         // The journal landed in the previous week's file…
         assertEquals("2026-W26", vm.reviewWeekId)

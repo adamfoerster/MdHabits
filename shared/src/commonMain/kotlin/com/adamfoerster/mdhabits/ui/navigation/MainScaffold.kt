@@ -43,7 +43,7 @@ import com.adamfoerster.mdhabits.ui.screens.home.HomeScreen
 import com.adamfoerster.mdhabits.ui.screens.redeem.RedeemRoot
 import com.adamfoerster.mdhabits.ui.screens.register.RegisterScreen
 import com.adamfoerster.mdhabits.ui.screens.report.WeekReportRoot
-import com.adamfoerster.mdhabits.ui.screens.review.ReviewScreen
+import com.adamfoerster.mdhabits.ui.screens.review.ReviewRoot
 import com.adamfoerster.mdhabits.ui.screens.settings.SettingsScreen
 import com.adamfoerster.mdhabits.ui.screens.theme.ThemeRoot
 import com.adamfoerster.mdhabits.ui.theme.Paper
@@ -142,7 +142,7 @@ fun MainScaffold() {
                 SettingsScreen(onOpenTheme = { navController.navigate(ThemeScreenRoute) })
             }
             composable<ThemeScreenRoute> { ThemeRoot(onBack = { navController.popBackStack() }) }
-            composable<ReviewRoute> { ReviewScreen(onBack = { navController.popBackStack() }) }
+            composable<ReviewRoute> { ReviewRoot(onBack = { navController.popBackStack() }) }
             composable<WeekReportRoute> { entry ->
                 WeekReportRoot(
                     weekId = entry.toRoute<WeekReportRoute>().weekId,

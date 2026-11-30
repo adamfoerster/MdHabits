@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adamfoerster.mdhabits.core.i18n.LocalStrings
 import com.adamfoerster.mdhabits.core.i18n.Strings
+import com.adamfoerster.mdhabits.core.presentation.ObserveAsEvents
 import com.adamfoerster.mdhabits.domain.model.Recurrence
 import com.adamfoerster.mdhabits.domain.model.Task
 import com.adamfoerster.mdhabits.ui.components.BackSquareButton
@@ -46,14 +47,32 @@ import com.adamfoerster.mdhabits.ui.theme.Paper
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun ReviewScreen(
+fun ReviewRoot(
     onBack: () -> Unit,
     viewModel: ReviewViewModel = koinViewModel(),
 ) {
-    val strings = LocalStrings.current
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val journal by viewModel.journal.collectAsStateWithLifecycle()
-    val proximity by viewModel.proximity.collectAsStateWithLifecycle()
+
+    ObserveAsEvents(viewModel.events) { event ->
+        when (event) {
+            ReviewEvent.Submitted -> onBack()
+        }
+    }
+
+    ReviewScreen(state) { action ->
+        when (action) {
+            ReviewAction.OnBackClick -> onBack()
+            else -> viewModel.onAction(action)
+        }
+    }
+}
+
+@Composable
+fun ReviewScreen(
+    state: ReviewState,
+    onAction: (ReviewAction) -> Unit,
+) {
+    val strings = LocalStrings.current
 
     Box(Modifier.fillMaxSize().background(Paper.bg)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -61,7 +80,7 @@ fun ReviewScreen(
             Row(
                 Modifier
                     .padding(start = 20.dp, top = 6.dp, bottom = 8.dp)
-                    .paperClick(onClick = onBack),
+                    .paperClick { onAction(ReviewAction.OnBackClick) },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -71,7 +90,7 @@ fun ReviewScreen(
 
             // Header with two-step progress.
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 8.dp)) {
-                Kicker(strings.revKicker(viewModel.reviewWeekNumber))
+                Kicker(strings.revKicker(state.reviewWeekNumber))
                 Text(
                     if (state.step == 1) strings.revTitle1 else strings.revTitle2,
                     Modifier.padding(top = 2.dp),
@@ -92,9 +111,9 @@ fun ReviewScreen(
             }
 
             if (state.step == 1) {
-                RetrospectiveStep(strings, state, journal, proximity, viewModel)
+                RetrospectiveStep(strings, state, onAction)
             } else {
-                CommitStep(strings, state, viewModel, onBack)
+                CommitStep(strings, state, onAction)
             }
         }
     }
@@ -108,11 +127,11 @@ private fun StepBar(color: Color, modifier: Modifier) {
 @Composable
 private fun RetrospectiveStep(
     strings: Strings,
-    state: ReviewUiState,
-    journal: String,
-    proximity: Int,
-    viewModel: ReviewViewModel,
+    state: ReviewState,
+    onAction: (ReviewAction) -> Unit,
 ) {
+    val journal = state.journal
+    val proximity = state.proximity
     Column(
         Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -151,7 +170,7 @@ private fun RetrospectiveStep(
             SectionLabel(strings.revJournal, Modifier.padding(bottom = 10.dp))
             PaperTextField(
                 value = journal,
-                onValueChange = viewModel::setJournal,
+                onValueChange = { onAction(ReviewAction.OnJournalChange(it)) },
                 placeholder = strings.revJournalPh,
                 bold = false,
                 singleLine = false,
@@ -182,7 +201,7 @@ private fun RetrospectiveStep(
                                 if (selected) Paper.ink else Paper.borderStrong,
                                 RoundedCornerShape(11.dp),
                             )
-                            .paperClick { viewModel.setProximity(index + 1) },
+                            .paperClick { onAction(ReviewAction.OnProximityClick(index + 1)) },
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
@@ -195,7 +214,7 @@ private fun RetrospectiveStep(
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PrimaryButton(strings.revPlanNext, Modifier.weight(1f)) { viewModel.next() }
+            PrimaryButton(strings.revPlanNext, Modifier.weight(1f)) { onAction(ReviewAction.OnNextClick) }
         }
     }
 }
@@ -203,11 +222,10 @@ private fun RetrospectiveStep(
 @Composable
 private fun CommitStep(
     strings: Strings,
-    state: ReviewUiState,
-    viewModel: ReviewViewModel,
-    onBack: () -> Unit,
+    state: ReviewState,
+    onAction: (ReviewAction) -> Unit,
 ) {
-    val range = viewModel.planWeekRange
+    val range = state.planWeekRange ?: return
     val rangeLabel = "${strings.shortDate(range.start.dayOfMonth, range.start.monthNumber)} – " +
         strings.shortDate(range.endInclusive.dayOfMonth, range.endInclusive.monthNumber)
 
@@ -216,7 +234,7 @@ private fun CommitStep(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            strings.revCommitIntro(viewModel.planWeekNumber, rangeLabel),
+            strings.revCommitIntro(state.planWeekNumber, rangeLabel),
             style = sansStyle(14.sp, Paper.body, lineHeight = 22.sp),
         )
 
@@ -234,7 +252,7 @@ private fun CommitStep(
                             task = task,
                             selected = task.id in state.commitIds,
                             recurrenceLabel = strings.frequencyLabel(task),
-                        ) { viewModel.toggleCommit(task.id) }
+                        ) { onAction(ReviewAction.OnCommitToggle(task.id)) }
                     }
                 }
             }
@@ -257,9 +275,9 @@ private fun CommitStep(
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            BackSquareButton { viewModel.backToStep1() }
+            BackSquareButton { onAction(ReviewAction.OnBackToStep1Click) }
             PrimaryButton(strings.revStartWeek, Modifier.weight(1f)) {
-                viewModel.submit(onDone = onBack)
+                onAction(ReviewAction.OnStartWeekClick)
             }
         }
     }
