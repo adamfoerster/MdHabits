@@ -135,16 +135,16 @@ val verifyReleaseConfig = tasks.register("verifyReleaseConfig") {
             "-renamesourcefileattribute SourceFile",
             "-keep class * implements androidx.glance.appwidget.action.ActionCallback { <init>(); }",
             "-keep class com.adamfoerster.mdhabits.appfunctions.** { *; }",
-            "-keep @kotlinx.serialization.Serializable class com.adamfoerster.mdhabits.ui.navigation.** { *; }",
-            "-keep class com.adamfoerster.mdhabits.ui.navigation.**\$Companion { *; }",
-            "-keep class com.adamfoerster.mdhabits.ui.navigation.**\$\$serializer { *; }",
+            "-keep @kotlinx.serialization.Serializable class com.adamfoerster.mdhabits.navigation.** { *; }",
+            "-keep class com.adamfoerster.mdhabits.navigation.**\$Companion { *; }",
+            "-keep class com.adamfoerster.mdhabits.navigation.**\$\$serializer { *; }",
         ).forEach { check(it in active) { "androidApp/proguard-rules.pro: rule \"$it\" missing." } }
     }
 }
 
 /**
  * R8 must leave everything reached by name alone. Runs the release shrinker, then reads its mapping.
- * The route list mirrors ui/navigation/Routes.kt: when a route is added there, add it here.
+ * The route list mirrors navigation/Routes.kt: when a route is added there, add it here.
  */
 val verifyR8Output = tasks.register("verifyR8Output") {
     group = "verification"
@@ -166,7 +166,7 @@ val verifyR8Output = tasks.register("verifyR8Output") {
             "OnboardingGraph", "OnbFolder", "OnbValues", "OnbTheme", "OnbTasks", "OnbPenalties", "OnbRewards",
             "MainGraph", "HomeTab", "RedeemTab", "RegisterTab", "SettingsTab", "ThemeScreenRoute",
             "ReviewRoute", "WeekReportRoute",
-        ).map { "$base.ui.navigation.$it" }
+        ).map { "$base.navigation.$it" }
         val kept = listOf(
             "$base.widget.ToggleTaskAction",
             "$base.widget.TasksWidgetReceiver",

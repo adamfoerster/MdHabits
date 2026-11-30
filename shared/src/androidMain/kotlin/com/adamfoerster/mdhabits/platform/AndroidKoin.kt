@@ -1,7 +1,7 @@
 package com.adamfoerster.mdhabits.platform
 
 import android.content.Context
-import com.adamfoerster.mdhabits.data.markdown.VaultWatcher
+import com.adamfoerster.mdhabits.core.data.markdown.VaultWatcher
 import com.adamfoerster.mdhabits.di.initKoinOnce
 import kotlinx.coroutines.CancellationException
 import org.koin.core.Koin

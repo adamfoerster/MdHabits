@@ -1,6 +1,6 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.data.markdown.MdPrayerLogCodec
+import com.adamfoerster.mdhabits.core.data.markdown.MdPrayerLogCodec
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals

@@ -1,11 +1,11 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.data.repo.InMemoryHealthLogRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryPenaltyRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryPointsLedgerRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryTaskRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryThemeRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryValueRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryHealthLogRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryPenaltyRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryPointsLedgerRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryThemeRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryValueRepository
 import com.adamfoerster.mdhabits.domain.model.PointsSource
 import com.adamfoerster.mdhabits.domain.model.Recurrence
 import com.adamfoerster.mdhabits.domain.model.Task
@@ -14,9 +14,9 @@ import com.adamfoerster.mdhabits.domain.model.completing
 import com.adamfoerster.mdhabits.domain.repository.PointsLedgerRepository
 import com.adamfoerster.mdhabits.domain.usecase.ApplyPenaltyUseCase
 import com.adamfoerster.mdhabits.domain.usecase.CompleteTaskUseCase
-import com.adamfoerster.mdhabits.ui.screens.home.HomeAction
-import com.adamfoerster.mdhabits.ui.screens.home.HomeViewModel
-import com.adamfoerster.mdhabits.ui.screens.home.pointsSign
+import com.adamfoerster.mdhabits.feature.home.HomeAction
+import com.adamfoerster.mdhabits.feature.home.HomeViewModel
+import com.adamfoerster.mdhabits.feature.home.pointsSign
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DateTimeUnit

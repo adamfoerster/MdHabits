@@ -13,9 +13,9 @@
 -keep class com.adamfoerster.mdhabits.appfunctions.** { *; }
 
 # Type-safe navigation looks up each route's serializer from its KClass at runtime.
--keep @kotlinx.serialization.Serializable class com.adamfoerster.mdhabits.ui.navigation.** { *; }
--keep class com.adamfoerster.mdhabits.ui.navigation.**$Companion { *; }
--keep class com.adamfoerster.mdhabits.ui.navigation.**$$serializer { *; }
+-keep @kotlinx.serialization.Serializable class com.adamfoerster.mdhabits.navigation.** { *; }
+-keep class com.adamfoerster.mdhabits.navigation.**$Companion { *; }
+-keep class com.adamfoerster.mdhabits.navigation.**$$serializer { *; }
 
 # work-runtime 2.7.1 / room-runtime 2.2.5 ship `-keep class * extends X` rules without members. Under R8 full
 # mode that keeps the class but drops its no-arg constructor, and WorkManager creates both by reflection:

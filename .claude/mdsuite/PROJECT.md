@@ -13,8 +13,8 @@
 | CHANGELOG style | `### X.Y.Z — Short title` + bullets, newest first (no `[Unreleased]`) |
 | In-app release notes | `shared/src/commonMain/kotlin/com/adamfoerster/mdhabits/core/releasenotes/ReleaseNotes.kt` (`ReleaseNotes.all`, newest first, EN/PT/ES) |
 | Strings | `core/i18n/Strings.kt` — **at the 255-param JVM limit**: reuse or nest a group before adding |
-| Cache / writes | `storage/CachedVaultFileSystem` (memory + `NoteCacheStorage` snapshot, queued writes, `flush()`); `MarkdownWeekStore` owns `weeks/<weekId>.md`; `VaultWatcher` + `FolderStamps` |
-| Test fakes | `data/repo/InMemory*` repositories; for background-scope writes use `advanceTimeBy` + `runCurrent()` |
+| Cache / writes | `core/data/storage/CachedVaultFileSystem` (memory + `NoteCacheStorage` snapshot, queued writes, `flush()`); `MarkdownWeekStore` owns `weeks/<weekId>.md`; `VaultWatcher` + `FolderStamps` |
+| Test fakes | `core/data/repo/InMemory*` repositories; for background-scope writes use `advanceTimeBy` + `runCurrent()` |
 | Presentation pattern | MVI everywhere (`*State`/`*Action`/`*Event`, `*Root` + `*Screen`, `ObserveAsEvents`) |
 | Android release | `./gradlew :androidApp:bundleRelease :androidApp:assembleRelease` → `androidApp/build/outputs/` |
 | Signing prefix | `mdhabits` — `androidApp` signs release from these properties; unsigned with an UNSIGNED warning when absent |
@@ -29,6 +29,7 @@
 - [x] **G3** MVVM screens → State/Action/Event + Root/Screen split (one feature per refactor).
       Progress: Redeem, Theme, WeekReport, Review, Settings (+ Diagnostics), Onboarding, Register, Home done (pattern + `ObserveAsEvents` in `core/presentation`); all screens done; HealthPrivacy is a static page without a ViewModel.
 - [x] **G4** Android release has no `signingConfig`/minify → read `mdhabits.*` Gradle properties.
-- [ ] **G5** Packages `ui/`, `storage/` → `feature/`, `core/data`, `core/designsystem` layout.
+- [x] **G5** Packages `ui/`, `storage/` → `feature/`, `core/data`, `core/designsystem` layout.
 - [ ] **G6** CHANGELOG → Keep-a-Changelog form with `[Unreleased]`.
 - [ ] **G7** `Strings` at the 255-parameter limit → split into nested groups.
+- [ ] **G8** `domain/` → `core/domain` (MDSUITE §2 target); `platform/` actuals stay for now.

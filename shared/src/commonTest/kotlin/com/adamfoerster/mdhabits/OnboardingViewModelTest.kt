@@ -1,14 +1,14 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.ui.onboarding.OnboardingAction
+import com.adamfoerster.mdhabits.feature.onboarding.OnboardingAction
 import com.adamfoerster.mdhabits.core.i18n.LocaleController
-import com.adamfoerster.mdhabits.data.repo.InMemoryPenaltyRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryRewardRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryTaskRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryThemeRepository
-import com.adamfoerster.mdhabits.data.markdown.VaultInspector
-import com.adamfoerster.mdhabits.data.repo.InMemoryValueRepository
-import com.adamfoerster.mdhabits.storage.VaultMigrator
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryPenaltyRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryRewardRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryThemeRepository
+import com.adamfoerster.mdhabits.core.data.markdown.VaultInspector
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryValueRepository
+import com.adamfoerster.mdhabits.core.data.storage.VaultMigrator
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -20,7 +20,7 @@ class OnboardingViewModelTest : MainDispatcherTest() {
         val themes = InMemoryThemeRepository()
         val settings = FakeAppSettings()
         val fileSystem = FakeVaultFileSystem()
-        val viewModel = com.adamfoerster.mdhabits.ui.onboarding.OnboardingViewModel(
+        val viewModel = com.adamfoerster.mdhabits.feature.onboarding.OnboardingViewModel(
             InMemoryValueRepository(),
             themes,
             InMemoryTaskRepository(),

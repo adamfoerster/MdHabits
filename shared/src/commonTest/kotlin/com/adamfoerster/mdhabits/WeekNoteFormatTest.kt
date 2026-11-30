@@ -1,10 +1,10 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.data.markdown.MarkdownCodecs
-import com.adamfoerster.mdhabits.data.markdown.MarkdownPointsLedgerRepository
-import com.adamfoerster.mdhabits.data.markdown.MarkdownTaskRepository
-import com.adamfoerster.mdhabits.data.markdown.MarkdownWeekStore
-import com.adamfoerster.mdhabits.data.markdown.WeekNote
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownCodecs
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownPointsLedgerRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownTaskRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownWeekStore
+import com.adamfoerster.mdhabits.core.data.markdown.WeekNote
 import com.adamfoerster.mdhabits.domain.model.DailyHealth
 import com.adamfoerster.mdhabits.domain.model.PointsEvent
 import com.adamfoerster.mdhabits.domain.model.PointsSource

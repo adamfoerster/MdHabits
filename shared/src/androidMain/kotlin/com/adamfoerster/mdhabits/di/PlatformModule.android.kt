@@ -12,9 +12,9 @@ import com.adamfoerster.mdhabits.platform.AndroidVaultBridge
 import com.adamfoerster.mdhabits.platform.AndroidNoteCacheStorage
 import com.adamfoerster.mdhabits.platform.AndroidVaultFileSystem
 import com.adamfoerster.mdhabits.platform.AndroidVaultPicker
-import com.adamfoerster.mdhabits.storage.NoteCacheStorage
-import com.adamfoerster.mdhabits.storage.VaultFileSystem
-import com.adamfoerster.mdhabits.storage.VaultPicker
+import com.adamfoerster.mdhabits.core.data.storage.NoteCacheStorage
+import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
+import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
 import org.koin.core.module.Module
 import org.koin.dsl.module
 

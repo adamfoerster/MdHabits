@@ -2,7 +2,7 @@ package com.adamfoerster.mdhabits.platform
 
 import android.content.Context
 import com.adamfoerster.mdhabits.domain.usecase.CreateTaskUseCase
-import com.adamfoerster.mdhabits.storage.VaultFileSystem
+import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 
 /** A task [AndroidTaskCreator] saved, in plain types for the AppFunction's answer. */
 class SavedTask(

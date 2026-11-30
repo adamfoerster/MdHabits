@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.adamfoerster.mdhabits.di.initKoinOnce
 import com.adamfoerster.mdhabits.platform.AndroidVaultBridge
-import com.adamfoerster.mdhabits.ui.screens.health.HealthPrivacyApp
+import com.adamfoerster.mdhabits.feature.health.HealthPrivacyApp
 
 /**
  * Shown by Health Connect (and, on Android 14+, by the system's health permission settings) when

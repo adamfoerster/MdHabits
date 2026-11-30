@@ -2,8 +2,8 @@ package com.adamfoerster.mdhabits.platform
 
 import com.adamfoerster.mdhabits.core.platform.AppInfo
 import com.adamfoerster.mdhabits.core.settings.AppSettings
-import com.adamfoerster.mdhabits.storage.VaultPicker
-import com.adamfoerster.mdhabits.storage.VaultSelection
+import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
+import com.adamfoerster.mdhabits.core.data.storage.VaultSelection
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CompletableDeferred
 import platform.Foundation.NSBundle

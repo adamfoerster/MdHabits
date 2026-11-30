@@ -24,19 +24,14 @@ MdHabits/
 ├── shared/                      All shared code (logic + Compose UI)
 │   └── src/
 │       ├── commonMain/kotlin/com/adamfoerster/mdhabits/
-│       │   ├── core/            datetime (WeekCalculator), i18n (Strings), presentation (ObserveAsEvents), settings, ids
+│       │   ├── core/
+│       │   │   ├── data/        storage/ (VaultFileSystem, CachedVaultFileSystem, VaultPicker, per-platform file access), markdown/ (repositories, codecs, week store, watcher), repo/ (InMemory* for ViewModel tests)
+│       │   │   ├── designsystem/ theme/ (Theme.kt — Paper palette + PaperFonts) and components/ (reusable widgets: Paper.kt, PaperIcons.kt, EntityFormSheet.kt, NumberCircle.kt)
+│       │   │   └── …            datetime (WeekCalculator), i18n (Strings), presentation (ObserveAsEvents), settings, ids, releasenotes
 │       │   ├── domain/          model/ (data classes), repository/ (interfaces), usecase/
-│       │   ├── data/
-│       │   │   ├── markdown/    Markdown-backed repositories + frontmatter/entity codecs
-│       │   │   └── repo/        InMemory* repository implementations (used in ViewModel tests)
 │       │   ├── di/              Koin modules (Modules.kt) + expect platformModule()
-│       │   ├── storage/         VaultPicker + VaultFileSystem (per-platform file access)
-│       │   └── ui/
-│       │       ├── theme/       Theme.kt — Paper palette + PaperFonts (Caveat/Karla/Lora)
-│       │       ├── components/  Reusable design widgets (Paper.kt, PaperIcons.kt, EntityFormSheet.kt)
-│       │       ├── navigation/  Routes.kt (type-safe destinations), MainScaffold.kt (tab bar)
-│       │       ├── onboarding/  OnboardingFlow + OnboardingViewModel
-│       │       └── screens/     home/ redeem/ register/ settings/ theme/ review/ (Screen + ViewModel each)
+│       │   ├── feature/         health/ home/ onboarding/ redeem/ register/ report/ review/ settings/ theme/ (Screen + ViewModel each; features never import each other)
+│       │   └── navigation/      Routes.kt (type-safe destinations), MainScaffold.kt (tab bar), NewTaskRequest.kt
 │       ├── commonMain/composeResources/font/   Bundled TTFs (Caveat, Karla, Lora)
 │       ├── androidMain/         Android actuals (platformModule, settings, locale)
 │       ├── iosMain/             iOS actuals (MainViewController, platformModule, settings, locale)
@@ -52,7 +47,7 @@ MdHabits/
 
 ### Architecture conventions
 
-- **Layering:** `ui` → `domain` (usecases/repositories) → `data`. Nothing above the
+- **Layering:** `feature`/`navigation` → `domain` (usecases/repositories) → `core/data`. Nothing above the
   repository interfaces knows about files or Markdown.
 - **MVI:** every stateful screen is a `*Root` + `*Screen` pair over a Koin-injected `*ViewModel` (`koinViewModel()`) that exposes
   `state: StateFlow<*State>`, `events: Flow<*Event>` and `onAction(*Action)`. `*Root` holds the VM, collects the state, observes
@@ -62,7 +57,7 @@ MdHabits/
 - **Points are derived** from the ledger: sum the `PointsEvent.delta` entries of the open weeks on
   top of the last closed week's `pointsAtWeekEnd` checkpoint (see `weekPoints` in `MarkdownWeekStore.kt`).
 - **Design system:** use the shared widgets and the `Paper`/`PaperFonts` tokens in
-  `ui/theme/Theme.kt` and `ui/components/` — do not hardcode colors, fonts, or one-off
+  `core/designsystem/theme/Theme.kt` and `core/designsystem/components/` — do not hardcode colors, fonts, or one-off
   paddings. The app is intentionally light-only.
 - **i18n:** all user-facing strings go through `core/i18n/Strings.kt` in **all three
   languages** (English, Portuguese, Spanish). Never hardcode display text in a screen.
@@ -146,12 +141,12 @@ entry and the iOS project disagree.
 - `Strings` (`core/i18n/Strings.kt`) sits at the JVM's limit of 255 constructor parameters: adding one more
   compiles but fails at runtime (`ClassFormatError: Too many arguments in method signature`, every test
   touching `Strings` breaks). Reuse an existing string, or split a group into a nested class, before adding a field.
-- Repositories are Markdown-backed (`data/markdown/Markdown*`): each entity is one note
+- Repositories are Markdown-backed (`core/data/markdown/Markdown*`): each entity is one note
   with YAML frontmatter (values written as JSON literals — valid YAML 1.2 — so parsing
   stays unambiguous while Obsidian shows them as properties). File access goes through
-  the `storage/VaultFileSystem` interface (Android SAF tree / iOS NSFileManager, each
+  the `core/data/storage/VaultFileSystem` interface (Android SAF tree / iOS NSFileManager, each
   with an app-private fallback when no vault is chosen). Keep new features behind the
-  repository interfaces; the `data/repo/InMemory*` implementations remain for
+  repository interfaces; the `core/data/repo/InMemory*` implementations remain for
   ViewModel tests.
 - Markdown loading must stay lenient: a note the app can't decode is skipped, never
   fatal, so manual edits in Obsidian can't brick the app.
@@ -200,7 +195,7 @@ entry and the iOS project disagree.
   `MarkdownHealthLogRepository` (via `MarkdownWeekStore`, rewriting only when something changed);
   health data alone doesn't count as starting a week. Health Connect's permission launcher lives
   in `MainActivity` and reaches the source through `AndroidHealthBridge`.
-- External edits (Syncthing, Obsidian) are picked up by `data/markdown/VaultWatcher`, which `App`
+- External edits (Syncthing, Obsidian) are picked up by `core/data/markdown/VaultWatcher`, which `App`
   runs while the lifecycle is STARTED: every 3 s it calls `refreshFromVault()` on the week store
   and the folder repositories. Each keeps a `FolderStamps` (file name → last-modified time from
   `VaultFileSystem.listModified`) and re-reads a note when its stamp *differs* (Syncthing keeps the
@@ -211,7 +206,7 @@ entry and the iOS project disagree.
   list in `di/Modules.kt`. Syncthing conflict copies (`*.sync-conflict-*.md`) are filtered out in
   `FolderStamps`, and week notes are only accepted from the file named after their own weekId —
   otherwise a stale copy of the same week overrides the real note.
-- Everything goes through `storage/CachedVaultFileSystem` (the `VaultFileSystem` Koin binding), which
+- Everything goes through `core/data/storage/CachedVaultFileSystem` (the `VaultFileSystem` Koin binding), which
   wraps the platform one (bound under the `PlatformVault` qualifier; inject that only to touch the
   real files directly). It serves unchanged notes from memory and from an app-private snapshot
   (`NoteCacheStorage`, so a launch only reads files whose stamp changed). Writes/deletes are queued and
@@ -226,7 +221,7 @@ entry and the iOS project disagree.
   KDoc *is* its description for the assistant (`isDescribedByKDoc = true`); keep it accurate.
 - `VaultFileSystem` implementations resolve the storage root from `AppSettings.vaultRef`
   on **every call**. Any flow that changes the vault (onboarding finish, Settings folder
-  pick) must go through `storage/VaultMigrator` *before* writing notes — persisting the
+  pick) must go through `core/data/storage/VaultMigrator` *before* writing notes — persisting the
   selection after writing silently sends the notes to the previous root (this was the
   0.4.1 data-loss bug).
 - R8 full mode drops the no-arg constructor of a class kept by a members-less library rule (`-keep class * extends X`), which breaks anything created by reflection: WorkManager's `WorkDatabase_Impl` and `InputMerger`s (work-runtime 2.7.1 / room-runtime 2.2.5) would crash the app at launch (found by reading the APK, not seen on a device). `proguard-rules.pro` adds `{ <init>(); }` for them and `verifyR8Output` checks seeds.txt; after a dependency bump, look for removed `<init>` in `usage.txt`.

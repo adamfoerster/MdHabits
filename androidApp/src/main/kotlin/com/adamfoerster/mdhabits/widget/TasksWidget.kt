@@ -40,7 +40,7 @@ import com.adamfoerster.mdhabits.domain.model.Recurrence
 import com.adamfoerster.mdhabits.domain.usecase.WidgetTask
 import com.adamfoerster.mdhabits.platform.AndroidWidgetData
 import com.adamfoerster.mdhabits.platform.WidgetContent
-import com.adamfoerster.mdhabits.ui.theme.Paper
+import com.adamfoerster.mdhabits.core.designsystem.theme.Paper
 
 /**
  * Home-screen widget listing today's per-day tasks and this week's weekly tasks (ad-hoc ones stay

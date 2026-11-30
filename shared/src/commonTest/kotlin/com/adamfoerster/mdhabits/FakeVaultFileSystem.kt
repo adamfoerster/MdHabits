@@ -1,6 +1,6 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.storage.VaultFileSystem
+import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 
 /** In-memory [VaultFileSystem] for tests; contents survive across repository instances. */
 class FakeVaultFileSystem : VaultFileSystem {

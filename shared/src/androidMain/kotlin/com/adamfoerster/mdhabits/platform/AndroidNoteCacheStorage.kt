@@ -1,7 +1,7 @@
 package com.adamfoerster.mdhabits.platform
 
 import android.content.Context
-import com.adamfoerster.mdhabits.storage.NoteCacheStorage
+import com.adamfoerster.mdhabits.core.data.storage.NoteCacheStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

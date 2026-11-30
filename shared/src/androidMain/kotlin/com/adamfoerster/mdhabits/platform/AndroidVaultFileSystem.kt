@@ -4,7 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.DocumentsContract
 import com.adamfoerster.mdhabits.core.settings.AppSettings
-import com.adamfoerster.mdhabits.storage.VaultFileSystem
+import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

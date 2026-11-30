@@ -1,8 +1,8 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.data.markdown.Frontmatter
-import com.adamfoerster.mdhabits.data.markdown.MarkdownCodecs
-import com.adamfoerster.mdhabits.data.markdown.MarkdownDoc
+import com.adamfoerster.mdhabits.core.data.markdown.Frontmatter
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownCodecs
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownDoc
 import com.adamfoerster.mdhabits.domain.model.AnnualTheme
 import com.adamfoerster.mdhabits.domain.model.Objective
 import com.adamfoerster.mdhabits.domain.model.Penalty
@@ -12,7 +12,7 @@ import com.adamfoerster.mdhabits.domain.model.PointsSource
 import com.adamfoerster.mdhabits.domain.model.Recurrence
 import com.adamfoerster.mdhabits.domain.model.Reward
 import com.adamfoerster.mdhabits.domain.model.Task
-import com.adamfoerster.mdhabits.data.markdown.WeekNote
+import com.adamfoerster.mdhabits.core.data.markdown.WeekNote
 import com.adamfoerster.mdhabits.domain.model.TaskInstance
 import com.adamfoerster.mdhabits.domain.model.WeeklyReview
 import com.adamfoerster.mdhabits.domain.model.completing

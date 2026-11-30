@@ -1,18 +1,18 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.data.repo.InMemoryPointsLedgerRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryTaskRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryThemeRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryWeeklyReviewRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryPointsLedgerRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryThemeRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryWeeklyReviewRepository
 import com.adamfoerster.mdhabits.domain.model.AnnualTheme
 import com.adamfoerster.mdhabits.domain.model.Objective
 import com.adamfoerster.mdhabits.domain.model.Recurrence
 import com.adamfoerster.mdhabits.domain.model.Task
 import com.adamfoerster.mdhabits.domain.model.WeeklyReview
 import com.adamfoerster.mdhabits.domain.usecase.CompleteTaskUseCase
-import com.adamfoerster.mdhabits.ui.screens.review.ReviewAction
-import com.adamfoerster.mdhabits.ui.screens.review.ReviewEvent
-import com.adamfoerster.mdhabits.ui.screens.review.ReviewViewModel
+import com.adamfoerster.mdhabits.feature.review.ReviewAction
+import com.adamfoerster.mdhabits.feature.review.ReviewEvent
+import com.adamfoerster.mdhabits.feature.review.ReviewViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope

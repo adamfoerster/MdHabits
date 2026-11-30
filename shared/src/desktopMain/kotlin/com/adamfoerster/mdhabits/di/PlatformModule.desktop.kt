@@ -11,9 +11,9 @@ import com.adamfoerster.mdhabits.platform.DesktopAppSettings
 import com.adamfoerster.mdhabits.platform.DesktopNoteCacheStorage
 import com.adamfoerster.mdhabits.platform.DesktopVaultFileSystem
 import com.adamfoerster.mdhabits.platform.DesktopVaultPicker
-import com.adamfoerster.mdhabits.storage.NoteCacheStorage
-import com.adamfoerster.mdhabits.storage.VaultFileSystem
-import com.adamfoerster.mdhabits.storage.VaultPicker
+import com.adamfoerster.mdhabits.core.data.storage.NoteCacheStorage
+import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
+import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
 import org.koin.core.module.Module
 import org.koin.dsl.module
 

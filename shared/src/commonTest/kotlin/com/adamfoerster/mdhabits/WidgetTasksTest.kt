@@ -1,7 +1,7 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.data.repo.InMemoryPointsLedgerRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryTaskRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryPointsLedgerRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
 import com.adamfoerster.mdhabits.domain.model.Recurrence
 import com.adamfoerster.mdhabits.domain.model.Task
 import com.adamfoerster.mdhabits.domain.usecase.CompleteTaskUseCase

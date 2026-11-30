@@ -6,7 +6,7 @@ import com.adamfoerster.mdhabits.core.i18n.Strings
 import com.adamfoerster.mdhabits.core.i18n.stringsFor
 import com.adamfoerster.mdhabits.domain.usecase.WidgetSnapshot
 import com.adamfoerster.mdhabits.domain.usecase.WidgetTasksUseCase
-import com.adamfoerster.mdhabits.storage.VaultFileSystem
+import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 import kotlinx.coroutines.CancellationException
 
 /** What the home-screen widget draws: the tasks and the strings of the app's language. */

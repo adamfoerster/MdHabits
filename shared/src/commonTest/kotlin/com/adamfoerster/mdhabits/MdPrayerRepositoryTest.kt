@@ -1,7 +1,7 @@
 package com.adamfoerster.mdhabits
 
 import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
-import com.adamfoerster.mdhabits.data.markdown.MarkdownMdPrayerRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownMdPrayerRepository
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone

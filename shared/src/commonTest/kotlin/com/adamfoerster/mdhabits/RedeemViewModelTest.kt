@@ -1,17 +1,17 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.data.repo.InMemoryPointsLedgerRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryRewardRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryTaskRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryPointsLedgerRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryRewardRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
 import com.adamfoerster.mdhabits.domain.model.PointsEvent
 import com.adamfoerster.mdhabits.domain.model.PointsSource
 import com.adamfoerster.mdhabits.domain.model.Reward
 import com.adamfoerster.mdhabits.domain.model.Task
 import com.adamfoerster.mdhabits.domain.usecase.CompleteTaskUseCase
 import com.adamfoerster.mdhabits.domain.usecase.RedeemRewardUseCase
-import com.adamfoerster.mdhabits.ui.screens.redeem.RedeemAction
-import com.adamfoerster.mdhabits.ui.screens.redeem.RedeemEvent
-import com.adamfoerster.mdhabits.ui.screens.redeem.RedeemViewModel
+import com.adamfoerster.mdhabits.feature.redeem.RedeemAction
+import com.adamfoerster.mdhabits.feature.redeem.RedeemEvent
+import com.adamfoerster.mdhabits.feature.redeem.RedeemViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope

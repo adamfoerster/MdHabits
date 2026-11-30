@@ -11,9 +11,9 @@ import com.adamfoerster.mdhabits.platform.IosAppSettings
 import com.adamfoerster.mdhabits.platform.IosNoteCacheStorage
 import com.adamfoerster.mdhabits.platform.IosVaultFileSystem
 import com.adamfoerster.mdhabits.platform.IosVaultPicker
-import com.adamfoerster.mdhabits.storage.NoteCacheStorage
-import com.adamfoerster.mdhabits.storage.VaultFileSystem
-import com.adamfoerster.mdhabits.storage.VaultPicker
+import com.adamfoerster.mdhabits.core.data.storage.NoteCacheStorage
+import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
+import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
 import org.koin.core.module.Module
 import org.koin.dsl.module
 

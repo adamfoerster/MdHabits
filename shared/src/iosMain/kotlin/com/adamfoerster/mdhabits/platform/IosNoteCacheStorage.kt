@@ -1,6 +1,6 @@
 package com.adamfoerster.mdhabits.platform
 
-import com.adamfoerster.mdhabits.storage.NoteCacheStorage
+import com.adamfoerster.mdhabits.core.data.storage.NoteCacheStorage
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO

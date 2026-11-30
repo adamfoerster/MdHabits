@@ -1,14 +1,14 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.data.repo.InMemoryPointsLedgerRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryThemeRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryPointsLedgerRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryThemeRepository
 import com.adamfoerster.mdhabits.domain.model.AnnualTheme
 import com.adamfoerster.mdhabits.domain.model.Objective
 import com.adamfoerster.mdhabits.domain.model.PointsSource
 import com.adamfoerster.mdhabits.domain.usecase.AchieveObjectiveUseCase
-import com.adamfoerster.mdhabits.ui.screens.theme.ThemeAction
-import com.adamfoerster.mdhabits.ui.screens.theme.ThemeEvent
-import com.adamfoerster.mdhabits.ui.screens.theme.ThemeViewModel
+import com.adamfoerster.mdhabits.feature.theme.ThemeAction
+import com.adamfoerster.mdhabits.feature.theme.ThemeEvent
+import com.adamfoerster.mdhabits.feature.theme.ThemeViewModel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher

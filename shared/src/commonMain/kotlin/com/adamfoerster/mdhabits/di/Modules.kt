@@ -4,19 +4,19 @@ import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
 import com.adamfoerster.mdhabits.core.i18n.LocaleController
 import com.adamfoerster.mdhabits.core.releasenotes.ReleaseNotesTracker
 import com.adamfoerster.mdhabits.core.settings.AppSettings
-import com.adamfoerster.mdhabits.data.markdown.MarkdownHealthLogRepository
-import com.adamfoerster.mdhabits.data.markdown.MarkdownMdPrayerRepository
-import com.adamfoerster.mdhabits.data.markdown.MarkdownPenaltyRepository
-import com.adamfoerster.mdhabits.data.markdown.MarkdownPointsLedgerRepository
-import com.adamfoerster.mdhabits.data.markdown.MarkdownRewardRepository
-import com.adamfoerster.mdhabits.data.markdown.MarkdownTaskRepository
-import com.adamfoerster.mdhabits.data.markdown.MarkdownThemeRepository
-import com.adamfoerster.mdhabits.data.markdown.MarkdownValueRepository
-import com.adamfoerster.mdhabits.data.markdown.MarkdownWeekStore
-import com.adamfoerster.mdhabits.data.markdown.MarkdownWeeklyReviewRepository
-import com.adamfoerster.mdhabits.data.markdown.PointsReport
-import com.adamfoerster.mdhabits.data.markdown.VaultInspector
-import com.adamfoerster.mdhabits.data.markdown.VaultWatcher
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownHealthLogRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownMdPrayerRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownPenaltyRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownPointsLedgerRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownRewardRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownTaskRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownThemeRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownValueRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownWeekStore
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownWeeklyReviewRepository
+import com.adamfoerster.mdhabits.core.data.markdown.PointsReport
+import com.adamfoerster.mdhabits.core.data.markdown.VaultInspector
+import com.adamfoerster.mdhabits.core.data.markdown.VaultWatcher
 import com.adamfoerster.mdhabits.domain.repository.HealthLogRepository
 import com.adamfoerster.mdhabits.domain.repository.MdPrayerRepository
 import com.adamfoerster.mdhabits.domain.repository.PenaltyRepository
@@ -36,21 +36,21 @@ import com.adamfoerster.mdhabits.domain.usecase.ReminderSyncer
 import com.adamfoerster.mdhabits.domain.usecase.SyncHealthUseCase
 import com.adamfoerster.mdhabits.domain.usecase.SyncMdPrayerUseCase
 import com.adamfoerster.mdhabits.domain.usecase.WidgetTasksUseCase
-import com.adamfoerster.mdhabits.storage.CachedVaultFileSystem
-import com.adamfoerster.mdhabits.storage.VaultFileSystem
-import com.adamfoerster.mdhabits.storage.VaultMigrator
+import com.adamfoerster.mdhabits.core.data.storage.CachedVaultFileSystem
+import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
+import com.adamfoerster.mdhabits.core.data.storage.VaultMigrator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import com.adamfoerster.mdhabits.ui.onboarding.OnboardingViewModel
-import com.adamfoerster.mdhabits.ui.screens.home.HomeViewModel
-import com.adamfoerster.mdhabits.ui.screens.redeem.RedeemViewModel
-import com.adamfoerster.mdhabits.ui.screens.register.RegisterViewModel
-import com.adamfoerster.mdhabits.ui.screens.report.WeekReportViewModel
-import com.adamfoerster.mdhabits.ui.screens.review.ReviewViewModel
-import com.adamfoerster.mdhabits.ui.screens.settings.DiagnosticsViewModel
-import com.adamfoerster.mdhabits.ui.screens.settings.SettingsViewModel
-import com.adamfoerster.mdhabits.ui.screens.theme.ThemeViewModel
+import com.adamfoerster.mdhabits.feature.onboarding.OnboardingViewModel
+import com.adamfoerster.mdhabits.feature.home.HomeViewModel
+import com.adamfoerster.mdhabits.feature.redeem.RedeemViewModel
+import com.adamfoerster.mdhabits.feature.register.RegisterViewModel
+import com.adamfoerster.mdhabits.feature.report.WeekReportViewModel
+import com.adamfoerster.mdhabits.feature.review.ReviewViewModel
+import com.adamfoerster.mdhabits.feature.settings.DiagnosticsViewModel
+import com.adamfoerster.mdhabits.feature.settings.SettingsViewModel
+import com.adamfoerster.mdhabits.feature.theme.ThemeViewModel
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.viewModel
@@ -60,9 +60,9 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 /** Platform-provided bindings: [com.adamfoerster.mdhabits.core.settings.AppSettings],
- *  [com.adamfoerster.mdhabits.storage.VaultPicker],
- *  the real-files [com.adamfoerster.mdhabits.storage.VaultFileSystem] (qualified [PlatformVault]),
- *  [com.adamfoerster.mdhabits.storage.NoteCacheStorage],
+ *  [com.adamfoerster.mdhabits.core.data.storage.VaultPicker],
+ *  the real-files [com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem] (qualified [PlatformVault]),
+ *  [com.adamfoerster.mdhabits.core.data.storage.NoteCacheStorage],
  *  [com.adamfoerster.mdhabits.domain.repository.HealthDataSource], and
  *  [com.adamfoerster.mdhabits.domain.repository.ReminderScheduler]. */
 expect fun platformModule(): Module

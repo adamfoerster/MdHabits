@@ -1,14 +1,14 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.data.markdown.MarkdownCodecs
-import com.adamfoerster.mdhabits.data.markdown.MarkdownWeekStore
-import com.adamfoerster.mdhabits.data.markdown.PointsReport
-import com.adamfoerster.mdhabits.data.markdown.WeekNote
-import com.adamfoerster.mdhabits.data.repo.InMemoryTaskRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownCodecs
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownWeekStore
+import com.adamfoerster.mdhabits.core.data.markdown.PointsReport
+import com.adamfoerster.mdhabits.core.data.markdown.WeekNote
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
 import com.adamfoerster.mdhabits.domain.model.PointsEvent
 import com.adamfoerster.mdhabits.domain.model.PointsSource
 import com.adamfoerster.mdhabits.domain.model.Task
-import com.adamfoerster.mdhabits.storage.VaultFileSystem
+import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone

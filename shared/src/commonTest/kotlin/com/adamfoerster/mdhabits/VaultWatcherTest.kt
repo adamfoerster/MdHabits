@@ -1,12 +1,12 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.data.markdown.MarkdownCodecs
-import com.adamfoerster.mdhabits.data.markdown.MarkdownThemeRepository
-import com.adamfoerster.mdhabits.data.markdown.MarkdownTaskRepository
-import com.adamfoerster.mdhabits.data.markdown.MarkdownValueRepository
-import com.adamfoerster.mdhabits.data.markdown.MarkdownWeekStore
-import com.adamfoerster.mdhabits.data.markdown.VaultWatcher
-import com.adamfoerster.mdhabits.data.markdown.WeekNote
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownCodecs
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownThemeRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownTaskRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownValueRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownWeekStore
+import com.adamfoerster.mdhabits.core.data.markdown.VaultWatcher
+import com.adamfoerster.mdhabits.core.data.markdown.WeekNote
 import com.adamfoerster.mdhabits.domain.model.AnnualTheme
 import com.adamfoerster.mdhabits.domain.model.PersonalValue
 import com.adamfoerster.mdhabits.domain.model.TaskInstance

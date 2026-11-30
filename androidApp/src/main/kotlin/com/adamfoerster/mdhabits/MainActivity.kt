@@ -12,7 +12,7 @@ import com.adamfoerster.mdhabits.di.initKoinOnce
 import com.adamfoerster.mdhabits.platform.AndroidHealthBridge
 import com.adamfoerster.mdhabits.platform.AndroidNotificationBridge
 import com.adamfoerster.mdhabits.platform.AndroidVaultBridge
-import com.adamfoerster.mdhabits.ui.navigation.NewTaskRequest
+import com.adamfoerster.mdhabits.navigation.NewTaskRequest
 import com.adamfoerster.mdhabits.widget.TasksWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

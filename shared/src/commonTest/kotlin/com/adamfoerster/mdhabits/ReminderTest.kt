@@ -1,12 +1,12 @@
 package com.adamfoerster.mdhabits
 
 import com.adamfoerster.mdhabits.core.i18n.LocaleController
-import com.adamfoerster.mdhabits.data.markdown.MarkdownCodecs
-import com.adamfoerster.mdhabits.data.repo.InMemoryPenaltyRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryRewardRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryTaskRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryThemeRepository
-import com.adamfoerster.mdhabits.data.repo.InMemoryValueRepository
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownCodecs
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryPenaltyRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryRewardRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryThemeRepository
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryValueRepository
 import com.adamfoerster.mdhabits.domain.model.Recurrence
 import com.adamfoerster.mdhabits.domain.model.ReminderPlan
 import com.adamfoerster.mdhabits.domain.model.ReminderTime
@@ -16,8 +16,8 @@ import com.adamfoerster.mdhabits.domain.model.planReminders
 import com.adamfoerster.mdhabits.domain.model.reminderDays
 import com.adamfoerster.mdhabits.domain.repository.ReminderScheduler
 import com.adamfoerster.mdhabits.domain.usecase.ReminderSyncer
-import com.adamfoerster.mdhabits.ui.screens.register.RegisterAction
-import com.adamfoerster.mdhabits.ui.screens.register.RegisterViewModel
+import com.adamfoerster.mdhabits.feature.register.RegisterAction
+import com.adamfoerster.mdhabits.feature.register.RegisterViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest

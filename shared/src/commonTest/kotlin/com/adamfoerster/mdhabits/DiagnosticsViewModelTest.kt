@@ -1,12 +1,12 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.data.markdown.MarkdownWeekStore
-import com.adamfoerster.mdhabits.data.markdown.PointsReport
-import com.adamfoerster.mdhabits.data.repo.InMemoryTaskRepository
-import com.adamfoerster.mdhabits.storage.VaultFileSystem
-import com.adamfoerster.mdhabits.ui.screens.settings.DiagnosticsAction
-import com.adamfoerster.mdhabits.ui.screens.settings.DiagnosticsEvent
-import com.adamfoerster.mdhabits.ui.screens.settings.DiagnosticsViewModel
+import com.adamfoerster.mdhabits.core.data.markdown.MarkdownWeekStore
+import com.adamfoerster.mdhabits.core.data.markdown.PointsReport
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
+import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
+import com.adamfoerster.mdhabits.feature.settings.DiagnosticsAction
+import com.adamfoerster.mdhabits.feature.settings.DiagnosticsEvent
+import com.adamfoerster.mdhabits.feature.settings.DiagnosticsViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
