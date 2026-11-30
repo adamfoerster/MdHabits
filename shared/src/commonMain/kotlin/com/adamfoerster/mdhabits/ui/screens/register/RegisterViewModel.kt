@@ -20,6 +20,8 @@ import com.adamfoerster.mdhabits.domain.repository.RewardRepository
 import com.adamfoerster.mdhabits.domain.repository.TaskRepository
 import com.adamfoerster.mdhabits.domain.repository.ThemeRepository
 import com.adamfoerster.mdhabits.domain.repository.ValueRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -41,7 +43,7 @@ enum class TaskFilter(private val recurrence: Recurrence?) {
     fun matches(task: Task) = recurrence == null || task.recurrence == recurrence
 }
 
-data class RegisterUiState(
+data class RegisterState(
     val tasks: List<Task> = emptyList(),
     val theme: AnnualTheme? = null,
     val values: List<PersonalValue> = emptyList(),
@@ -83,6 +85,46 @@ private val accentFolds: Map<Char, Char> = buildMap {
 fun foldForSearch(text: String): String =
     text.lowercase().map { accentFolds[it] ?: it }.joinToString("")
 
+sealed interface RegisterAction {
+    data class OnAddValue(val name: String) : RegisterAction
+    data class OnAddObjective(val title: String, val points: Int) : RegisterAction
+    data class OnAddTask(
+        val title: String,
+        val points: Int,
+        val recurrence: Recurrence,
+        val daysOfWeek: List<DayOfWeek> = emptyList(),
+        val valueIds: List<String> = emptyList(),
+        val objectiveIds: List<String> = emptyList(),
+        val healthGoal: HealthGoal? = null,
+        val reminder: ReminderTime? = null,
+        val dueDate: LocalDate? = null,
+    ) : RegisterAction
+    data class OnAddPenalty(val name: String, val cost: Int) : RegisterAction
+    data class OnAddReward(val name: String, val cost: Int) : RegisterAction
+    data class OnUpdateValue(val id: String, val name: String) : RegisterAction
+    data class OnUpdateObjective(val id: String, val title: String, val points: Int) : RegisterAction
+    data class OnUpdateTask(
+        val id: String,
+        val title: String,
+        val points: Int,
+        val recurrence: Recurrence,
+        val daysOfWeek: List<DayOfWeek> = emptyList(),
+        val valueIds: List<String> = emptyList(),
+        val objectiveIds: List<String> = emptyList(),
+        val healthGoal: HealthGoal? = null,
+        val reminder: ReminderTime? = null,
+        val dueDate: LocalDate? = null,
+    ) : RegisterAction
+    data class OnDeleteTask(val id: String) : RegisterAction
+    data class OnUpdatePenalty(val id: String, val name: String, val cost: Int) : RegisterAction
+    data class OnUpdateReward(val id: String, val name: String, val cost: Int) : RegisterAction
+}
+
+sealed interface RegisterEvent {
+    /** An add/update was submitted; the screen shows the "saved" toast. */
+    data object Saved : RegisterEvent
+}
+
 class RegisterViewModel(
     private val taskRepository: TaskRepository,
     private val themeRepository: ThemeRepository,
@@ -102,29 +144,58 @@ class RegisterViewModel(
         tasks.filterNot { it.recurrence == Recurrence.ADHOC && it.id in everCompleted }
     }
 
-    val state: StateFlow<RegisterUiState> = combine(
+    val state: StateFlow<RegisterState> = combine(
         openTasks,
         themeRepository.observeTheme(year),
         valueRepository.observeValues(),
         penaltyRepository.observePenalties(),
         rewardRepository.observeRewards(),
     ) { tasks, theme, values, penalties, rewards ->
-        RegisterUiState(tasks, theme, values, penalties, rewards)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RegisterUiState())
+        RegisterState(tasks, theme, values, penalties, rewards)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RegisterState())
 
-    fun addValue(name: String) = viewModelScope.launch {
+    private val _events = MutableSharedFlow<RegisterEvent>()
+
+    /** One-off events; dropped when nobody collects (no replay), so a stale toast never reappears. */
+    val events: Flow<RegisterEvent> = _events
+
+    fun onAction(action: RegisterAction) {
+        when (action) {
+            is RegisterAction.OnAddValue -> addValue(action.name)
+            is RegisterAction.OnAddObjective -> addObjective(action.title, action.points)
+            is RegisterAction.OnAddTask -> addTask(
+                action.title, action.points, action.recurrence, action.daysOfWeek, action.valueIds,
+                action.objectiveIds, action.healthGoal, action.reminder, action.dueDate,
+            )
+            is RegisterAction.OnAddPenalty -> addPenalty(action.name, action.cost)
+            is RegisterAction.OnAddReward -> addReward(action.name, action.cost)
+            is RegisterAction.OnUpdateValue -> updateValue(action.id, action.name)
+            is RegisterAction.OnUpdateObjective -> updateObjective(action.id, action.title, action.points)
+            is RegisterAction.OnUpdateTask -> updateTask(
+                action.id, action.title, action.points, action.recurrence, action.daysOfWeek, action.valueIds,
+                action.objectiveIds, action.healthGoal, action.reminder, action.dueDate,
+            )
+            is RegisterAction.OnDeleteTask -> deleteTask(action.id)
+            is RegisterAction.OnUpdatePenalty -> updatePenalty(action.id, action.name, action.cost)
+            is RegisterAction.OnUpdateReward -> updateReward(action.id, action.name, action.cost)
+        }
+    }
+
+    private fun addValue(name: String) = viewModelScope.launch {
+        _events.emit(RegisterEvent.Saved)
         valueRepository.upsert(PersonalValue(newId("v"), name))
     }
 
     /** Appends an objective to the current annual theme (no-op when no theme exists yet). */
-    fun addObjective(title: String, points: Int) = viewModelScope.launch {
+    private fun addObjective(title: String, points: Int) = viewModelScope.launch {
+        _events.emit(RegisterEvent.Saved)
         val theme = themeRepository.getTheme(year) ?: return@launch
         themeRepository.upsertTheme(
             theme.copy(objectives = theme.objectives + Objective(newId("obj"), title, points)),
         )
     }
 
-    fun addTask(
+    private fun addTask(
         title: String,
         points: Int,
         recurrence: Recurrence,
@@ -135,6 +206,7 @@ class RegisterViewModel(
         reminder: ReminderTime? = null,
         dueDate: LocalDate? = null,
     ) = viewModelScope.launch {
+        _events.emit(RegisterEvent.Saved)
         taskRepository.upsert(
             Task(
                 id = newId("t"),
@@ -151,23 +223,27 @@ class RegisterViewModel(
         )
     }
 
-    fun addPenalty(name: String, cost: Int) = viewModelScope.launch {
+    private fun addPenalty(name: String, cost: Int) = viewModelScope.launch {
+        _events.emit(RegisterEvent.Saved)
         penaltyRepository.upsert(Penalty(newId("p"), name, cost))
     }
 
-    fun addReward(name: String, cost: Int) = viewModelScope.launch {
+    private fun addReward(name: String, cost: Int) = viewModelScope.launch {
+        _events.emit(RegisterEvent.Saved)
         rewardRepository.upsert(Reward(newId("r"), name, cost))
     }
 
     // Edits update only the fields the form exposes; descriptions, active flags, and an
     // objective's achieved state are preserved from the stored entity.
 
-    fun updateValue(id: String, name: String) = viewModelScope.launch {
+    private fun updateValue(id: String, name: String) = viewModelScope.launch {
+        _events.emit(RegisterEvent.Saved)
         val existing = valueRepository.getValue(id) ?: return@launch
         valueRepository.upsert(existing.copy(name = name))
     }
 
-    fun updateObjective(id: String, title: String, points: Int) = viewModelScope.launch {
+    private fun updateObjective(id: String, title: String, points: Int) = viewModelScope.launch {
+        _events.emit(RegisterEvent.Saved)
         val theme = themeRepository.getTheme(year) ?: return@launch
         themeRepository.upsertTheme(
             theme.copy(
@@ -178,7 +254,7 @@ class RegisterViewModel(
         )
     }
 
-    fun updateTask(
+    private fun updateTask(
         id: String,
         title: String,
         points: Int,
@@ -190,6 +266,7 @@ class RegisterViewModel(
         reminder: ReminderTime? = null,
         dueDate: LocalDate? = null,
     ) = viewModelScope.launch {
+        _events.emit(RegisterEvent.Saved)
         val existing = taskRepository.getTask(id) ?: return@launch
         taskRepository.upsert(
             existing.copy(
@@ -209,16 +286,18 @@ class RegisterViewModel(
     }
 
     /** Removes the task itself; the points it already earned stay in the ledger. */
-    fun deleteTask(id: String) = viewModelScope.launch {
+    private fun deleteTask(id: String) = viewModelScope.launch {
         taskRepository.delete(id)
     }
 
-    fun updatePenalty(id: String, name: String, cost: Int) = viewModelScope.launch {
+    private fun updatePenalty(id: String, name: String, cost: Int) = viewModelScope.launch {
+        _events.emit(RegisterEvent.Saved)
         val existing = penaltyRepository.getPenalty(id) ?: return@launch
         penaltyRepository.upsert(existing.copy(name = name, pointCost = cost))
     }
 
-    fun updateReward(id: String, name: String, cost: Int) = viewModelScope.launch {
+    private fun updateReward(id: String, name: String, cost: Int) = viewModelScope.launch {
+        _events.emit(RegisterEvent.Saved)
         val existing = rewardRepository.getReward(id) ?: return@launch
         rewardRepository.upsert(existing.copy(name = name, pointCost = cost))
     }

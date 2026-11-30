@@ -41,7 +41,7 @@ import com.adamfoerster.mdhabits.ui.components.paperClick
 import com.adamfoerster.mdhabits.ui.components.sansStyle
 import com.adamfoerster.mdhabits.ui.screens.home.HomeScreen
 import com.adamfoerster.mdhabits.ui.screens.redeem.RedeemRoot
-import com.adamfoerster.mdhabits.ui.screens.register.RegisterScreen
+import com.adamfoerster.mdhabits.ui.screens.register.RegisterRoot
 import com.adamfoerster.mdhabits.ui.screens.report.WeekReportRoot
 import com.adamfoerster.mdhabits.ui.screens.review.ReviewRoot
 import com.adamfoerster.mdhabits.ui.screens.settings.SettingsRoot
@@ -137,7 +137,7 @@ fun MainScaffold() {
                 )
             }
             composable<RedeemTab> { RedeemRoot() }
-            composable<RegisterTab> { RegisterScreen() }
+            composable<RegisterTab> { RegisterRoot() }
             composable<SettingsTab> {
                 SettingsRoot(onOpenTheme = { navController.navigate(ThemeScreenRoute) })
             }

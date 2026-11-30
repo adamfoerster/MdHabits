@@ -57,7 +57,7 @@ MdHabits/
 - **MVVM:** every screen is a `*Screen` composable + a `*ViewModel` (Koin-injected via
   `koinViewModel()`), exposing a `StateFlow` of an immutable UI-state data class.
   Screens are migrating to MVI (`State`/`Action`/`Event`; `*Root` holds the VM and observes one-off events via
-  `core/presentation/ObserveAsEvents`; `*Screen` takes `state` + `onAction`). Redeem is the reference (Theme, WeekReport, Review, Settings and Onboarding are migrated too; Onboarding has no events, finishing navigates via `state.finished`). Events
+  `core/presentation/ObserveAsEvents`; `*Screen` takes `state` + `onAction`). Redeem is the reference (Theme, WeekReport, Review, Settings, Onboarding and Register are migrated too; Onboarding has no events, finishing navigates via `state.finished`). Events
   are a `MutableSharedFlow` with no replay, so one emitted while the screen is off is dropped, not delivered late (Settings is the exception: its ViewModel waits for a collector before each emit, because its results follow an external activity; so does Diagnostics, whose report write can finish while the user is on another tab). Consequence: a sync/report toast that finished while the user was on another tab shows when they return to Settings.
 - **Points are derived** from the ledger: sum the `PointsEvent.delta` entries of the open weeks on
   top of the last closed week's `pointsAtWeekEnd` checkpoint (see `weekPoints` in `MarkdownWeekStore.kt`).

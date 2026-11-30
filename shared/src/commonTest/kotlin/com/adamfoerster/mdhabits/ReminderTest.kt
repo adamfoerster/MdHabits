@@ -16,6 +16,7 @@ import com.adamfoerster.mdhabits.domain.model.planReminders
 import com.adamfoerster.mdhabits.domain.model.reminderDays
 import com.adamfoerster.mdhabits.domain.repository.ReminderScheduler
 import com.adamfoerster.mdhabits.domain.usecase.ReminderSyncer
+import com.adamfoerster.mdhabits.ui.screens.register.RegisterAction
 import com.adamfoerster.mdhabits.ui.screens.register.RegisterViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -151,11 +152,11 @@ class ReminderTest : MainDispatcherTest() {
             tasks, InMemoryThemeRepository(), InMemoryValueRepository(), InMemoryPenaltyRepository(),
             InMemoryRewardRepository(), fixedWeekCalculator(),
         )
-        vm.addTask("Stretch", 5, Recurrence.DAILY, reminder = ReminderTime(7, 15))
+        vm.onAction(RegisterAction.OnAddTask("Stretch", 5, Recurrence.DAILY, reminder = ReminderTime(7, 15)))
         val created = tasks.observeTasks(true).first().single()
         assertEquals(ReminderTime(7, 15), created.reminder)
 
-        vm.updateTask(created.id, "Stretch", 5, Recurrence.DAILY, reminder = null)
+        vm.onAction(RegisterAction.OnUpdateTask(created.id, "Stretch", 5, Recurrence.DAILY, reminder = null))
         assertNull(tasks.getTask(created.id)?.reminder)
     }
 

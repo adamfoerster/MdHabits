@@ -6,27 +6,36 @@ import com.adamfoerster.mdhabits.data.repo.InMemoryTaskRepository
 import com.adamfoerster.mdhabits.data.repo.InMemoryThemeRepository
 import com.adamfoerster.mdhabits.data.repo.InMemoryValueRepository
 import com.adamfoerster.mdhabits.domain.model.AnnualTheme
+import com.adamfoerster.mdhabits.domain.model.HealthComparison
+import com.adamfoerster.mdhabits.domain.model.HealthGoal
+import com.adamfoerster.mdhabits.domain.model.HealthMetric
 import com.adamfoerster.mdhabits.domain.model.Objective
 import com.adamfoerster.mdhabits.domain.model.Penalty
 import com.adamfoerster.mdhabits.domain.model.PersonalValue
 import com.adamfoerster.mdhabits.domain.model.Recurrence
+import com.adamfoerster.mdhabits.domain.model.ReminderTime
 import com.adamfoerster.mdhabits.domain.model.Reward
 import com.adamfoerster.mdhabits.domain.model.Task
 import com.adamfoerster.mdhabits.core.i18n.Lang
 import com.adamfoerster.mdhabits.core.i18n.stringsFor
 import com.adamfoerster.mdhabits.ui.components.EntityFormInitial
 import com.adamfoerster.mdhabits.ui.components.NewTaskRecurrence
-import com.adamfoerster.mdhabits.ui.screens.register.RegisterUiState
+import com.adamfoerster.mdhabits.ui.screens.register.RegisterAction
+import com.adamfoerster.mdhabits.ui.screens.register.RegisterEvent
+import com.adamfoerster.mdhabits.ui.screens.register.RegisterState
 import com.adamfoerster.mdhabits.ui.screens.register.RegisterViewModel
 import com.adamfoerster.mdhabits.ui.screens.register.TaskFilter
 import com.adamfoerster.mdhabits.ui.screens.register.foldForSearch
 import com.adamfoerster.mdhabits.ui.screens.register.matchesSearch
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class RegisterViewModelTest : MainDispatcherTest() {
@@ -50,13 +59,13 @@ class RegisterViewModelTest : MainDispatcherTest() {
         val vm = newViewModel(tasks = tasks, theme = theme, values = values)
         keepHot(vm.state)
 
-        vm.addTask(
+        vm.onAction(RegisterAction.OnAddTask(
             title = "Walk 30 min",
             points = 10,
             recurrence = Recurrence.WEEKLY,
             valueIds = listOf("v1"),
             objectiveIds = listOf("o1"),
-        )
+        ))
 
         val task = tasks.observeTasks(true).first().first { it.title == "Walk 30 min" }
         assertEquals(10, task.points)
@@ -93,7 +102,7 @@ class RegisterViewModelTest : MainDispatcherTest() {
         val vm = newViewModel(tasks = tasks)
         keepHot(vm.state)
 
-        vm.deleteTask("t1")
+        vm.onAction(RegisterAction.OnDeleteTask("t1"))
 
         assertEquals(listOf("t2"), vm.state.value.tasks.map { it.id })
         assertEquals(null, tasks.getTask("t1"))
@@ -119,7 +128,7 @@ class RegisterViewModelTest : MainDispatcherTest() {
         val vm = newViewModel(theme = theme)
         keepHot(vm.state)
 
-        vm.addObjective("Save 10k", 120)
+        vm.onAction(RegisterAction.OnAddObjective("Save 10k", 120))
 
         val objectives = theme.getTheme(2026)!!.objectives
         assertEquals(2, objectives.size)
@@ -131,12 +140,17 @@ class RegisterViewModelTest : MainDispatcherTest() {
     fun addValueAndRewardAppearInState() = runTest {
         val vm = newViewModel()
         keepHot(vm.state)
+        val events = mutableListOf<RegisterEvent>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.events.collect { events += it } }
 
-        vm.addValue("Punctuality")
-        vm.addReward("Dinner out", 120)
+        vm.onAction(RegisterAction.OnAddValue("Punctuality"))
+        vm.onAction(RegisterAction.OnAddReward("Dinner out", 120))
 
         assertEquals("Punctuality", vm.state.value.values.single().name)
         assertEquals(120, vm.state.value.rewards.single().pointCost)
+        assertEquals(listOf<RegisterEvent>(RegisterEvent.Saved, RegisterEvent.Saved), events)
+        vm.onAction(RegisterAction.OnDeleteTask("x"))
+        assertEquals(2, events.size)
     }
 
     @Test
@@ -147,13 +161,13 @@ class RegisterViewModelTest : MainDispatcherTest() {
         val vm = newViewModel(tasks = tasks)
         keepHot(vm.state)
 
-        vm.updateTask(
+        vm.onAction(RegisterAction.OnUpdateTask(
             id = "t1",
             title = "Walk 30 min",
             points = 15,
             recurrence = Recurrence.DAYS_OF_WEEK,
             daysOfWeek = listOf(DayOfWeek.MONDAY, DayOfWeek.FRIDAY),
-        )
+        ))
 
         val task = tasks.getTask("t1")!!
         assertEquals("Walk 30 min", task.title)
@@ -180,7 +194,7 @@ class RegisterViewModelTest : MainDispatcherTest() {
         val vm = newViewModel(theme = theme)
         keepHot(vm.state)
 
-        vm.updateObjective("o1", "Read 24 books", 100)
+        vm.onAction(RegisterAction.OnUpdateObjective("o1", "Read 24 books", 100))
 
         val objectives = theme.getTheme(2026)!!.objectives
         assertEquals("Read 24 books", objectives[0].title)
@@ -202,16 +216,16 @@ class RegisterViewModelTest : MainDispatcherTest() {
         val vm = newViewModel(values = values, penalties = penalties, rewards = rewards)
         keepHot(vm.state)
 
-        vm.updateValue("v1", "Temperance")
-        vm.updatePenalty("p1", "Junk food day", 15)
-        vm.updateReward("r1", "Dinner out", 60)
+        vm.onAction(RegisterAction.OnUpdateValue("v1", "Temperance"))
+        vm.onAction(RegisterAction.OnUpdatePenalty("p1", "Junk food day", 15))
+        vm.onAction(RegisterAction.OnUpdateReward("r1", "Dinner out", 60))
 
         assertEquals(PersonalValue("v1", "Temperance", "Do less, better."), values.getValue("v1"))
         assertEquals(Penalty("p1", "Junk food day", 15, "Fast food counts."), penalties.getPenalty("p1"))
         assertEquals(Reward("r1", "Dinner out", 60, "Somewhere nice."), rewards.getReward("r1"))
     }
 
-    private fun searchState() = RegisterUiState(
+    private fun searchState() = RegisterState(
         tasks = listOf(
             Task("t1", "Ler a Bíblia", 10, Recurrence.DAILY, linkedValueIds = listOf("v1")),
             Task("t2", "Exercício físico", 20, Recurrence.DAYS_OF_WEEK, linkedValueIds = listOf("v1")),
@@ -271,5 +285,146 @@ class RegisterViewModelTest : MainDispatcherTest() {
     fun foldForSearchStripsAccents() {
         assertEquals("diaria acao nino", foldForSearch("Diária AÇÃO Niño"))
         assertTrue(matchesSearch("cao", listOf("Penalização")))
+    }
+
+    // --- G3 characterization (Register MVI refactor): behaviour pinned before the API changes. ---
+
+    @Test
+    fun stampsHabitSinceOnlyForHabitsWhenAdding() = runTest {
+        val tasks = InMemoryTaskRepository()
+        val vm = newViewModel(tasks = tasks)
+        keepHot(vm.state)
+
+        vm.onAction(RegisterAction.OnAddTask("Walk", 3, Recurrence.HABIT))
+        vm.onAction(RegisterAction.OnAddTask("Read", 2, Recurrence.WEEKLY))
+
+        val all = tasks.observeTasks(true).first()
+        assertEquals(LocalDate(2026, 7, 2), all.single { it.title == "Walk" }.habitSince)
+        assertNull(all.single { it.title == "Read" }.habitSince)
+    }
+
+    @Test
+    fun keepsDueDateOnlyForAdhocAndPersistsHealthGoalAndReminder() = runTest {
+        val tasks = InMemoryTaskRepository()
+        val vm = newViewModel(tasks = tasks)
+        keepHot(vm.state)
+
+        vm.onAction(RegisterAction.OnAddTask("Pay", 10, Recurrence.ADHOC, dueDate = LocalDate(2026, 7, 10)))
+        vm.onAction(RegisterAction.OnAddTask("Gym", 5, Recurrence.WEEKLY, dueDate = LocalDate(2026, 7, 10)))
+        vm.onAction(RegisterAction.OnAddTask(
+            "Steps", 4, Recurrence.DAILY,
+            healthGoal = HealthGoal(HealthMetric.STEPS, HealthComparison.AT_LEAST, 8000.0),
+            reminder = ReminderTime(7, 15),
+        ))
+
+        val all = tasks.observeTasks(true).first()
+        assertEquals(LocalDate(2026, 7, 10), all.single { it.title == "Pay" }.dueDate)
+        assertNull(all.single { it.title == "Gym" }.dueDate)
+        val steps = all.single { it.title == "Steps" }
+        assertEquals(HealthGoal(HealthMetric.STEPS, HealthComparison.AT_LEAST, 8000.0), steps.healthGoal)
+        assertEquals(ReminderTime(7, 15), steps.reminder)
+    }
+
+    @Test
+    fun updateTaskResetsDueMissedOnOnlyWhenTheDeadlineChanges() = runTest {
+        val tasks = InMemoryTaskRepository()
+        tasks.upsert(
+            Task("t1", "Pay", 10, Recurrence.ADHOC, dueDate = LocalDate(2026, 7, 1), dueMissedOn = LocalDate(2026, 7, 1)),
+        )
+        val vm = newViewModel(tasks = tasks)
+        keepHot(vm.state)
+
+        vm.onAction(RegisterAction.OnUpdateTask("t1", "Pay", 10, Recurrence.ADHOC, dueDate = LocalDate(2026, 7, 1)))
+        assertEquals(LocalDate(2026, 7, 1), tasks.getTask("t1")!!.dueMissedOn)
+
+        vm.onAction(RegisterAction.OnUpdateTask("t1", "Pay", 10, Recurrence.ADHOC, dueDate = LocalDate(2026, 7, 9)))
+        assertEquals(LocalDate(2026, 7, 9), tasks.getTask("t1")!!.dueDate)
+        assertNull(tasks.getTask("t1")!!.dueMissedOn)
+
+        vm.onAction(RegisterAction.OnUpdateTask("t1", "Pay", 10, Recurrence.WEEKLY, dueDate = LocalDate(2026, 7, 9)))
+        assertNull(tasks.getTask("t1")!!.dueDate)
+    }
+
+    @Test
+    fun updateTaskStampsOrClearsHabitSince() = runTest {
+        val tasks = InMemoryTaskRepository()
+        tasks.upsert(Task("t1", "Walk", 3, Recurrence.WEEKLY))
+        tasks.upsert(Task("t2", "Run", 3, Recurrence.HABIT, habitSince = LocalDate(2026, 6, 1)))
+        val vm = newViewModel(tasks = tasks)
+        keepHot(vm.state)
+
+        vm.onAction(RegisterAction.OnUpdateTask("t1", "Walk", 3, Recurrence.HABIT))
+        assertEquals(LocalDate(2026, 7, 2), tasks.getTask("t1")!!.habitSince)
+
+        vm.onAction(RegisterAction.OnUpdateTask("t2", "Run", 3, Recurrence.HABIT))
+        assertEquals(LocalDate(2026, 6, 1), tasks.getTask("t2")!!.habitSince)
+
+        vm.onAction(RegisterAction.OnUpdateTask("t2", "Run", 3, Recurrence.DAILY))
+        assertNull(tasks.getTask("t2")!!.habitSince)
+    }
+
+    @Test
+    fun writesToMissingTargetsAreNoOps() = runTest {
+        val vm = newViewModel()
+        keepHot(vm.state)
+        val events = mutableListOf<RegisterEvent>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.events.collect { events += it } }
+
+        vm.onAction(RegisterAction.OnAddObjective("X", 10))
+        vm.onAction(RegisterAction.OnUpdateValue("nope", "A"))
+        assertEquals(2, events.size) // objective + value: each add/update still emits Saved on a no-op
+        vm.onAction(RegisterAction.OnUpdatePenalty("nope", "A", 1))
+        vm.onAction(RegisterAction.OnUpdateReward("nope", "A", 1))
+        vm.onAction(RegisterAction.OnUpdateTask("nope", "A", 1, Recurrence.WEEKLY))
+
+        assertTrue(vm.state.value.values.isEmpty())
+        assertTrue(vm.state.value.penalties.isEmpty())
+        assertTrue(vm.state.value.rewards.isEmpty())
+        assertTrue(vm.state.value.tasks.isEmpty())
+        assertNull(vm.state.value.theme)
+
+        val theme = InMemoryThemeRepository()
+        theme.upsertTheme(AnnualTheme("th", 2026, "Year", objectives = listOf(Objective("o1", "Read", 80))))
+        val vm2 = newViewModel(theme = theme)
+        keepHot(vm2.state)
+        vm2.onAction(RegisterAction.OnUpdateObjective("nope", "A", 1))
+        assertEquals(listOf(Objective("o1", "Read", 80)), theme.getTheme(2026)!!.objectives)
+    }
+
+    @Test
+    fun addPenaltyPersistsAndNewValuesGetDistinctIds() = runTest {
+        val vm = newViewModel()
+        keepHot(vm.state)
+
+        vm.onAction(RegisterAction.OnAddPenalty("Junk", 10))
+        vm.onAction(RegisterAction.OnAddValue("A"))
+        vm.onAction(RegisterAction.OnAddValue("B"))
+
+        assertEquals("Junk", vm.state.value.penalties.single().name)
+        assertEquals(10, vm.state.value.penalties.single().pointCost)
+        assertEquals(2, vm.state.value.values.map { it.id }.toSet().size)
+    }
+
+    @Test
+    fun stateShowsOnlyTheCurrentYearsTheme() = runTest {
+        val theme = InMemoryThemeRepository()
+        theme.upsertTheme(AnnualTheme("th25", 2025, "Old year", objectives = listOf(Objective("o0", "Old", 1))))
+        theme.upsertTheme(AnnualTheme("th26", 2026, "Year", objectives = listOf(Objective("o1", "New", 2))))
+        val vm = newViewModel(theme = theme)
+        keepHot(vm.state)
+
+        assertEquals(2026, vm.state.value.theme?.year)
+        assertEquals(listOf("New"), vm.state.value.objectives.map { it.title })
+    }
+
+    @Test
+    fun linkedNamesListValuesBeforeObjectivesAndSkipUnknownIds() {
+        val state = RegisterState(
+            theme = AnnualTheme("th", 2026, "Year", objectives = listOf(Objective("o1", "O", 10))),
+            values = listOf(PersonalValue("v1", "A"), PersonalValue("v2", "B")),
+        )
+        val task = Task("t", "T", 1, linkedValueIds = listOf("v2", "vX"), linkedObjectiveIds = listOf("o1"))
+
+        assertEquals(listOf("B", "O"), state.linkedNames(task))
     }
 }

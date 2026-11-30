@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adamfoerster.mdhabits.core.i18n.LocalStrings
 import com.adamfoerster.mdhabits.core.i18n.Strings
+import com.adamfoerster.mdhabits.core.presentation.ObserveAsEvents
 import com.adamfoerster.mdhabits.domain.model.Task
 import com.adamfoerster.mdhabits.domain.repository.HealthDataSource
 import com.adamfoerster.mdhabits.domain.repository.ReminderScheduler
@@ -91,7 +92,7 @@ private data class CadItem(
 )
 
 @Composable
-fun RegisterScreen(
+fun RegisterRoot(
     viewModel: RegisterViewModel = koinViewModel(),
     // Health goals only exist where the platform has a health store (Health Connect on Android).
     healthSupported: Boolean = koinInject<HealthDataSource>().isSupported,
@@ -99,20 +100,53 @@ fun RegisterScreen(
 ) {
     val strings = LocalStrings.current
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val toast = rememberToastState()
+
+    ObserveAsEvents(viewModel.events) { event ->
+        when (event) {
+            RegisterEvent.Saved -> toast.show(strings.saved)
+        }
+    }
+
+    // The widget's "+" lands here: the screen opens the new-task form once.
+    val newTaskRequested by NewTaskRequest.pending.collectAsStateWithLifecycle()
+
+    Box(Modifier.fillMaxSize()) {
+        RegisterScreen(
+            state = state,
+            onAction = viewModel::onAction,
+            healthSupported = healthSupported,
+            remindersSupported = reminderScheduler.isSupported,
+            onRequestReminderPermission = reminderScheduler::requestPermission,
+            newTaskRequested = newTaskRequested,
+            onNewTaskRequestConsumed = { NewTaskRequest.pending.value = false },
+        )
+        PaperToast(toast)
+    }
+}
+
+@Composable
+fun RegisterScreen(
+    state: RegisterState,
+    onAction: (RegisterAction) -> Unit,
+    healthSupported: Boolean = false,
+    remindersSupported: Boolean = false,
+    onRequestReminderPermission: suspend () -> Boolean = { true },
+    newTaskRequested: Boolean = false,
+    onNewTaskRequestConsumed: () -> Unit = {},
+) {
+    val strings = LocalStrings.current
     var tab by remember { mutableStateOf(CadTab.TASKS) }
     var taskFilter by remember { mutableStateOf(TaskFilter.ALL) }
     var query by remember { mutableStateOf("") }
     var showSheet by remember { mutableStateOf(false) }
     var editingId by remember { mutableStateOf<String?>(null) }
-    val toast = rememberToastState()
 
-    // The widget's "+" lands here: open the new-task form once.
-    val newTaskRequested by NewTaskRequest.pending.collectAsStateWithLifecycle()
     LaunchedEffect(newTaskRequested) {
         if (newTaskRequested) {
             tab = CadTab.TASKS
             showSheet = true
-            NewTaskRequest.pending.value = false
+            onNewTaskRequestConsumed()
         }
     }
 
@@ -216,7 +250,6 @@ fun RegisterScreen(
             }
         }
 
-        PaperToast(toast)
     }
 
     if (showSheet || editingId != null) {
@@ -235,12 +268,12 @@ fun RegisterScreen(
             initial = editingId?.let { initialFor(tab, state, it) },
             linkOptions = linkOptions,
             healthSupported = healthSupported,
-            remindersSupported = reminderScheduler.isSupported,
-            onRequestReminderPermission = reminderScheduler::requestPermission,
+            remindersSupported = remindersSupported,
+            onRequestReminderPermission = onRequestReminderPermission,
             onDismiss = close,
             onDelete = editingId?.takeIf { kind == EntityKind.TASK }?.let { id ->
                 {
-                    viewModel.deleteTask(id)
+                    onAction(RegisterAction.OnDeleteTask(id))
                     close()
                 }
             },
@@ -250,29 +283,32 @@ fun RegisterScreen(
                 val id = editingId
                 when (kind) {
                     EntityKind.VALUE ->
-                        if (id != null) viewModel.updateValue(id, name) else viewModel.addValue(name)
+                        onAction(if (id != null) RegisterAction.OnUpdateValue(id, name) else RegisterAction.OnAddValue(name))
                     EntityKind.OBJECTIVE ->
-                        if (id != null) viewModel.updateObjective(id, name, points) else viewModel.addObjective(name, points)
+                        onAction(
+                            if (id != null) RegisterAction.OnUpdateObjective(id, name, points) else RegisterAction.OnAddObjective(name, points),
+                        )
                     EntityKind.TASK ->
-                        if (id != null) {
-                            viewModel.updateTask(id, name, points, recurrence, daysOfWeek, valueIds, objectiveIds, healthGoal, reminder, dueDate)
-                        } else {
-                            viewModel.addTask(name, points, recurrence, daysOfWeek, valueIds, objectiveIds, healthGoal, reminder, dueDate)
-                        }
+                        onAction(
+                            if (id != null) {
+                                RegisterAction.OnUpdateTask(id, name, points, recurrence, daysOfWeek, valueIds, objectiveIds, healthGoal, reminder, dueDate)
+                            } else {
+                                RegisterAction.OnAddTask(name, points, recurrence, daysOfWeek, valueIds, objectiveIds, healthGoal, reminder, dueDate)
+                            },
+                        )
                     EntityKind.PENALTY ->
-                        if (id != null) viewModel.updatePenalty(id, name, points) else viewModel.addPenalty(name, points)
+                        onAction(if (id != null) RegisterAction.OnUpdatePenalty(id, name, points) else RegisterAction.OnAddPenalty(name, points))
                     EntityKind.REWARD ->
-                        if (id != null) viewModel.updateReward(id, name, points) else viewModel.addReward(name, points)
+                        onAction(if (id != null) RegisterAction.OnUpdateReward(id, name, points) else RegisterAction.OnAddReward(name, points))
                 }
                 close()
-                toast.show(strings.saved)
             },
         )
     }
 }
 
 /** The stored field values of the entity being edited, or null if it no longer exists. */
-private fun initialFor(tab: CadTab, state: RegisterUiState, id: String): EntityFormInitial? = when (tab) {
+private fun initialFor(tab: CadTab, state: RegisterState, id: String): EntityFormInitial? = when (tab) {
     CadTab.TASKS -> state.tasks.find { it.id == id }?.let {
         EntityFormInitial(
             name = it.title,
@@ -515,7 +551,7 @@ private fun filterLabel(strings: Strings, filter: TaskFilter) = when (filter) {
     TaskFilter.HABIT -> strings.recurHabit
 }
 
-private fun totalFor(tab: CadTab, state: RegisterUiState): Int = when (tab) {
+private fun totalFor(tab: CadTab, state: RegisterState): Int = when (tab) {
     CadTab.TASKS -> state.tasks.size
     CadTab.OBJECTIVES -> state.objectives.size
     CadTab.VALUES -> state.values.size
@@ -527,7 +563,7 @@ private fun totalFor(tab: CadTab, state: RegisterUiState): Int = when (tab) {
 private fun itemsFor(
     strings: Strings,
     tab: CadTab,
-    state: RegisterUiState,
+    state: RegisterState,
     query: String,
     tasks: List<Task>,
 ): List<CadItem> {
