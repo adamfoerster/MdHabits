@@ -12,7 +12,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * Collects one-off events from a ViewModel while the screen is STARTED. Events emitted while nobody
- * collects (screen off-screen) are dropped by the ViewModel's non-replaying flow, not delivered late.
+ * collects (screen off-screen) are dropped by default (non-replaying flow), not delivered late. Exception:
+ * the Settings and Diagnostics ViewModels wait for a collector before emitting, so those events arrive on return.
  */
 @Composable
 fun <T> ObserveAsEvents(flow: Flow<T>, onEvent: (T) -> Unit) {

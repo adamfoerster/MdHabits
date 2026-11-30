@@ -21,6 +21,7 @@ import com.adamfoerster.mdhabits.storage.VaultMigrator
 import com.adamfoerster.mdhabits.storage.VaultPicker
 import com.adamfoerster.mdhabits.storage.VaultSelection
 import com.adamfoerster.mdhabits.ui.onboarding.OnboardingViewModel
+import com.adamfoerster.mdhabits.ui.screens.settings.SettingsAction
 import com.adamfoerster.mdhabits.ui.screens.settings.SettingsViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -125,7 +126,7 @@ class SettingsVaultMigrationTest : MainDispatcherTest() {
             disabledHealthSync(),
         )
 
-        viewModel.pickFolder()
+        viewModel.onAction(SettingsAction.OnDataFolderClick)
 
         assertEquals("picked-vault", settings.vaultRef)
         assertEquals("Year of Health", MarkdownThemeRepository(vault).getTheme(2026)?.name)

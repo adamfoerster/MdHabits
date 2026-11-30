@@ -44,7 +44,7 @@ import com.adamfoerster.mdhabits.ui.screens.redeem.RedeemRoot
 import com.adamfoerster.mdhabits.ui.screens.register.RegisterScreen
 import com.adamfoerster.mdhabits.ui.screens.report.WeekReportRoot
 import com.adamfoerster.mdhabits.ui.screens.review.ReviewRoot
-import com.adamfoerster.mdhabits.ui.screens.settings.SettingsScreen
+import com.adamfoerster.mdhabits.ui.screens.settings.SettingsRoot
 import com.adamfoerster.mdhabits.ui.screens.theme.ThemeRoot
 import com.adamfoerster.mdhabits.ui.theme.Paper
 import kotlin.reflect.KClass
@@ -139,7 +139,7 @@ fun MainScaffold() {
             composable<RedeemTab> { RedeemRoot() }
             composable<RegisterTab> { RegisterScreen() }
             composable<SettingsTab> {
-                SettingsScreen(onOpenTheme = { navController.navigate(ThemeScreenRoute) })
+                SettingsRoot(onOpenTheme = { navController.navigate(ThemeScreenRoute) })
             }
             composable<ThemeScreenRoute> { ThemeRoot(onBack = { navController.popBackStack() }) }
             composable<ReviewRoute> { ReviewRoot(onBack = { navController.popBackStack() }) }

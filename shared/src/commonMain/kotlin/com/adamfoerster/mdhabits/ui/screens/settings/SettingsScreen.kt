@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adamfoerster.mdhabits.core.i18n.LocalStrings
+import com.adamfoerster.mdhabits.core.presentation.ObserveAsEvents
 import com.adamfoerster.mdhabits.core.releasenotes.ReleaseNotes
 import com.adamfoerster.mdhabits.ui.components.ReleaseNotesSheet
 import com.adamfoerster.mdhabits.ui.components.CalendarIcon
@@ -50,24 +51,60 @@ import com.adamfoerster.mdhabits.ui.theme.Paper
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun SettingsScreen(
+fun SettingsRoot(
     onOpenTheme: () -> Unit,
     viewModel: SettingsViewModel = koinViewModel(),
     diagnostics: DiagnosticsViewModel = koinViewModel(),
 ) {
     val strings = LocalStrings.current
-    val vaultName by viewModel.vaultName.collectAsStateWithLifecycle()
-    val themeName by viewModel.themeName.collectAsStateWithLifecycle()
-    val lang by viewModel.lang.collectAsStateWithLifecycle()
-    val mdPrayerEnabled by viewModel.mdPrayerEnabled.collectAsStateWithLifecycle()
-    val mdPrayerFolderName by viewModel.mdPrayerFolderName.collectAsStateWithLifecycle()
-    val mdPrayerTasks by viewModel.mdPrayerTasks.collectAsStateWithLifecycle()
-    val mdPrayerLinkedTaskId by viewModel.mdPrayerLinkedTaskId.collectAsStateWithLifecycle()
-    val mdPrayerLinkedTaskTitle by viewModel.mdPrayerLinkedTaskTitle.collectAsStateWithLifecycle()
-    val healthEnabled by viewModel.healthEnabled.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val toast = rememberToastState()
+
+    ObserveAsEvents(viewModel.events) { event ->
+        when (event) {
+            is SettingsEvent.MdPrayerFolderPicked -> when (event.result) {
+                MdPrayerFolderResult.NotFound -> toast.show(strings.cfgMdPrayerNotFound)
+                is MdPrayerFolderResult.Linked -> Unit
+                MdPrayerFolderResult.Cancelled -> Unit
+            }
+            SettingsEvent.MdPrayerSynced -> toast.show(strings.cfgMdPrayerSyncSuccess)
+            is SettingsEvent.HealthToggled -> when (event.result) {
+                HealthEnableResult.NotInstalled -> toast.show(strings.cfgHealthNotInstalled)
+                HealthEnableResult.Denied -> toast.show(strings.cfgHealthDenied)
+                HealthEnableResult.Enabled -> toast.show(strings.cfgHealthSyncSuccess)
+            }
+            SettingsEvent.HealthSynced -> toast.show(strings.cfgHealthSyncSuccess)
+        }
+    }
+    ObserveAsEvents(diagnostics.events) { event ->
+        when (event) {
+            is DiagnosticsEvent.PointsReportWritten -> toast.show(
+                if (event.location != null) "${strings.cfgPointsReportDone} ${event.location}"
+                else strings.cfgPointsReportFailed,
+            )
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        SettingsScreen(
+            state = state,
+            onAction = { action ->
+                when (action) {
+                    SettingsAction.OnThemeClick -> onOpenTheme()
+                    SettingsAction.OnPointsReportClick -> diagnostics.onAction(DiagnosticsAction.OnPointsReportClick)
+                    else -> viewModel.onAction(action)
+                }
+            },
+        )
+        PaperToast(toast)
+    }
+}
+
+@Composable
+fun SettingsScreen(state: SettingsState, onAction: (SettingsAction) -> Unit) {
+    val strings = LocalStrings.current
     var showTaskPicker by remember { mutableStateOf(false) }
     var showReleaseNotes by remember { mutableStateOf(false) }
-    val toast = rememberToastState()
 
     Box(Modifier.fillMaxSize().background(Paper.bg)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
@@ -87,12 +124,12 @@ fun SettingsScreen(
                         SettingRow(
                             icon = { FolderIcon() },
                             title = strings.cfgDataFolder,
-                            subtitle = vaultName ?: strings.onbChooseFolder,
+                            subtitle = state.vaultName ?: strings.onbChooseFolder,
                             trailing = {
                                 Text(strings.cfgChange, style = sansStyle(13.sp, Paper.accent, FontWeight.SemiBold))
                             },
                             divider = true,
-                            onClick = { viewModel.pickFolder() },
+                            onClick = { onAction(SettingsAction.OnDataFolderClick) },
                         )
                         SettingRow(
                             icon = { DownloadIcon() },
@@ -110,52 +147,47 @@ fun SettingsScreen(
                             title = strings.cfgMdPrayerEnable,
                             subtitle = strings.cfgMdPrayerHelp,
                             trailing = {
-                                PaperSwitch(checked = mdPrayerEnabled, onCheckedChange = viewModel::setMdPrayerEnabled)
+                                PaperSwitch(
+                                    checked = state.mdPrayerEnabled,
+                                    onCheckedChange = { onAction(SettingsAction.OnMdPrayerEnabledChange(it)) },
+                                )
                             },
-                            divider = mdPrayerEnabled,
+                            divider = state.mdPrayerEnabled,
                         )
-                        if (mdPrayerEnabled) {
+                        if (state.mdPrayerEnabled) {
                             SettingRow(
                                 icon = { FolderIcon() },
                                 title = strings.cfgMdPrayerPickFolder,
-                                subtitle = mdPrayerFolderName ?: strings.cfgMdPrayerNoFolder,
+                                subtitle = state.mdPrayerFolderName ?: strings.cfgMdPrayerNoFolder,
                                 trailing = {
                                     Text(strings.cfgChange, style = sansStyle(13.sp, Paper.accent, FontWeight.SemiBold))
                                 },
                                 divider = true,
-                                onClick = {
-                                    viewModel.pickMdPrayerFolder { result ->
-                                        when (result) {
-                                            MdPrayerFolderResult.NotFound -> toast.show(strings.cfgMdPrayerNotFound)
-                                            is MdPrayerFolderResult.Linked -> Unit
-                                            MdPrayerFolderResult.Cancelled -> Unit
-                                        }
-                                    }
-                                },
+                                onClick = { onAction(SettingsAction.OnMdPrayerFolderClick) },
                             )
                             SettingRow(
                                 icon = { PencilIcon() },
                                 title = strings.cfgMdPrayerTask,
-                                subtitle = mdPrayerLinkedTaskTitle ?: strings.cfgMdPrayerNoTask,
+                                subtitle = state.mdPrayerLinkedTaskTitle ?: strings.cfgMdPrayerNoTask,
                                 trailing = {
                                     Text(strings.cfgChange, style = sansStyle(13.sp, Paper.accent, FontWeight.SemiBold))
                                 },
-                                divider = mdPrayerFolderName != null,
+                                divider = state.mdPrayerFolderName != null,
                                 onClick = { showTaskPicker = true },
                             )
-                            if (mdPrayerFolderName != null) {
+                            if (state.mdPrayerFolderName != null) {
                                 SettingRow(
                                     icon = { GearIcon() },
                                     title = strings.cfgMdPrayerSyncNow,
                                     subtitle = null,
-                                    onClick = { viewModel.syncMdPrayerNow { toast.show(strings.cfgMdPrayerSyncSuccess) } },
+                                    onClick = { onAction(SettingsAction.OnMdPrayerSyncClick) },
                                 )
                             }
                         }
                     }
                 }
                 // Health Connect
-                if (viewModel.healthSupported) {
+                if (state.healthSupported) {
                     Column {
                         SectionLabel(strings.cfgHealth, Modifier.padding(bottom = 8.dp))
                         Column(Modifier.fillMaxWidth().paperCard(radius = 14)) {
@@ -165,26 +197,18 @@ fun SettingsScreen(
                                 subtitle = strings.cfgHealthHelp,
                                 trailing = {
                                     PaperSwitch(
-                                        checked = healthEnabled,
-                                        onCheckedChange = { enabled ->
-                                            viewModel.setHealthEnabled(enabled) { result ->
-                                                when (result) {
-                                                    HealthEnableResult.NotInstalled -> toast.show(strings.cfgHealthNotInstalled)
-                                                    HealthEnableResult.Denied -> toast.show(strings.cfgHealthDenied)
-                                                    HealthEnableResult.Enabled -> toast.show(strings.cfgHealthSyncSuccess)
-                                                }
-                                            }
-                                        },
+                                        checked = state.healthEnabled,
+                                        onCheckedChange = { onAction(SettingsAction.OnHealthEnabledChange(it)) },
                                     )
                                 },
-                                divider = healthEnabled,
+                                divider = state.healthEnabled,
                             )
-                            if (healthEnabled) {
+                            if (state.healthEnabled) {
                                 SettingRow(
                                     icon = { GearIcon() },
                                     title = strings.cfgHealthSyncNow,
                                     subtitle = null,
-                                    onClick = { viewModel.syncHealthNow { toast.show(strings.cfgHealthSyncSuccess) } },
+                                    onClick = { onAction(SettingsAction.OnHealthSyncClick) },
                                 )
                             }
                         }
@@ -217,7 +241,7 @@ fun SettingsScreen(
                 Column {
                     SectionLabel(strings.cfgLanguage, Modifier.padding(bottom = 8.dp))
                     Box(Modifier.fillMaxWidth().paperCard(radius = 14).padding(16.dp)) {
-                        LanguageSelector(selected = lang, onSelect = viewModel::setLanguage)
+                        LanguageSelector(selected = state.lang, onSelect = { onAction(SettingsAction.OnLanguageSelect(it)) })
                     }
                 }
                 // Year
@@ -227,9 +251,9 @@ fun SettingsScreen(
                         SettingRow(
                             icon = { StarIcon() },
                             title = strings.cfgAnnualTheme,
-                            subtitle = themeName.ifEmpty { strings.noTheme },
+                            subtitle = state.themeName.ifEmpty { strings.noTheme },
                             trailing = { Chevron(left = false, color = Paper.faded, size = 18.dp) },
-                            onClick = onOpenTheme,
+                            onClick = { onAction(SettingsAction.OnThemeClick) },
                         )
                     }
                 }
@@ -242,13 +266,13 @@ fun SettingsScreen(
                             title = strings.cfgVersion,
                             subtitle = null,
                             trailing = {
-                                Text(viewModel.version, style = sansStyle(13.sp, Paper.muted, FontWeight.SemiBold))
+                                Text(state.version, style = sansStyle(13.sp, Paper.muted, FontWeight.SemiBold))
                             },
                             divider = true,
                         )
                         SettingRow(
                             icon = { StarIcon() },
-                            title = ReleaseNotes.settingsButton.get(lang),
+                            title = ReleaseNotes.settingsButton.get(state.lang),
                             subtitle = null,
                             trailing = { Chevron(left = false, color = Paper.faded, size = 18.dp) },
                             divider = true,
@@ -258,28 +282,19 @@ fun SettingsScreen(
                             icon = { DownloadIcon() },
                             title = strings.cfgPointsReport,
                             subtitle = strings.cfgPointsReportSub,
-                            onClick = {
-                                diagnostics.writePointsReport { path ->
-                                    toast.show(
-                                        if (path != null) "${strings.cfgPointsReportDone} $path"
-                                        else strings.cfgPointsReportFailed,
-                                    )
-                                }
-                            },
+                            onClick = { onAction(SettingsAction.OnPointsReportClick) },
                         )
                     }
                 }
             }
         }
-
-        PaperToast(toast)
     }
 
     if (showReleaseNotes) {
         ReleaseNotesSheet(
-            version = viewModel.version,
-            note = ReleaseNotes.forVersion(viewModel.version),
-            lang = lang,
+            version = state.version,
+            note = ReleaseNotes.forVersion(state.version),
+            lang = state.lang,
             onDismiss = { showReleaseNotes = false },
         )
     }
@@ -288,11 +303,11 @@ fun SettingsScreen(
         TaskPickerSheet(
             title = strings.cfgMdPrayerPickTaskTitle,
             subtitle = strings.cfgMdPrayerPickTaskSub,
-            tasks = mdPrayerTasks,
-            selectedTaskId = mdPrayerLinkedTaskId,
+            tasks = state.mdPrayerTasks,
+            selectedTaskId = state.mdPrayerLinkedTaskId,
             onDismiss = { showTaskPicker = false },
             onSelect = { task ->
-                viewModel.linkMdPrayerTask(task)
+                onAction(SettingsAction.OnMdPrayerTaskSelect(task))
                 showTaskPicker = false
             },
         )

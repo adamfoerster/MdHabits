@@ -16,6 +16,7 @@ import com.adamfoerster.mdhabits.storage.VaultMigrator
 import com.adamfoerster.mdhabits.storage.VaultPicker
 import com.adamfoerster.mdhabits.storage.VaultSelection
 import com.adamfoerster.mdhabits.ui.onboarding.OnboardingViewModel
+import com.adamfoerster.mdhabits.ui.screens.settings.SettingsAction
 import com.adamfoerster.mdhabits.ui.screens.settings.SettingsViewModel
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -96,9 +97,11 @@ class LanguageSelectionViewModelTest : MainDispatcherTest() {
             UnsupportedHealthDataSource, disabledHealthSync(),
         )
 
-        viewModel.setLanguage(Lang.PT)
+        keepHot(viewModel.state)
 
-        assertEquals(Lang.PT, viewModel.lang.value)
+        viewModel.onAction(SettingsAction.OnLanguageSelect(Lang.PT))
+
+        assertEquals(Lang.PT, viewModel.state.value.lang)
         assertEquals("pt", settings.languageTag)
     }
 
@@ -113,7 +116,7 @@ class LanguageSelectionViewModelTest : MainDispatcherTest() {
             UnsupportedHealthDataSource, disabledHealthSync(),
         )
 
-        assertEquals("0.8.0", viewModel.version)
+        assertEquals("0.8.0", viewModel.state.value.version)
     }
 
     @Test

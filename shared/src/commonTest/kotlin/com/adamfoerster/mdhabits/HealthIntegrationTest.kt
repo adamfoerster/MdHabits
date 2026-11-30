@@ -30,6 +30,8 @@ import com.adamfoerster.mdhabits.ui.components.formatHealthValue
 import com.adamfoerster.mdhabits.ui.components.healthProgressLabel
 import com.adamfoerster.mdhabits.ui.components.parseHealthGoal
 import com.adamfoerster.mdhabits.ui.screens.settings.HealthEnableResult
+import com.adamfoerster.mdhabits.ui.screens.settings.SettingsAction
+import com.adamfoerster.mdhabits.ui.screens.settings.SettingsEvent
 import com.adamfoerster.mdhabits.ui.screens.settings.SettingsViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -465,14 +467,15 @@ class SettingsHealthTest : MainDispatcherTest() {
         val tasks = InMemoryTaskRepository()
         tasks.upsert(Task("t1", "Walk", 5, Recurrence.DAILY, healthGoal = STEPS_8000))
         val vm = newViewModel(settings, source, tasks)
-        var result: HealthEnableResult? = null
+        keepHot(vm.state)
+        val events = collectSettingsEvents(vm)
 
-        vm.setHealthEnabled(true) { result = it }
+        vm.onAction(SettingsAction.OnHealthEnabledChange(true))
 
-        assertEquals(HealthEnableResult.Enabled, result)
+        assertEquals(listOf<SettingsEvent>(SettingsEvent.HealthToggled(HealthEnableResult.Enabled)), events)
         assertEquals(1, source.permissionRequests)
         assertTrue(settings.healthConnectEnabled)
-        assertTrue(vm.healthEnabled.value)
+        assertTrue(vm.state.value.healthEnabled)
         assertEquals(listOf(THU), tasks.observeInstances("2026-W27").first().single().completedDates)
     }
 
@@ -481,13 +484,14 @@ class SettingsHealthTest : MainDispatcherTest() {
         val settings = FakeAppSettings()
         val source = FakeHealthDataSource(granted = false, grantOnRequest = false)
         val vm = newViewModel(settings, source)
-        var result: HealthEnableResult? = null
+        keepHot(vm.state)
+        val events = collectSettingsEvents(vm)
 
-        vm.setHealthEnabled(true) { result = it }
+        vm.onAction(SettingsAction.OnHealthEnabledChange(true))
 
-        assertEquals(HealthEnableResult.Denied, result)
+        assertEquals(listOf<SettingsEvent>(SettingsEvent.HealthToggled(HealthEnableResult.Denied)), events)
         assertFalse(settings.healthConnectEnabled)
-        assertFalse(vm.healthEnabled.value)
+        assertFalse(vm.state.value.healthEnabled)
     }
 
     @Test
@@ -495,11 +499,11 @@ class SettingsHealthTest : MainDispatcherTest() {
         val settings = FakeAppSettings()
         val source = FakeHealthDataSource(granted = false, availability = HealthAvailability.NOT_INSTALLED)
         val vm = newViewModel(settings, source)
-        var result: HealthEnableResult? = null
+        val events = collectSettingsEvents(vm)
 
-        vm.setHealthEnabled(true) { result = it }
+        vm.onAction(SettingsAction.OnHealthEnabledChange(true))
 
-        assertEquals(HealthEnableResult.NotInstalled, result)
+        assertEquals(listOf<SettingsEvent>(SettingsEvent.HealthToggled(HealthEnableResult.NotInstalled)), events)
         assertEquals(0, source.permissionRequests)
         assertFalse(settings.healthConnectEnabled)
     }
@@ -509,9 +513,28 @@ class SettingsHealthTest : MainDispatcherTest() {
         val settings = FakeAppSettings().apply { healthConnectEnabled = true }
         val vm = newViewModel(settings, FakeHealthDataSource())
 
-        vm.setHealthEnabled(false)
+        keepHot(vm.state)
+        val events = collectSettingsEvents(vm)
+
+        vm.onAction(SettingsAction.OnHealthEnabledChange(false))
 
         assertFalse(settings.healthConnectEnabled)
-        assertFalse(vm.healthEnabled.value)
+        assertFalse(vm.state.value.healthEnabled)
+        assertEquals(emptyList<SettingsEvent>(), events)
+    }
+
+    @Test
+    fun syncingNowFillsTheGoalAndCallsBackOnce() = runTest {
+        val settings = FakeAppSettings().apply { healthConnectEnabled = true }
+        val source = FakeHealthDataSource(listOf(steps(THU, 9000)))
+        val tasks = InMemoryTaskRepository()
+        tasks.upsert(Task("t1", "Walk", 5, Recurrence.DAILY, healthGoal = STEPS_8000))
+        val vm = newViewModel(settings, source, tasks)
+        val events = collectSettingsEvents(vm)
+
+        vm.onAction(SettingsAction.OnHealthSyncClick)
+
+        assertEquals(listOf<SettingsEvent>(SettingsEvent.HealthSynced), events)
+        assertEquals(listOf(THU), tasks.observeInstances("2026-W27").first().single().completedDates)
     }
 }
