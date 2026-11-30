@@ -1,0 +1,33 @@
+# MdHabits — project adapter for the MdSuite pipeline
+
+| Key | Value |
+|---|---|
+| App name | MdHabits |
+| Package | `com.adamfoerster.mdhabits` |
+| Modules | `:shared` (all logic + UI), `:androidApp`, `:desktopApp`, `iosApp/` (Xcode) |
+| Desktop target / source sets | `desktop` → `desktopMain`, `desktopTest`; also `androidHostTest`, `iosTest` |
+| Tests (fast) | `./gradlew :shared:desktopTest` |
+| **Gate** | `./gradlew :shared:testAndroidHostTest :shared:desktopTest :shared:assembleAndroidMain :desktopApp:compileKotlin` |
+| iOS checks | `:shared:compileKotlinIosSimulatorArm64`, `:shared:iosSimulatorArm64Test` — macOS only |
+| Version lives in | `androidApp/build.gradle.kts` (`versionName`, `versionCode` +1), `desktopApp/build.gradle.kts` (`appVersion`), `iosApp/iosApp.xcodeproj/project.pbxproj` (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` +1, Debug **and** Release) |
+| CHANGELOG style | `### X.Y.Z — Short title` + bullets, newest first (no `[Unreleased]`) |
+| In-app release notes | `shared/src/commonMain/kotlin/com/adamfoerster/mdhabits/core/releasenotes/ReleaseNotes.kt` (`ReleaseNotes.all`, newest first, EN/PT/ES) |
+| Strings | `core/i18n/Strings.kt` — **at the 255-param JVM limit**: reuse or nest a group before adding |
+| Cache / writes | `storage/CachedVaultFileSystem` (memory + `NoteCacheStorage` snapshot, queued writes, `flush()`); `MarkdownWeekStore` owns `weeks/<weekId>.md`; `VaultWatcher` + `FolderStamps` |
+| Test fakes | `data/repo/InMemory*` repositories; for background-scope writes use `advanceTimeBy` + `runCurrent()` |
+| Presentation pattern | MVVM: `*Screen` + `*ViewModel` with a UI-state data class (no Action/Event yet — see G3) |
+| Android release | `./gradlew :androidApp:bundleRelease :androidApp:assembleRelease` → `androidApp/build/outputs/` |
+| Signing prefix | `mdhabits` (no `signingConfig` in the build yet → publisher signs with jarsigner/apksigner) |
+| Windows .exe | `./gradlew :desktopApp:windowsExe` → `desktopApp/build/windows/` (per-user install) |
+| macOS .dmg | `./gradlew :desktopApp:packageDmg` (macOS only; major shifted to 1.x for 0.x) |
+| Site page | `../obsidian/90. Assets/reinoeterno.online/MdHabits - novidades.md` |
+
+## Convergence backlog (gaps vs MDSUITE.md) — fix with `/refactor G<n>`
+- [ ] **G1** Version in 3 hand-edited places → single `app.version` in `gradle.properties` +
+      generated `AppVersion`, like MdBible/MdPrayer.
+- [ ] **G2** No `./gradlew verify` task → add one (tests + version/CHANGELOG/iOS agreement).
+- [ ] **G3** MVVM screens → State/Action/Event + Root/Screen split (one feature per refactor).
+- [ ] **G4** Android release has no `signingConfig`/minify → read `mdhabits.*` Gradle properties.
+- [ ] **G5** Packages `ui/`, `storage/` → `feature/`, `core/data`, `core/designsystem` layout.
+- [ ] **G6** CHANGELOG → Keep-a-Changelog form with `[Unreleased]`.
+- [ ] **G7** `Strings` at the 255-parameter limit → split into nested groups.
