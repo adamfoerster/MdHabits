@@ -52,7 +52,7 @@ class VersionAgreementTest {
 
     @Test
     fun changelogNewestHeadingMatchesAppVersion() {
-        val heading = Regex("""(?m)^### (\d+\.\d+\.\d+)""").find(read("CHANGELOG.md"))?.groupValues?.get(1)
+        val heading = Regex("""(?m)^## \[(\d+\.\d+\.\d+)] - \d{4}-\d{2}-\d{2}""").find(read("CHANGELOG.md"))?.groupValues?.get(1)
             ?: fail("no version heading in CHANGELOG.md")
         assertEquals(appVersion(), heading)
     }

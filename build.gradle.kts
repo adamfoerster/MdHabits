@@ -35,9 +35,16 @@ val verifyVersion = tasks.register("verifyVersion") {
         val code = version.split(".").let { (ma, mi, pa) -> ma.toInt() * 10_000 + mi.toInt() * 100 + pa.toInt() }
         val project = pbxproj.orNull ?: error("iosApp/iosApp.xcodeproj/project.pbxproj is missing.")
 
-        val newest = Regex("""^### (\d+\.\d+\.\d+)""", RegexOption.MULTILINE)
-            .find(changelog.orNull ?: error("CHANGELOG.md is missing."))?.groupValues?.get(1)
-            ?: error("CHANGELOG.md has no heading like \"### 0.1.0 — Title\".")
+        val changelogText = changelog.orNull ?: error("CHANGELOG.md is missing.")
+        check(Regex("""^## \[Unreleased]""", RegexOption.MULTILINE).containsMatchIn(changelogText)) {
+            "CHANGELOG.md has no \"## [Unreleased]\" section."
+        }
+        check(Regex("""^### \d""", RegexOption.MULTILINE).find(changelogText) == null) {
+            "CHANGELOG.md still has a legacy \"### 0.1.0 — Title\" heading; use \"## [0.1.0] - 2026-01-01\"."
+        }
+        val newest = Regex("""^## \[(\d+\.\d+\.\d+)] - \d{4}-\d{2}-\d{2}""", RegexOption.MULTILINE)
+            .find(changelogText)?.groupValues?.get(1)
+            ?: error("CHANGELOG.md has no heading like \"## [0.1.0] - 2026-01-01\".")
         check(newest == version) {
             "app.version is $version but CHANGELOG.md's newest entry is $newest."
         }

@@ -25,7 +25,7 @@ every `MUST` item and say what you did about each `SHOULD`).
 ## Definition of done (from PROJECT.md for the exact files)
 1. Run the full gate command from PROJECT.md — green, nothing skipped.
 2. Compile checks listed in PROJECT.md for the other targets.
-3. `CHANGELOG.md` entry; README/CLAUDE.md updated if something became untrue.
+3. `CHANGELOG.md` entry (KaC: dated version section when bumping, `[Unreleased]` otherwise); README/CLAUDE.md updated if something became untrue.
 4. Version bump per plan (`none` for refactors) in every place PROJECT.md lists, and in-app release
    notes for the new version in EN/PT/ES where the app has them.
 

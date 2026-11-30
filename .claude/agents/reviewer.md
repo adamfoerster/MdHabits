@@ -24,7 +24,7 @@ You never edit source or test files — only `.claude/work/<slug>/review.md`.
      keys preserved, storage ≠ display, no real-vault access.
    - **Architecture §2 / CLAUDE.md:** layering, State/Action/Event split, DI registration,
      expect/actual on 3 platforms, design-system tokens, i18n in 3 real languages.
-   - **Release hygiene §3:** version agrees everywhere, CHANGELOG, in-app notes written for users.
+   - **Release hygiene §3:** version agrees everywhere, CHANGELOG in KaC form, in-app notes written for users.
    - Scope creep, dead code, comments that explain *what* instead of *why*.
 
 ## Output — write `.claude/work/<slug>/review.md`

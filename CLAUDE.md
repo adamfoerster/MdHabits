@@ -42,7 +42,7 @@ MdHabits/
 │       └── iosTest/             iOS-target tests
 ├── gradle/libs.versions.toml    Version catalog (dependency + SDK versions)
 ├── README.md                    Public overview
-└── CHANGELOG.md                 Full release notes, newest first
+└── CHANGELOG.md                 Full release notes (Keep a Changelog), newest first
 ```
 
 ### Architecture conventions
@@ -85,9 +85,10 @@ Do all of the following, in order, for any change to app behavior:
    - `./gradlew :desktopApp:compileKotlin`
    - `./gradlew :shared:compileKotlinIosSimulatorArm64` (needs macOS)
    Do **not** mark work complete with failing or skipped tests.
-3. **Update the changelog** in [CHANGELOG.md](./CHANGELOG.md). Add a bullet under the
-   current unreleased version, or open a new version section (newest first) describing
-   the user-visible change.
+3. **Update the changelog** in [CHANGELOG.md](./CHANGELOG.md). Changes that bump the version get a
+   `## [X.Y.Z] - YYYY-MM-DD` section (today's date) directly under `## [Unreleased]`, with
+   `### Added` / `### Changed` / `### Fixed` bullets, and absorb anything waiting in `[Unreleased]`.
+   Changes without a bump (refactors, tooling) go under `## [Unreleased]`.
 4. **Add the in-app release notes** for the version in
    `shared/src/commonMain/.../core/releasenotes/ReleaseNotes.kt` (`ReleaseNotes.all`, newest
    first). **Every new version must have an entry.** Keep it short and written for users: only
@@ -114,7 +115,7 @@ the Debug and Release configurations of `iosApp/iosApp.xcodeproj/project.pbxproj
 - `MARKETING_VERSION` -> the new semver string.
 - `CURRENT_PROJECT_VERSION` -> the same `MAJOR*10000 + MINOR*100 + PATCH` code.
 
-`./gradlew verify` fails when `app.version`, the newest CHANGELOG.md heading, the newest `ReleaseNotes.kt`
+`./gradlew verify` fails when `app.version`, the newest `## [X.Y.Z]` CHANGELOG.md heading (`[Unreleased]` is skipped), the newest `ReleaseNotes.kt`
 entry and the iOS project disagree.
 
 ## Build & run reference

@@ -10,7 +10,7 @@
 | **Gate** | `./gradlew verify` (version agreement + `verifySigningHygiene`, `verifyReleaseConfig`, `verifyR8Output` — runs R8 on the release variant — + `:shared:testAndroidHostTest :shared:desktopTest :shared:assembleAndroidMain :desktopApp:compileKotlin`) |
 | iOS checks | `:shared:compileKotlinIosSimulatorArm64`, `:shared:iosSimulatorArm64Test` — macOS only |
 | Version lives in | `gradle.properties` (`app.version`; Android code and desktop derive from it) and `iosApp/iosApp.xcodeproj/project.pbxproj` (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` = MAJOR*10000+MINOR*100+PATCH, Debug **and** Release) |
-| CHANGELOG style | `### X.Y.Z — Short title` + bullets, newest first (no `[Unreleased]`) |
+| CHANGELOG style | Keep a Changelog: `## [Unreleased]`, then `## [X.Y.Z] - YYYY-MM-DD` + `### Added/Changed/Fixed`, newest first |
 | In-app release notes | `shared/src/commonMain/kotlin/com/adamfoerster/mdhabits/core/releasenotes/ReleaseNotes.kt` (`ReleaseNotes.all`, newest first, EN/PT/ES) |
 | Strings | `core/i18n/Strings.kt` — **at the 255-param JVM limit**: reuse or nest a group before adding |
 | Cache / writes | `core/data/storage/CachedVaultFileSystem` (memory + `NoteCacheStorage` snapshot, queued writes, `flush()`); `MarkdownWeekStore` owns `weeks/<weekId>.md`; `VaultWatcher` + `FolderStamps` |
@@ -30,6 +30,6 @@
       Progress: Redeem, Theme, WeekReport, Review, Settings (+ Diagnostics), Onboarding, Register, Home done (pattern + `ObserveAsEvents` in `core/presentation`); all screens done; HealthPrivacy is a static page without a ViewModel.
 - [x] **G4** Android release has no `signingConfig`/minify → read `mdhabits.*` Gradle properties.
 - [x] **G5** Packages `ui/`, `storage/` → `feature/`, `core/data`, `core/designsystem` layout.
-- [ ] **G6** CHANGELOG → Keep-a-Changelog form with `[Unreleased]`.
+- [x] **G6** CHANGELOG → Keep-a-Changelog form with `[Unreleased]`.
 - [ ] **G7** `Strings` at the 255-parameter limit → split into nested groups.
 - [ ] **G8** `domain/` → `core/domain` (MDSUITE §2 target); `platform/` actuals stay for now.

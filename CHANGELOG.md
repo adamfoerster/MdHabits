@@ -1,19 +1,35 @@
 # Changelog
 
-All notable changes to MdHabits. Versions follow [Semantic Versioning](https://semver.org/). Newest first.
+All notable changes to MdHabits are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/). Newest first. The newest version heading must match `app.version`; `./gradlew verify` checks it.
+
+Dates come from git: the day the version first appeared in a commit; versions committed together share a date.
 
 The short, user-facing version of these notes is shown in the app (the "What's new" popup and
 *Settings → About → Release notes*) and lives in `ReleaseNotes.kt`.
 
-### 0.30.2 — Smaller Android app
+## [Unreleased]
+
+### Changed
+
+- CHANGELOG.md now follows Keep a Changelog: an [Unreleased] section and dated version headings.
+
+## [0.30.2] - 2026-11-30
+
+_Smaller Android app_
 
 - Android release builds are now shrunk and optimized with R8 (`isMinifyEnabled`, `isShrinkResources`, `androidApp/proguard-rules.pro`; the release APK went from 37.4 MiB to ~5.1 MiB: 5,309,415 B unsigned, ~5.3 MB signed) and sign themselves from the `mdhabits.*` Gradle properties (unsigned with a warning when absent). `./gradlew verify` gains `verifySigningHygiene`, `verifyReleaseConfig` and `verifyR8Output`.
 
-### 0.30.1 — One version number
+## [0.30.1] - 2026-11-30
+
+_One version number_
 
 - The version now lives only in `gradle.properties` (`app.version`); Android `versionName`/`versionCode`, the desktop package and a generated `AppVersion` derive from it. `versionCode` switches to `MAJOR*10000+MINOR*100+PATCH` (41 -> 3001). New `./gradlew verify` gate: JVM tests, compile checks, and CHANGELOG / ReleaseNotes / iOS `MARKETING_VERSION` + `CURRENT_PROJECT_VERSION` agreement. Desktop Settings shows the version even when started without the packaging jvm argument.
 
-### 0.30.0 — Monthly tasks
+## [0.30.0] - 2026-11-21
+
+_Monthly tasks_
 
 - New `MONTHLY` frequency: a task done once per calendar month, any day. Home lists it under "This
   month"; checking it off credits its points like a weekly task and stamps `Task.doneOn` with the day,
@@ -22,7 +38,9 @@ The short, user-facing version of these notes is shown in the app (the "What's n
   management filter, the frequency labels and the Gemini AppFunction. `observeCompletedTaskIds` still
   reports only ad-hoc tasks from `doneOn`. Not listed on the Android widget.
 
-### 0.29.0 — Tasks with a due date
+## [0.29.0] - 2026-11-21
+
+_Tasks with a due date_
 
 - An ad-hoc task can have a due date (a "Due date" card in the task form, a 📅 on the management
   list and the date on Home's row). It works like a habit's points in reverse: done on or before the
@@ -32,7 +50,9 @@ The short, user-facing version of these notes is shown in the app (the "What's n
   never charged twice; editing the date makes it chargeable again. Doing it late still credits its
   points, so a late task nets out to zero. Stored as `due` / `due_missed` in the task note.
 
-### 0.28.0 — New-task button on the widget
+## [0.28.0] - 2026-11-21
+
+_New-task button on the widget_
 
 - The home-screen tasks widget has a "+" button in its header that opens the app straight on the
   new-task form (Register tab). Glance can't host a text field, so the form is the app's own.
@@ -40,7 +60,9 @@ The short, user-facing version of these notes is shown in the app (the "What's n
   sets `NewTaskRequest.pending`; `MainScaffold` switches to the Register tab and `RegisterScreen`
   opens the form and clears the request.
 
-### 0.27.0 — Android home-screen widget and adding tasks through Gemini
+## [0.27.0] - 2026-11-17
+
+_Android home-screen widget and adding tasks through Gemini_
 
 - On Android 16+, assistants such as Gemini can add a task to MdHabits ("add *buy bread* to
   MdHabits"): an AppFunction `createTask` takes a title plus, optionally, points (default 5), a
@@ -70,7 +92,9 @@ The short, user-facing version of these notes is shown in the app (the "What's n
   Shared entry for components running without the activity moved to `platform/AndroidKoin`.
   Build: AGP 9.1.1 (from 9.0.1), Gradle 9.3.1 (from 9.1.0), compileSdk 37, and the KSP plugin 2.3.14.
 
-### 0.26.0 — Redesigned management screen
+## [0.26.0] - 2026-11-17
+
+_Redesigned management screen_
 
 - *Cadastros* was redesigned: the five item types are a segmented selector with an icon each, and a
   search field filters the list as you type, ignoring case and accents (tasks also match the names
@@ -88,7 +112,9 @@ The short, user-facing version of these notes is shown in the app (the "What's n
   under the 255-parameter limit. Search/count helpers live on `RegisterUiState` (`searchTasks`,
   `filterCounts`, `tasksLinkedTo*`) with `matchesSearch`/`foldForSearch`.
 
-### 0.25.0 — Faster, non-blocking vault access
+## [0.25.0] - 2026-11-17
+
+_Faster, non-blocking vault access_
 
 - The app keeps an in-memory copy of every note, saved app-private between launches
   (`note-cache.json`; never inside the vault). On launch only the files whose last-modified time
@@ -103,54 +129,74 @@ The short, user-facing version of these notes is shown in the app (the "What's n
   under the `PlatformVault` qualifier), with a per-platform `NoteCacheStorage`. A provider that
   reports no modification time is always read from disk.
 
-### 0.24.0 — "What's new" message
+## [0.24.0] - 2026-11-17
+
+_"What's new" message_
 
 - After an update, the app shows a short "What's new" message once, listing new features and fixes.
   *Settings → About → Release notes* (next to the version) opens it again. Not shown after a fresh
   install. Available in English, Portuguese and Spanish.
 - Project docs: `AGENTS.md` merged into `CLAUDE.md`; release notes moved from the README to this file.
 
-### 0.23.3 — Tooling for JDK 25
+## [0.23.3] - 2026-11-17
+
+_Tooling for JDK 25_
 
 - Build tooling now runs on JDK 25: the Gradle daemon JVM is pinned to Java 25 (auto-provisioned
   through the foojay toolchain resolver). No change to the apps.
 
-### 0.23.2 — Checked habits show only "+"
+## [0.23.2] - 2026-11-17
+
+_Checked habits show only "+"_
 
 - A habit that is checked off now shows its points with just "+"; the "±" stays only on habits
   still undone for the day.
 
-### 0.23.1 — Missed habit days stand out
+## [0.23.1] - 2026-11-04
+
+_Missed habit days stand out_
 
 - In *Show previous days*, a habit left undone on an ended day is shown in terracotta with a
   single "−" (the points it cost) instead of "±".
 
-### 0.23.0 — Rewards redeemed today on Home
+## [0.23.0] - 2026-11-04
+
+_Rewards redeemed today on Home_
 
 - Home now lists the rewards redeemed today (name and points spent) in their own section (the same "Redeemed" label as the week report), in a
   clay colour distinct from penalties.
 
-### 0.22.1 — App icon on the Windows installer
+## [0.22.1] - 2026-11-04
+
+_App icon on the Windows installer_
 
 - The Windows .exe installer, the installed app and its shortcuts now use the MdHabits icon.
 
-### 0.22.0 — Penalties and finished ad-hoc tasks on Home
+## [0.22.0] - 2026-11-04
+
+_Penalties and finished ad-hoc tasks on Home_
 
 - Home now lists the penalties applied this week in their own section, in the penalty colour.
 - Ad-hoc tasks checked off this week stay in the list (struck through, after the pending ones)
   instead of disappearing; ones finished in an earlier week still stay off.
 
-### 0.21.2 — Points report says where it saved
+## [0.21.2] - 2026-10-28
+
+_Points report says where it saved_
 
 - The points report's confirmation now names the folder the vault really lives in (or says it is
   the app-private fallback when no folder was picked), and the report lists it too.
 
-### 0.21.1 — Points report checks its file
+## [0.21.1] - 2026-10-28
+
+_Points report checks its file_
 
 - The points report now reads its file back after saving and says so if it didn't land in the
   vault, instead of always reporting success.
 
-### 0.21.0 — Points report
+## [0.21.0] - 2026-10-28
+
+_Points report_
 
 - **Points report.** *Settings → About → Points report* saves a diagnostic note,
   `diagnostics/points-report-<date>-<device>.md`, in your vault. It lists the device, app version
@@ -159,7 +205,9 @@ The short, user-facing version of these notes is shown in the app (the "What's n
   note, sync-conflict copies, the tasks and the full ledger — so two devices that show different
   points over the same synced folder can be compared.
 
-### 0.20.0 — Catch up on previous days
+## [0.20.0] - 2026-10-22
+
+_Catch up on previous days_
 
 - **Previous days on Home.** A *Show previous days* link under the task list unfolds the days
   before today whose week is still open — yesterday back to the previous week's Monday — each with
@@ -170,7 +218,9 @@ The short, user-facing version of these notes is shown in the app (the "What's n
 - Undoing one day of a daily task no longer clears the task's completion for the other days of the
   week.
 
-### 0.19.0 — Task reminders and a calmer task form
+## [0.19.0] - 2026-10-22
+
+_Task reminders and a calmer task form_
 
 - **Reminders.** A daily task, habit or days-of-week task can now notify you at a time you choose
   (Android and iOS). Switch on *Reminder* in the task form and set the hour; it fires on the days
@@ -183,7 +233,9 @@ The short, user-facing version of these notes is shown in the app (the "What's n
   controls, and the health goal and value/objective links live in a collapsed *More options* card
   (checkable rows instead of pills) that summarises what is set.
 
-### 0.18.0 — Readable week notes that close themselves
+## [0.18.0] - 2026-10-08
+
+_Readable week notes that close themselves_
 
 - **New week note format.** Task instances and health values moved out of the frontmatter into
   `## Health` and `## Instances` sections of the note body, next to `## Ledger`. Instances are
@@ -199,7 +251,9 @@ The short, user-facing version of these notes is shown in the app (the "What's n
 - Missed habit days are charged only in weeks that are still open, and a completed ad-hoc task is
   now stamped on the task itself (`done_on`), so it stays done after its week closes.
 
-### 0.17.0 — Live sync with your vault
+## [0.17.0] - 2026-10-08
+
+_Live sync with your vault_
 
 - **Changes from other devices show up while the app is open.** MdHabits now watches the vault
   folder while it is in the foreground and reloads any note that changed on disk — e.g. a task
@@ -213,7 +267,9 @@ The short, user-facing version of these notes is shown in the app (the "What's n
   the same week and could show its stale state instead of the real note. Week notes are now only
   read from their own `<week>.md` file.
 
-### 0.16.0 — Delete tasks, task filters and a cleaner list
+## [0.16.0] - 2026-10-02
+
+_Delete tasks, task filters and a cleaner list_
 
 - **Delete a task.** Open a task on the task management screen and tap "Delete task" (it asks to
   confirm). The task is removed for good; points it already earned stay in your history.
@@ -224,7 +280,9 @@ The short, user-facing version of these notes is shown in the app (the "What's n
 - **Completed ad-hoc tasks are hidden** from the task management screen: once an ad-hoc task has been
   checked off it is done for good, so it no longer clutters the list.
 
-### 0.14.0 — Health Connect: tasks that check themselves off
+## [0.14.0] - 2026-10-02
+
+_Health Connect: tasks that check themselves off_
 
 - **Health goals on tasks (Android).** A task can now carry a health goal — at least N steps, at
   least N hours of sleep, or at most N kg — and MdHabits checks it off by itself on the days
@@ -241,26 +299,34 @@ The short, user-facing version of these notes is shown in the app (the "What's n
 - **Fix:** the create/edit sheets now scroll, so the Save button stays reachable when the form is
   taller than the screen (e.g. a task with a health goal and several links, or with the keyboard open).
 
-### 0.13.1 — Ad-hoc tasks stay done
+## [0.13.1] - 2026-09-30
+
+_Ad-hoc tasks stay done_
 
 - A **completed ad-hoc task no longer comes back** in later weeks. Until now its completion was only
   remembered for the week it was made in, so it reappeared on Home (and in the weekly review) after
   the week turned. Completion now counts from any week, finished ad-hoc tasks are left out of the
   review's planning list, and checking one off a second time can't credit its points twice.
 
-### 0.13.0 — Desktop app
+## [0.13.0] - 2026-09-30
+
+_Desktop app_
 
 - MdHabits now runs on the **desktop** (Windows, macOS and Linux) with the same UI and features as
   the phone apps. Your vault is any folder you choose with the system folder dialog, and until you
   pick one notes are kept in `~/.mdhabits/vault`. Run it with `./gradlew :desktopApp:run`.
 
-### 0.12.1 — New app icon
+## [0.12.1] - 2026-09-25
+
+_New app icon_
 
 - MdHabits has its **own icon**: a check mark inside a circle, on the app's paper tones. On iOS it
   follows the Home Screen style: a dark version in dark mode and a tinted one when icons are tinted.
   On Android it is an adaptive icon, and on Android 13+ it also supports themed icons.
 
-### 0.12.0 — Reports of past weeks
+## [0.12.0] - 2026-09-14
+
+_Reports of past weeks_
 
 - Home's week badge now opens a **calendar of past weeks**. It shows one month at a time, a row per
   ISO week, and only the weeks your journal has records for can be opened — the rest are there for
@@ -271,7 +337,9 @@ The short, user-facing version of these notes is shown in the app (the "What's n
 - The report's **balance is now the one the week closed with** instead of today's balance, so a past
   week reads as it was. This also fixes the figure shown in the weekly review.
 
-### 0.11.0 — Habits: the task type you lose points for missing
+## [0.11.0] - 2026-09-13
+
+_Habits: the task type you lose points for missing_
 
 - New **habit** frequency for tasks. A habit is due every day and its points work the other way
   around: finishing it earns the points as usual, but a day that ends without it done *costs* them.
@@ -284,7 +352,9 @@ The short, user-facing version of these notes is shown in the app (the "What's n
   the last one, which is what lets the sweep tell a missed day from a done one. Notes written by
   earlier versions keep working: their single completion stamp is read as that one day.
 
-### 0.10.0 — mdPrayer integration
+## [0.10.0] - 2026-09-09
+
+_mdPrayer integration_
 
 - Optional integration with mdPrayer in Settings: point it at the same folder mdPrayer
   stores its data in, link one habit to mdPrayer's daily prayer log, and MdHabits marks
@@ -294,26 +364,34 @@ The short, user-facing version of these notes is shown in the app (the "What's n
   using `UIDocumentPickerViewController` and a security-scoped bookmark — needed for
   the mdPrayer integration, and usable for the main data folder as well.
 
-### 0.9.1 — Ad-hoc tasks drop off once completed
+## [0.9.1] - 2026-09-09
+
+_Ad-hoc tasks drop off once completed_
 
 - Completing an ad-hoc (unscheduled) task now removes it from the Home task list right
   away instead of leaving it checked off in the Ad-hoc section. It still counts toward
   the week's points balance and the "done of" progress total.
 
-### 0.9.0 — Onboarding recognizes existing vaults
+## [0.9.0] - 2026-07-21
+
+_Onboarding recognizes existing vaults_
 
 - Picking a folder during onboarding that already contains an annual theme note
   (`theme/<year>.md`) now skips the setup steps (values, theme, tasks, rewards) and jumps
   straight to the final step: the folder is an existing vault, so its notes are used as-is
   and nothing is seeded over them. The folder card shows a hint when this happens.
 
-### 0.8.0 — App version in Settings
+## [0.8.0] - 2026-07-21
+
+_App version in Settings_
 
 - Settings has a new "About" section showing the installed app version. The value is
   read from the platform itself (Android `versionName` / iOS `CFBundleShortVersionString`),
   so it always matches the released build.
 
-### 0.7.0 — One note per week + review-driven week start
+## [0.7.0] - 2026-07-21
+
+_One note per week + review-driven week start_
 
 - Each week now lives in a single Markdown note, `weeks/<weekId>.md` (e.g.
   `weeks/2026-W27.md`): planned/completed tasks in the frontmatter, the weekly-review
@@ -328,14 +406,18 @@ The short, user-facing version of these notes is shown in the app (the "What's n
   exist yet — after the review (or anything else) creates it, the button disappears
   until the next week starts.
 
-### 0.6.0 — Edit everything in Manage
+## [0.6.0] - 2026-07-21
+
+_Edit everything in Manage_
 
 - Tasks, objectives, values, penalties, and rewards can now be edited: tap any item in
   the Manage tab to open it in the form sheet, change its fields, and save. Tasks keep
   their completion history and links; an objective keeps its achieved state; descriptions
   written in Obsidian are preserved.
 
-### 0.5.0 — Task scheduling: daily, weekly, weekday, and ad-hoc tasks
+## [0.5.0] - 2026-07-21
+
+_Task scheduling: daily, weekly, weekday, and ad-hoc tasks_
 
 - Tasks now have four frequencies: **daily**, **weekly**, on **certain days of the week**
   (pick the weekdays in the task form), or **ad-hoc** (unscheduled, done whenever). The
@@ -346,7 +428,9 @@ The short, user-facing version of these notes is shown in the app (the "What's n
 - Daily and weekday tasks reset each day: checking one counts (and pays points) for that
   day only, while weekly and ad-hoc completions keep counting for the whole week.
 
-### 0.4.1 — Fix: onboarding data now reaches the vault
+## [0.4.1] - 2026-07-21
+
+_Fix: onboarding data now reaches the vault_
 
 - Fixed a bug where everything created during onboarding (annual theme with its
   objectives, tasks, penalties, values, and rewards) was written to the app-private
@@ -357,19 +441,25 @@ The short, user-facing version of these notes is shown in the app (the "What's n
   created before choosing a folder — or in a previously chosen one — is no longer left
   behind. Notes already present in the new folder are kept, never overwritten.
 
-### 0.4.0 — Multiline theme description
+## [0.4.0] - 2026-07-21
+
+_Multiline theme description_
 
 - The annual-theme description in onboarding is now a multiline text area (like the
   weekly-review journal), so the theme's motivation can be written with line breaks.
 
-### 0.3.0 — Language selector
+## [0.3.0] - 2026-07-21
+
+_Language selector_
 
 - Choose the app language (English, Português, Español) directly in the app: a selector
   now sits on the first onboarding screen and in a new "Language" section in Settings.
   Languages are listed in their own names, the change applies instantly, and the choice
   persists across launches (before choosing, the app follows the system language).
 
-### 0.2.0 — Markdown storage
+## [0.2.0] - 2026-07-21
+
+_Markdown storage_
 
 Data now lives as Markdown notes in your vault instead of only in memory.
 
@@ -384,7 +474,9 @@ Data now lives as Markdown notes in your vault instead of only in memory.
   app can't understand is skipped instead of breaking the load.
 - If no vault folder is chosen, data is stored in app-private storage so nothing is lost.
 
-### 0.1.0 — Paper journal design
+## [0.1.0] - 2026-07-03
+
+_Paper journal design_
 
 First tracked release. Implements the full "App Hábitos" design across every screen.
 
