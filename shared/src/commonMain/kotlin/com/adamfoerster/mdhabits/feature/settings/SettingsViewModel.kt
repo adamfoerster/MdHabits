@@ -15,8 +15,8 @@ import com.adamfoerster.mdhabits.core.domain.repository.TaskRepository
 import com.adamfoerster.mdhabits.core.domain.repository.ThemeRepository
 import com.adamfoerster.mdhabits.core.domain.usecase.SyncHealthUseCase
 import com.adamfoerster.mdhabits.core.domain.usecase.SyncMdPrayerUseCase
-import com.adamfoerster.mdhabits.core.data.storage.VaultMigrator
-import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
+import com.adamfoerster.mdhabits.core.domain.repository.VaultMigration
+import com.adamfoerster.mdhabits.core.presentation.VaultPicker
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -82,7 +82,7 @@ sealed interface SettingsEvent {
 class SettingsViewModel(
     private val settings: AppSettings,
     private val vaultPicker: VaultPicker,
-    private val vaultMigrator: VaultMigrator,
+    private val vaultMigrator: VaultMigration,
     themeRepository: ThemeRepository,
     weekCalculator: WeekCalculator,
     private val localeController: LocaleController,

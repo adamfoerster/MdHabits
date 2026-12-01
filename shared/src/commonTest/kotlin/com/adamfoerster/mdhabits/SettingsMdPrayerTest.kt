@@ -12,7 +12,7 @@ import com.adamfoerster.mdhabits.core.domain.repository.UnsupportedHealthDataSou
 import com.adamfoerster.mdhabits.core.domain.usecase.CompleteTaskUseCase
 import com.adamfoerster.mdhabits.core.domain.usecase.SyncMdPrayerUseCase
 import com.adamfoerster.mdhabits.core.data.storage.VaultMigrator
-import com.adamfoerster.mdhabits.core.data.storage.VaultSelection
+import com.adamfoerster.mdhabits.core.domain.model.VaultSelection
 import com.adamfoerster.mdhabits.feature.settings.MdPrayerFolderResult
 import com.adamfoerster.mdhabits.feature.settings.SettingsAction
 import com.adamfoerster.mdhabits.feature.settings.SettingsEvent

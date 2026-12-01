@@ -3,7 +3,8 @@ package com.adamfoerster.mdhabits.core.domain.usecase
 import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
 import com.adamfoerster.mdhabits.core.datetime.WeekRange
 import com.adamfoerster.mdhabits.core.newId
-import com.adamfoerster.mdhabits.core.settings.AppSettings
+import com.adamfoerster.mdhabits.core.domain.repository.HealthSettings
+import com.adamfoerster.mdhabits.core.domain.repository.MdPrayerSettings
 import com.adamfoerster.mdhabits.core.domain.model.Objective
 import com.adamfoerster.mdhabits.core.domain.model.Penalty
 import com.adamfoerster.mdhabits.core.domain.model.PointsEvent
@@ -133,7 +134,7 @@ class ApplyPenaltyUseCase(
  * [PenalizeMissedHabitsUseCase]), so marking them now would credit points after the fact.
  */
 class SyncMdPrayerUseCase(
-    private val settings: AppSettings,
+    private val settings: MdPrayerSettings,
     private val mdPrayer: MdPrayerRepository,
     private val tasks: TaskRepository,
     private val completeTask: CompleteTaskUseCase,
@@ -181,7 +182,7 @@ class SyncMdPrayerUseCase(
  * - an ad-hoc task, when today or yesterday met the goal (the ad-hoc guard prevents a re-credit).
  */
 class SyncHealthUseCase(
-    private val settings: AppSettings,
+    private val settings: HealthSettings,
     private val source: HealthDataSource,
     private val healthLog: HealthLogRepository,
     private val tasks: TaskRepository,

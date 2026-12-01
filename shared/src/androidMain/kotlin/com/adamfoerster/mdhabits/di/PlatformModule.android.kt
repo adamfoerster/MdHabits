@@ -14,7 +14,7 @@ import com.adamfoerster.mdhabits.core.platform.AndroidVaultFileSystem
 import com.adamfoerster.mdhabits.core.platform.AndroidVaultPicker
 import com.adamfoerster.mdhabits.core.data.storage.NoteCacheStorage
 import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
-import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
+import com.adamfoerster.mdhabits.core.presentation.VaultPicker
 import org.koin.core.module.Module
 import org.koin.dsl.module
 

@@ -16,6 +16,7 @@ The short, user-facing version of these notes is shown in the app (the "What's n
 - CHANGELOG.md now follows Keep a Changelog: an [Unreleased] section and dated version headings.
 - `Strings` is split into per-feature groups (`strings.home`, `strings.settings`, …); no displayed text changed.
 - Domain layer moved to `core/domain` and platform implementations to `core/platform`; the Android reminder receivers keep their class names so already-scheduled reminders still fire. No behaviour change.
+- Features no longer depend on the data layer: vault migration, vault inspection, the points report and the vault picker are reached through domain ports, and the domain no longer depends on i18n or app settings. No behaviour change.
 
 ### Removed
 

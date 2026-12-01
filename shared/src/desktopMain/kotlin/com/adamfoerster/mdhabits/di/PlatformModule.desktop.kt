@@ -13,7 +13,7 @@ import com.adamfoerster.mdhabits.core.platform.DesktopVaultFileSystem
 import com.adamfoerster.mdhabits.core.platform.DesktopVaultPicker
 import com.adamfoerster.mdhabits.core.data.storage.NoteCacheStorage
 import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
-import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
+import com.adamfoerster.mdhabits.core.presentation.VaultPicker
 import org.koin.core.module.Module
 import org.koin.dsl.module
 

@@ -1,5 +1,7 @@
 package com.adamfoerster.mdhabits.core.data.storage
 
+import com.adamfoerster.mdhabits.core.domain.model.VaultSelection
+import com.adamfoerster.mdhabits.core.domain.repository.VaultMigration
 import com.adamfoerster.mdhabits.core.settings.AppSettings
 
 /**
@@ -14,9 +16,9 @@ import com.adamfoerster.mdhabits.core.settings.AppSettings
 class VaultMigrator(
     private val vault: VaultFileSystem,
     private val settings: AppSettings,
-) {
+) : VaultMigration {
 
-    suspend fun migrateTo(selection: VaultSelection) {
+    override suspend fun migrateTo(selection: VaultSelection) {
         // Writes still queued belong to the current root: apply them before it stops being it.
         vault.flush()
         val snapshot = VAULT_DIRS.flatMap { dir ->

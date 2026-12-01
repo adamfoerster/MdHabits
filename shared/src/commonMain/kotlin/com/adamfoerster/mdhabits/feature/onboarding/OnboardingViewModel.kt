@@ -19,11 +19,11 @@ import com.adamfoerster.mdhabits.core.domain.repository.PenaltyRepository
 import com.adamfoerster.mdhabits.core.domain.repository.RewardRepository
 import com.adamfoerster.mdhabits.core.domain.repository.TaskRepository
 import com.adamfoerster.mdhabits.core.domain.repository.ThemeRepository
-import com.adamfoerster.mdhabits.core.data.markdown.VaultInspector
+import com.adamfoerster.mdhabits.core.domain.repository.VaultInspection
 import com.adamfoerster.mdhabits.core.domain.repository.ValueRepository
-import com.adamfoerster.mdhabits.core.data.storage.VaultMigrator
-import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
-import com.adamfoerster.mdhabits.core.data.storage.VaultSelection
+import com.adamfoerster.mdhabits.core.domain.repository.VaultMigration
+import com.adamfoerster.mdhabits.core.presentation.VaultPicker
+import com.adamfoerster.mdhabits.core.domain.model.VaultSelection
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -81,8 +81,8 @@ class OnboardingViewModel(
     private val rewardRepository: RewardRepository,
     private val settings: AppSettings,
     private val vaultPicker: VaultPicker,
-    private val vaultMigrator: VaultMigrator,
-    private val vaultInspector: VaultInspector,
+    private val vaultMigrator: VaultMigration,
+    private val vaultInspector: VaultInspection,
     private val weekCalculator: WeekCalculator,
     private val localeController: LocaleController,
 ) : ViewModel() {

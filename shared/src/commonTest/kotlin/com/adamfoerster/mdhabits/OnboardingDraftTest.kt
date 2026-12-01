@@ -10,8 +10,8 @@ import com.adamfoerster.mdhabits.core.data.repo.InMemoryThemeRepository
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryValueRepository
 import com.adamfoerster.mdhabits.core.domain.model.Recurrence
 import com.adamfoerster.mdhabits.core.data.storage.VaultMigrator
-import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
-import com.adamfoerster.mdhabits.core.data.storage.VaultSelection
+import com.adamfoerster.mdhabits.core.presentation.VaultPicker
+import com.adamfoerster.mdhabits.core.domain.model.VaultSelection
 import com.adamfoerster.mdhabits.feature.onboarding.OnboardingAction
 import com.adamfoerster.mdhabits.feature.onboarding.OnboardingViewModel
 import kotlinx.coroutines.CompletableDeferred

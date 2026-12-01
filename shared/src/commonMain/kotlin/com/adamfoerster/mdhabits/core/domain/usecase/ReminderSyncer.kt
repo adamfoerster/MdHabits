@@ -1,10 +1,9 @@
 package com.adamfoerster.mdhabits.core.domain.usecase
 
 import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
-import com.adamfoerster.mdhabits.core.i18n.LocaleController
-import com.adamfoerster.mdhabits.core.i18n.stringsFor
 import com.adamfoerster.mdhabits.core.domain.model.planReminders
 import com.adamfoerster.mdhabits.core.domain.repository.ReminderScheduler
+import com.adamfoerster.mdhabits.core.domain.repository.ReminderTexts
 import com.adamfoerster.mdhabits.core.domain.repository.TaskRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -26,7 +25,7 @@ class ReminderSyncer(
     private val tasks: TaskRepository,
     private val scheduler: ReminderScheduler,
     private val weekCalculator: WeekCalculator,
-    private val locale: LocaleController,
+    private val texts: ReminderTexts,
     private val dayTickMillis: Long = 60_000,
 ) {
     /** Suspends forever, rescheduling on every change; a no-op where reminders aren't supported. */
@@ -35,9 +34,9 @@ class ReminderSyncer(
         combine(
             tasks.observeTasks(activeOnly = true),
             completedToday(),
-            locale.lang,
-        ) { all, completedIds, lang ->
-            planReminders(all, completedIds, stringsFor(lang).taskForm.reminderBody)
+            texts.reminderBody,
+        ) { all, completedIds, body ->
+            planReminders(all, completedIds, body)
         }.distinctUntilChanged().collect { scheduler.schedule(it) }
     }
 

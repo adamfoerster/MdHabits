@@ -2,7 +2,7 @@ package com.adamfoerster.mdhabits.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.adamfoerster.mdhabits.core.data.markdown.PointsReport
+import com.adamfoerster.mdhabits.core.domain.repository.PointsReportWriter
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
@@ -18,7 +18,7 @@ sealed interface DiagnosticsEvent {
 }
 
 /** Backs the Settings "points report" row: writes the diagnostic note into the vault. */
-class DiagnosticsViewModel(private val pointsReport: PointsReport) : ViewModel() {
+class DiagnosticsViewModel(private val pointsReport: PointsReportWriter) : ViewModel() {
 
     // No replay and no buffer: the event waits (cancellably) for a collector before it is emitted.
     private val _events = MutableSharedFlow<DiagnosticsEvent>()

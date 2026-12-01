@@ -197,6 +197,35 @@ class ReminderTest : MainDispatcherTest() {
     }
 
     @Test
+    fun syncerBodyFollowsTheLanguage() = runTest {
+        val tasks = InMemoryTaskRepository()
+        tasks.upsert(Task("t1", "Read", 5, Recurrence.DAILY, reminder = ReminderTime(8, 0)))
+        val scheduler = RecordingScheduler()
+        val locale = LocaleController(FakeAppSettings().apply { languageTag = "en" })
+        val syncer = ReminderSyncer(tasks, scheduler, fixedWeekCalculator(), locale)
+
+        backgroundScope.launch { syncer.run() }
+        testScheduler.runCurrent()
+        assertEquals("Time to do it today.", scheduler.latest.single().body)
+        assertEquals(1, scheduler.scheduled.size)
+
+        locale.setLanguage("pt")
+        testScheduler.runCurrent()
+        assertEquals("Hora de fazer hoje.", scheduler.latest.single().body)
+        assertEquals(2, scheduler.scheduled.size)
+
+        // Same language (Lang.PT) again: no new schedule call.
+        locale.setLanguage("pt-BR")
+        testScheduler.runCurrent()
+        assertEquals(2, scheduler.scheduled.size)
+
+        locale.setLanguage("es")
+        testScheduler.runCurrent()
+        assertEquals("Hora de hacerla hoy.", scheduler.latest.single().body)
+        assertEquals(3, scheduler.scheduled.size)
+    }
+
+    @Test
     fun weekdayArithmeticOfTheTestsHolds() {
         // The scheduling tests above assume 2026-07-02 is a Thursday.
         assertEquals(DayOfWeek.THURSDAY, LocalDate(2026, 7, 2).dayOfWeek)

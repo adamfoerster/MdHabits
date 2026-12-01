@@ -13,7 +13,7 @@ import com.adamfoerster.mdhabits.core.platform.IosVaultFileSystem
 import com.adamfoerster.mdhabits.core.platform.IosVaultPicker
 import com.adamfoerster.mdhabits.core.data.storage.NoteCacheStorage
 import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
-import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
+import com.adamfoerster.mdhabits.core.presentation.VaultPicker
 import org.koin.core.module.Module
 import org.koin.dsl.module
 

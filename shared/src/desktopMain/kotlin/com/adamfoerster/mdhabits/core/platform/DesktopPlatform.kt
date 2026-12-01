@@ -3,8 +3,8 @@ package com.adamfoerster.mdhabits.core.platform
 import com.adamfoerster.mdhabits.AppVersion
 import com.adamfoerster.mdhabits.core.platform.AppInfo
 import com.adamfoerster.mdhabits.core.settings.AppSettings
-import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
-import com.adamfoerster.mdhabits.core.data.storage.VaultSelection
+import com.adamfoerster.mdhabits.core.presentation.VaultPicker
+import com.adamfoerster.mdhabits.core.domain.model.VaultSelection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.swing.Swing
 import kotlinx.coroutines.withContext

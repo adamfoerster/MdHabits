@@ -25,10 +25,10 @@ MdHabits/
 │   └── src/
 │       ├── commonMain/kotlin/com/adamfoerster/mdhabits/
 │       │   ├── core/
-│       │   │   ├── data/        storage/ (VaultFileSystem, CachedVaultFileSystem, VaultPicker), markdown/ (repositories, codecs, week store, watcher), repo/ (InMemory* for ViewModel tests)
+│       │   │   ├── data/        storage/ (VaultFileSystem, CachedVaultFileSystem), markdown/ (repositories, codecs, week store, watcher), repo/ (InMemory* for ViewModel tests)
 │       │   │   ├── designsystem/ theme/ (Theme.kt — Paper palette + PaperFonts) and components/ (reusable widgets: Paper.kt, PaperIcons.kt, EntityFormSheet.kt, NumberCircle.kt)
 │       │   │   ├── domain/      model/ (data classes), repository/ (interfaces), usecase/
-│       │   │   └── …            datetime (WeekCalculator), i18n (Strings), platform (AppInfo; each platform source set's implementations live in core/platform), presentation (ObserveAsEvents), settings, ids, releasenotes
+│       │   │   └── …            datetime (WeekCalculator), i18n (Strings), platform (AppInfo; each platform source set's implementations live in core/platform), presentation (ObserveAsEvents, VaultPicker), settings, ids, releasenotes
 │       │   ├── di/              Koin modules (Modules.kt) + expect platformModule()
 │       │   ├── feature/         health/ home/ onboarding/ redeem/ register/ report/ review/ settings/ theme/ (Screen + ViewModel each; features never import each other)
 │       │   └── navigation/      Routes.kt (type-safe destinations), MainScaffold.kt (tab bar), NewTaskRequest.kt
@@ -48,7 +48,7 @@ MdHabits/
 ### Architecture conventions
 
 - **Layering:** `feature`/`navigation` → `core/domain` (usecases/repositories) ← `core/data`. Nothing above the
-  repository interfaces knows about files or Markdown.
+  repository interfaces knows about files or Markdown. Features never import `core/data`: they use domain ports (`VaultMigration`, `VaultInspection`, `PointsReportWriter`, …) bound in `di/Modules.kt`. `core/domain` imports only `core/datetime` and `core/newId` (G10). `App.kt` and `di/` are the composition root. `LayeringTest` enforces this.
 - **MVI:** every stateful screen is a `*Root` + `*Screen` pair over a Koin-injected `*ViewModel` (`koinViewModel()`) that exposes
   `state: StateFlow<*State>`, `events: Flow<*Event>` and `onAction(*Action)`. `*Root` holds the VM, collects the state, observes
   one-off events via `core/presentation/ObserveAsEvents` (toasts) and intercepts navigation actions; `*Screen` takes `state` + `onAction`
@@ -225,7 +225,7 @@ entry and the iOS project disagree.
   KDoc *is* its description for the assistant (`isDescribedByKDoc = true`); keep it accurate.
 - `VaultFileSystem` implementations resolve the storage root from `AppSettings.vaultRef`
   on **every call**. Any flow that changes the vault (onboarding finish, Settings folder
-  pick) must go through `core/data/storage/VaultMigrator` *before* writing notes — persisting the
+  pick) must go through `VaultMigration` (`core/data/storage/VaultMigrator`) *before* writing notes — persisting the
   selection after writing silently sends the notes to the previous root (this was the
   0.4.1 data-loss bug).
 - R8 full mode drops the no-arg constructor of a class kept by a members-less library rule (`-keep class * extends X`), which breaks anything created by reflection: WorkManager's `WorkDatabase_Impl` and `InputMerger`s (work-runtime 2.7.1 / room-runtime 2.2.5) would crash the app at launch (found by reading the APK, not seen on a device). `proguard-rules.pro` adds `{ <init>(); }` for them and `verifyR8Output` checks seeds.txt; after a dependency bump, look for removed `<init>` in `usage.txt`.

@@ -5,6 +5,7 @@ import com.adamfoerster.mdhabits.core.platform.AppInfo
 import com.adamfoerster.mdhabits.core.settings.AppSettings
 import com.adamfoerster.mdhabits.core.domain.model.PointsEvent
 import com.adamfoerster.mdhabits.core.domain.model.displayLabel
+import com.adamfoerster.mdhabits.core.domain.repository.PointsReportWriter
 import com.adamfoerster.mdhabits.core.domain.repository.TaskRepository
 import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 import kotlinx.coroutines.flow.first
@@ -31,7 +32,7 @@ class PointsReport(
     private val weekCalculator: WeekCalculator,
     private val clock: Clock = Clock.System,
     private val timeZone: TimeZone = TimeZone.currentSystemDefault(),
-) {
+) : PointsReportWriter {
 
     /**
      * Writes the report into the vault and returns its path relative to the vault root. The vault
@@ -39,9 +40,9 @@ class PointsReport(
      * throws instead of being reported as saved.
      */
     /** Where the vault really is, to tell the user which folder to look in. */
-    val location: String get() = vault.rootDescription
+    override val location: String get() = vault.rootDescription
 
-    suspend fun write(): String {
+    override suspend fun write(): String {
         val now = clock.now()
         val name = "points-report-${stamp(now)}-${slug(appInfo.device)}.md"
         val content = build(now)

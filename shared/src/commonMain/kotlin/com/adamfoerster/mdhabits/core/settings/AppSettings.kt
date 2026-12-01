@@ -1,10 +1,13 @@
 package com.adamfoerster.mdhabits.core.settings
 
+import com.adamfoerster.mdhabits.core.domain.repository.HealthSettings
+import com.adamfoerster.mdhabits.core.domain.repository.MdPrayerSettings
+
 /**
  * Small key-value app settings backed by the platform (SharedPreferences on Android, NSUserDefaults
  * on iOS). Kept synchronous and simple; the onboarding gate reads these once at startup.
  */
-interface AppSettings {
+interface AppSettings : MdPrayerSettings, HealthSettings {
     var onboardingComplete: Boolean
 
     /** Human-readable label of the chosen vault folder, shown in Settings. */
@@ -17,19 +20,19 @@ interface AppSettings {
     var languageTag: String?
 
     /** Whether the optional mdPrayer sync is turned on. */
-    var mdPrayerEnabled: Boolean
+    override var mdPrayerEnabled: Boolean
 
     /** Human-readable label of the chosen mdPrayer folder, shown in Settings. */
     var mdPrayerFolderDisplayName: String?
 
     /** Platform reference to the mdPrayer folder (Android tree Uri string / iOS bookmark). */
-    var mdPrayerFolderRef: String?
+    override var mdPrayerFolderRef: String?
 
     /** Id of the [com.adamfoerster.mdhabits.core.domain.model.Task] mdPrayer completions are applied to. */
-    var mdPrayerLinkedTaskId: String?
+    override var mdPrayerLinkedTaskId: String?
 
     /** Whether the optional health integration (Health Connect on Android) is turned on. */
-    var healthConnectEnabled: Boolean
+    override var healthConnectEnabled: Boolean
 
     /** App version whose release notes popup the user already dismissed, or null if never. */
     var lastSeenReleaseNotesVersion: String?

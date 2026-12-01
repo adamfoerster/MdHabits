@@ -5,8 +5,8 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import com.adamfoerster.mdhabits.core.platform.AppInfo
 import com.adamfoerster.mdhabits.core.settings.AppSettings
-import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
-import com.adamfoerster.mdhabits.core.data.storage.VaultSelection
+import com.adamfoerster.mdhabits.core.presentation.VaultPicker
+import com.adamfoerster.mdhabits.core.domain.model.VaultSelection
 import kotlinx.coroutines.CompletableDeferred
 
 /**

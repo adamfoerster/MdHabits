@@ -32,6 +32,10 @@ import com.adamfoerster.mdhabits.core.domain.usecase.CompleteTaskUseCase
 import com.adamfoerster.mdhabits.core.domain.usecase.CreateTaskUseCase
 import com.adamfoerster.mdhabits.core.domain.usecase.PenalizeMissedHabitsUseCase
 import com.adamfoerster.mdhabits.core.domain.usecase.RedeemRewardUseCase
+import com.adamfoerster.mdhabits.core.domain.repository.PointsReportWriter
+import com.adamfoerster.mdhabits.core.domain.repository.VaultInspection
+import com.adamfoerster.mdhabits.core.domain.repository.VaultMigration
+import com.adamfoerster.mdhabits.core.domain.repository.ReminderTexts
 import com.adamfoerster.mdhabits.core.domain.usecase.ReminderSyncer
 import com.adamfoerster.mdhabits.core.domain.usecase.SyncHealthUseCase
 import com.adamfoerster.mdhabits.core.domain.usecase.SyncMdPrayerUseCase
@@ -60,7 +64,7 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 /** Platform-provided bindings: [com.adamfoerster.mdhabits.core.settings.AppSettings],
- *  [com.adamfoerster.mdhabits.core.data.storage.VaultPicker],
+ *  [com.adamfoerster.mdhabits.core.presentation.VaultPicker],
  *  the real-files [com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem] (qualified [PlatformVault]),
  *  [com.adamfoerster.mdhabits.core.data.storage.NoteCacheStorage],
  *  [com.adamfoerster.mdhabits.core.domain.repository.HealthDataSource], and
@@ -109,10 +113,10 @@ val dataModule = module {
             ),
         )
     }
-    single { PointsReport(get(), get(), get(), get(), get(), get()) }
-    single { VaultMigrator(get(), get()) }
-    single { VaultInspector(get()) }
-    single { LocaleController(get()) }
+    single { PointsReport(get(), get(), get(), get(), get(), get()) } bind PointsReportWriter::class
+    single { VaultMigrator(get(), get()) } bind VaultMigration::class
+    single { VaultInspector(get()) } bind VaultInspection::class
+    single { LocaleController(get()) } bind ReminderTexts::class
     single { ReleaseNotesTracker(get(), get()) }
 }
 
@@ -122,9 +126,9 @@ val domainModule = module {
     factory { AchieveObjectiveUseCase(get(), get()) }
     factory { ApplyPenaltyUseCase(get()) }
     factory { RedeemRewardUseCase(get(), get()) }
-    factory { SyncMdPrayerUseCase(get(), get(), get(), get(), get()) }
+    factory { SyncMdPrayerUseCase(get<AppSettings>(), get(), get(), get(), get()) }
     factory { PenalizeMissedHabitsUseCase(get(), get(), get()) }
-    factory { SyncHealthUseCase(get(), get(), get(), get(), get(), get(), get()) }
+    factory { SyncHealthUseCase(get<AppSettings>(), get(), get(), get(), get(), get(), get()) }
     factory { ReminderSyncer(get(), get(), get(), get()) }
     factory { WidgetTasksUseCase(get(), get(), get()) }
     factory { CreateTaskUseCase(get(), get()) }

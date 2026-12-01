@@ -9,8 +9,8 @@ import com.adamfoerster.mdhabits.core.domain.model.Task
 import com.adamfoerster.mdhabits.core.domain.repository.HealthDataSource
 import com.adamfoerster.mdhabits.core.domain.repository.UnsupportedHealthDataSource
 import com.adamfoerster.mdhabits.core.data.storage.VaultMigrator
-import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
-import com.adamfoerster.mdhabits.core.data.storage.VaultSelection
+import com.adamfoerster.mdhabits.core.presentation.VaultPicker
+import com.adamfoerster.mdhabits.core.domain.model.VaultSelection
 import com.adamfoerster.mdhabits.feature.settings.HealthEnableResult
 import com.adamfoerster.mdhabits.feature.settings.MdPrayerFolderResult
 import com.adamfoerster.mdhabits.feature.settings.SettingsAction
