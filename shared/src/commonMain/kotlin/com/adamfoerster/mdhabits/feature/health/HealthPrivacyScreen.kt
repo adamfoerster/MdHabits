@@ -53,15 +53,15 @@ fun HealthPrivacyScreen(onClose: () -> Unit) {
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 16.dp),
     ) {
-        Kicker(strings.cfgHealth)
-        Text(strings.healthPrivacyTitle, Modifier.padding(top = 2.dp), style = handStyle(34.sp))
+        Kicker(strings.settings.health)
+        Text(strings.health.privacyTitle, Modifier.padding(top = 2.dp), style = handStyle(34.sp))
         Text(
-            strings.healthPrivacyBody,
+            strings.health.privacyBody,
             Modifier.padding(top = 16.dp),
             style = sansStyle(15.sp, Paper.body),
         )
         PrimaryButton(
-            text = strings.close,
+            text = strings.common.close,
             modifier = Modifier.fillMaxWidth().padding(top = 24.dp),
             onClick = onClose,
         )

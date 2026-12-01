@@ -63,24 +63,24 @@ fun SettingsRoot(
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
             is SettingsEvent.MdPrayerFolderPicked -> when (event.result) {
-                MdPrayerFolderResult.NotFound -> toast.show(strings.cfgMdPrayerNotFound)
+                MdPrayerFolderResult.NotFound -> toast.show(strings.settings.mdPrayerNotFound)
                 is MdPrayerFolderResult.Linked -> Unit
                 MdPrayerFolderResult.Cancelled -> Unit
             }
-            SettingsEvent.MdPrayerSynced -> toast.show(strings.cfgMdPrayerSyncSuccess)
+            SettingsEvent.MdPrayerSynced -> toast.show(strings.settings.mdPrayerSyncSuccess)
             is SettingsEvent.HealthToggled -> when (event.result) {
-                HealthEnableResult.NotInstalled -> toast.show(strings.cfgHealthNotInstalled)
-                HealthEnableResult.Denied -> toast.show(strings.cfgHealthDenied)
-                HealthEnableResult.Enabled -> toast.show(strings.cfgHealthSyncSuccess)
+                HealthEnableResult.NotInstalled -> toast.show(strings.settings.healthNotInstalled)
+                HealthEnableResult.Denied -> toast.show(strings.settings.healthDenied)
+                HealthEnableResult.Enabled -> toast.show(strings.settings.healthSyncSuccess)
             }
-            SettingsEvent.HealthSynced -> toast.show(strings.cfgHealthSyncSuccess)
+            SettingsEvent.HealthSynced -> toast.show(strings.settings.healthSyncSuccess)
         }
     }
     ObserveAsEvents(diagnostics.events) { event ->
         when (event) {
             is DiagnosticsEvent.PointsReportWritten -> toast.show(
-                if (event.location != null) "${strings.cfgPointsReportDone} ${event.location}"
-                else strings.cfgPointsReportFailed,
+                if (event.location != null) "${strings.settings.pointsReportDone} ${event.location}"
+                else strings.settings.pointsReportFailed,
             )
         }
     }
@@ -109,8 +109,8 @@ fun SettingsScreen(state: SettingsState, onAction: (SettingsAction) -> Unit) {
     Box(Modifier.fillMaxSize().background(Paper.bg)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp)) {
-                Kicker(strings.tabSettings)
-                Text(strings.cfgTitle, Modifier.padding(top = 2.dp), style = handStyle(34.sp))
+                Kicker(strings.tabs.settings)
+                Text(strings.settings.title, Modifier.padding(top = 2.dp), style = handStyle(34.sp))
             }
 
             Column(
@@ -119,33 +119,33 @@ fun SettingsScreen(state: SettingsState, onAction: (SettingsAction) -> Unit) {
             ) {
                 // Data
                 Column {
-                    SectionLabel(strings.cfgData, Modifier.padding(bottom = 8.dp))
+                    SectionLabel(strings.settings.data, Modifier.padding(bottom = 8.dp))
                     Column(Modifier.fillMaxWidth().paperCard(radius = 14)) {
                         SettingRow(
                             icon = { FolderIcon() },
-                            title = strings.cfgDataFolder,
-                            subtitle = state.vaultName ?: strings.onbChooseFolder,
+                            title = strings.settings.dataFolder,
+                            subtitle = state.vaultName ?: strings.onboarding.chooseFolder,
                             trailing = {
-                                Text(strings.cfgChange, style = sansStyle(13.sp, Paper.accent, FontWeight.SemiBold))
+                                Text(strings.settings.change, style = sansStyle(13.sp, Paper.accent, FontWeight.SemiBold))
                             },
                             divider = true,
                             onClick = { onAction(SettingsAction.OnDataFolderClick) },
                         )
                         SettingRow(
                             icon = { DownloadIcon() },
-                            title = strings.cfgExport,
-                            subtitle = strings.cfgExportSub,
+                            title = strings.settings.export,
+                            subtitle = strings.settings.exportSub,
                         )
                     }
                 }
                 // mdPrayer
                 Column {
-                    SectionLabel(strings.cfgMdPrayer, Modifier.padding(bottom = 8.dp))
+                    SectionLabel(strings.settings.mdPrayer, Modifier.padding(bottom = 8.dp))
                     Column(Modifier.fillMaxWidth().paperCard(radius = 14)) {
                         SettingRow(
                             icon = { StarIcon() },
-                            title = strings.cfgMdPrayerEnable,
-                            subtitle = strings.cfgMdPrayerHelp,
+                            title = strings.settings.mdPrayerEnable,
+                            subtitle = strings.settings.mdPrayerHelp,
                             trailing = {
                                 PaperSwitch(
                                     checked = state.mdPrayerEnabled,
@@ -157,20 +157,20 @@ fun SettingsScreen(state: SettingsState, onAction: (SettingsAction) -> Unit) {
                         if (state.mdPrayerEnabled) {
                             SettingRow(
                                 icon = { FolderIcon() },
-                                title = strings.cfgMdPrayerPickFolder,
-                                subtitle = state.mdPrayerFolderName ?: strings.cfgMdPrayerNoFolder,
+                                title = strings.settings.mdPrayerPickFolder,
+                                subtitle = state.mdPrayerFolderName ?: strings.settings.mdPrayerNoFolder,
                                 trailing = {
-                                    Text(strings.cfgChange, style = sansStyle(13.sp, Paper.accent, FontWeight.SemiBold))
+                                    Text(strings.settings.change, style = sansStyle(13.sp, Paper.accent, FontWeight.SemiBold))
                                 },
                                 divider = true,
                                 onClick = { onAction(SettingsAction.OnMdPrayerFolderClick) },
                             )
                             SettingRow(
                                 icon = { PencilIcon() },
-                                title = strings.cfgMdPrayerTask,
-                                subtitle = state.mdPrayerLinkedTaskTitle ?: strings.cfgMdPrayerNoTask,
+                                title = strings.settings.mdPrayerTask,
+                                subtitle = state.mdPrayerLinkedTaskTitle ?: strings.settings.mdPrayerNoTask,
                                 trailing = {
-                                    Text(strings.cfgChange, style = sansStyle(13.sp, Paper.accent, FontWeight.SemiBold))
+                                    Text(strings.settings.change, style = sansStyle(13.sp, Paper.accent, FontWeight.SemiBold))
                                 },
                                 divider = state.mdPrayerFolderName != null,
                                 onClick = { showTaskPicker = true },
@@ -178,7 +178,7 @@ fun SettingsScreen(state: SettingsState, onAction: (SettingsAction) -> Unit) {
                             if (state.mdPrayerFolderName != null) {
                                 SettingRow(
                                     icon = { GearIcon() },
-                                    title = strings.cfgMdPrayerSyncNow,
+                                    title = strings.settings.mdPrayerSyncNow,
                                     subtitle = null,
                                     onClick = { onAction(SettingsAction.OnMdPrayerSyncClick) },
                                 )
@@ -189,12 +189,12 @@ fun SettingsScreen(state: SettingsState, onAction: (SettingsAction) -> Unit) {
                 // Health Connect
                 if (state.healthSupported) {
                     Column {
-                        SectionLabel(strings.cfgHealth, Modifier.padding(bottom = 8.dp))
+                        SectionLabel(strings.settings.health, Modifier.padding(bottom = 8.dp))
                         Column(Modifier.fillMaxWidth().paperCard(radius = 14)) {
                             SettingRow(
                                 icon = { HeartIcon() },
-                                title = strings.cfgHealthEnable,
-                                subtitle = strings.cfgHealthHelp,
+                                title = strings.settings.healthEnable,
+                                subtitle = strings.settings.healthHelp,
                                 trailing = {
                                     PaperSwitch(
                                         checked = state.healthEnabled,
@@ -206,7 +206,7 @@ fun SettingsScreen(state: SettingsState, onAction: (SettingsAction) -> Unit) {
                             if (state.healthEnabled) {
                                 SettingRow(
                                     icon = { GearIcon() },
-                                    title = strings.cfgHealthSyncNow,
+                                    title = strings.settings.healthSyncNow,
                                     subtitle = null,
                                     onClick = { onAction(SettingsAction.OnHealthSyncClick) },
                                 )
@@ -216,42 +216,42 @@ fun SettingsScreen(state: SettingsState, onAction: (SettingsAction) -> Unit) {
                 }
                 // Week
                 Column {
-                    SectionLabel(strings.cfgWeek, Modifier.padding(bottom = 8.dp))
+                    SectionLabel(strings.settings.week, Modifier.padding(bottom = 8.dp))
                     Column(Modifier.fillMaxWidth().paperCard(radius = 14)) {
                         SettingRow(
                             icon = { CalendarIcon() },
-                            title = strings.cfgWeekStart,
+                            title = strings.settings.weekStart,
                             subtitle = null,
                             trailing = {
-                                Text("${strings.cfgMonday} ›", style = sansStyle(13.sp, Paper.muted, FontWeight.SemiBold))
+                                Text("${strings.settings.monday} ›", style = sansStyle(13.sp, Paper.muted, FontWeight.SemiBold))
                             },
                             divider = true,
                         )
                         SettingRow(
                             icon = { PencilIcon() },
-                            title = strings.cfgReminder,
-                            subtitle = strings.cfgReminderSub,
+                            title = strings.settings.reminder,
+                            subtitle = strings.settings.reminderSub,
                             trailing = {
-                                Text(strings.cfgActive, style = sansStyle(13.sp, Paper.muted, FontWeight.SemiBold))
+                                Text(strings.settings.active, style = sansStyle(13.sp, Paper.muted, FontWeight.SemiBold))
                             },
                         )
                     }
                 }
                 // Language
                 Column {
-                    SectionLabel(strings.cfgLanguage, Modifier.padding(bottom = 8.dp))
+                    SectionLabel(strings.settings.language, Modifier.padding(bottom = 8.dp))
                     Box(Modifier.fillMaxWidth().paperCard(radius = 14).padding(16.dp)) {
                         LanguageSelector(selected = state.lang, onSelect = { onAction(SettingsAction.OnLanguageSelect(it)) })
                     }
                 }
                 // Year
                 Column {
-                    SectionLabel(strings.cfgYear, Modifier.padding(bottom = 8.dp))
+                    SectionLabel(strings.settings.year, Modifier.padding(bottom = 8.dp))
                     Column(Modifier.fillMaxWidth().paperCard(radius = 14)) {
                         SettingRow(
                             icon = { StarIcon() },
-                            title = strings.cfgAnnualTheme,
-                            subtitle = state.themeName.ifEmpty { strings.noTheme },
+                            title = strings.settings.annualTheme,
+                            subtitle = state.themeName.ifEmpty { strings.themeScreen.noTheme },
                             trailing = { Chevron(left = false, color = Paper.faded, size = 18.dp) },
                             onClick = { onAction(SettingsAction.OnThemeClick) },
                         )
@@ -259,11 +259,11 @@ fun SettingsScreen(state: SettingsState, onAction: (SettingsAction) -> Unit) {
                 }
                 // About
                 Column {
-                    SectionLabel(strings.cfgAbout, Modifier.padding(bottom = 8.dp))
+                    SectionLabel(strings.settings.about, Modifier.padding(bottom = 8.dp))
                     Column(Modifier.fillMaxWidth().paperCard(radius = 14)) {
                         SettingRow(
                             icon = { GearIcon() },
-                            title = strings.cfgVersion,
+                            title = strings.settings.version,
                             subtitle = null,
                             trailing = {
                                 Text(state.version, style = sansStyle(13.sp, Paper.muted, FontWeight.SemiBold))
@@ -280,8 +280,8 @@ fun SettingsScreen(state: SettingsState, onAction: (SettingsAction) -> Unit) {
                         )
                         SettingRow(
                             icon = { DownloadIcon() },
-                            title = strings.cfgPointsReport,
-                            subtitle = strings.cfgPointsReportSub,
+                            title = strings.settings.pointsReport,
+                            subtitle = strings.settings.pointsReportSub,
                             onClick = { onAction(SettingsAction.OnPointsReportClick) },
                         )
                     }
@@ -301,8 +301,8 @@ fun SettingsScreen(state: SettingsState, onAction: (SettingsAction) -> Unit) {
 
     if (showTaskPicker) {
         TaskPickerSheet(
-            title = strings.cfgMdPrayerPickTaskTitle,
-            subtitle = strings.cfgMdPrayerPickTaskSub,
+            title = strings.settings.mdPrayerPickTaskTitle,
+            subtitle = strings.settings.mdPrayerPickTaskSub,
             tasks = state.mdPrayerTasks,
             selectedTaskId = state.mdPrayerLinkedTaskId,
             onDismiss = { showTaskPicker = false },

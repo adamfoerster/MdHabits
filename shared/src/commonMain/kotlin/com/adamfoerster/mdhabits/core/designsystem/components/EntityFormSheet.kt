@@ -99,11 +99,11 @@ fun EntityFormSheet(
 ) {
     val strings = LocalStrings.current
     val texts = when (kind) {
-        EntityKind.VALUE -> FormTexts(strings.sheetValueTitle, strings.sheetValueEditTitle, strings.sheetValueSub, strings.sheetValueName, strings.sheetValuePh, null)
-        EntityKind.OBJECTIVE -> FormTexts(strings.sheetObjectiveTitle, strings.sheetObjectiveEditTitle, strings.sheetObjectiveSub, strings.sheetObjectiveName, strings.sheetObjectivePh, strings.sheetObjectivePts)
-        EntityKind.TASK -> FormTexts(strings.sheetTaskTitle, strings.sheetTaskEditTitle, strings.sheetTaskSub, strings.sheetTaskName, strings.sheetTaskPh, strings.sheetTaskPts)
-        EntityKind.PENALTY -> FormTexts(strings.sheetPenaltyTitle, strings.sheetPenaltyEditTitle, strings.sheetPenaltySub, strings.sheetPenaltyName, strings.sheetPenaltyPh, strings.sheetPenaltyPts)
-        EntityKind.REWARD -> FormTexts(strings.sheetRewardTitle, strings.sheetRewardEditTitle, strings.sheetRewardSub, strings.sheetRewardName, strings.sheetRewardPh, strings.sheetRewardPts)
+        EntityKind.VALUE -> FormTexts(strings.sheets.valueTitle, strings.sheets.valueEditTitle, strings.sheets.valueSub, strings.sheets.valueName, strings.sheets.valuePh, null)
+        EntityKind.OBJECTIVE -> FormTexts(strings.sheets.objectiveTitle, strings.sheets.objectiveEditTitle, strings.sheets.objectiveSub, strings.sheets.objectiveName, strings.sheets.objectivePh, strings.sheets.objectivePts)
+        EntityKind.TASK -> FormTexts(strings.sheets.taskTitle, strings.sheets.taskEditTitle, strings.sheets.taskSub, strings.sheets.taskName, strings.sheets.taskPh, strings.sheets.taskPts)
+        EntityKind.PENALTY -> FormTexts(strings.sheets.penaltyTitle, strings.sheets.penaltyEditTitle, strings.sheets.penaltySub, strings.sheets.penaltyName, strings.sheets.penaltyPh, strings.sheets.penaltyPts)
+        EntityKind.REWARD -> FormTexts(strings.sheets.rewardTitle, strings.sheets.rewardEditTitle, strings.sheets.rewardSub, strings.sheets.rewardName, strings.sheets.rewardPh, strings.sheets.rewardPts)
     }
     val title = if (initial != null) texts.editTitle else texts.title
     val ptsLabel = texts.pointsLabel
@@ -147,14 +147,14 @@ fun EntityFormSheet(
                 }
             }
             if (isTask) {
-                FormCard(title = strings.formSectionWhen) {
+                FormCard(title = strings.taskForm.formSectionWhen) {
                     val options = listOf(
-                        Triple(Recurrence.DAILY, strings.recurDaily, strings.recurDailyHint),
-                        Triple(Recurrence.HABIT, strings.recurHabit, strings.recurHabitHint),
-                        Triple(Recurrence.DAYS_OF_WEEK, strings.recurDaysOfWeek, strings.recurDaysOfWeekHint),
-                        Triple(Recurrence.WEEKLY, strings.recurWeekly, strings.recurWeeklyHint),
+                        Triple(Recurrence.DAILY, strings.taskForm.recurDaily, strings.taskForm.recurDailyHint),
+                        Triple(Recurrence.HABIT, strings.taskForm.recurHabit, strings.taskForm.recurHabitHint),
+                        Triple(Recurrence.DAYS_OF_WEEK, strings.taskForm.recurDaysOfWeek, strings.taskForm.recurDaysOfWeekHint),
+                        Triple(Recurrence.WEEKLY, strings.taskForm.recurWeekly, strings.taskForm.recurWeeklyHint),
                         Triple(Recurrence.MONTHLY, strings.cad.recurMonthly, strings.cad.recurMonthlyHint),
-                        Triple(Recurrence.ADHOC, strings.recurAdhoc, strings.recurAdhocHint),
+                        Triple(Recurrence.ADHOC, strings.taskForm.recurAdhoc, strings.taskForm.recurAdhocHint),
                     )
                     options.forEach { (option, label, hint) ->
                         RadioRow(label = label, selected = recurrence == option, hint = hint) {
@@ -163,7 +163,7 @@ fun EntityFormSheet(
                     }
                     if (recurrence == Recurrence.DAYS_OF_WEEK) {
                         DayCircles(
-                            labels = strings.daysShort,
+                            labels = strings.common.daysShort,
                             selected = daysOfWeek.mapTo(mutableSetOf()) { it.isoDayNumber - 1 },
                         ) { index ->
                             val day = DayOfWeek(index + 1)
@@ -194,13 +194,13 @@ fun EntityFormSheet(
                     }
                 }
                 if (remindersSupported) {
-                    FormCard(title = strings.reminderLabel) {
+                    FormCard(title = strings.taskForm.reminderLabel) {
                         if (!recurrence.canRemind) {
-                            Text(strings.reminderUnavailable, style = sansStyle(13.sp, Paper.muted))
+                            Text(strings.taskForm.reminderUnavailable, style = sansStyle(13.sp, Paper.muted))
                         } else {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
-                                    reminder?.let { strings.reminderTime(it.toString()) } ?: strings.reminderOff,
+                                    reminder?.let { strings.taskForm.reminderTime(it.toString()) } ?: strings.taskForm.reminderOff,
                                     Modifier.weight(1f),
                                     style = sansStyle(15.sp, Paper.ink, FontWeight.SemiBold),
                                 )
@@ -222,10 +222,10 @@ fun EntityFormSheet(
                             }
                             reminder?.let { time ->
                                 TimeStepper(time, onChange = { reminder = it })
-                                Text(strings.reminderHint, style = sansStyle(11.5.sp, Paper.muted))
+                                Text(strings.taskForm.reminderHint, style = sansStyle(11.5.sp, Paper.muted))
                             }
                             if (reminderDenied) {
-                                Text(strings.reminderDenied, style = sansStyle(12.sp, Paper.danger))
+                                Text(strings.taskForm.reminderDenied, style = sansStyle(12.sp, Paper.danger))
                             }
                         }
                     }
@@ -234,9 +234,9 @@ fun EntityFormSheet(
                     val summary = buildList {
                         healthMetric?.let { add(strings.healthMetricName(it)) }
                         addAll(linkOptions.filter { it.id in linkIds }.map { it.label })
-                    }.joinToString(" · ").ifEmpty { strings.linksNone }
+                    }.joinToString(" · ").ifEmpty { strings.sheets.linksNone }
                     ExpandableSection(
-                        title = strings.formSectionMore,
+                        title = strings.taskForm.formSectionMore,
                         summary = summary,
                         expanded = moreExpanded,
                         onToggle = { moreExpanded = !moreExpanded },
@@ -263,7 +263,7 @@ fun EntityFormSheet(
                             )
                         }
                         if (linkOptions.isNotEmpty()) {
-                            SectionLabel(strings.linkLabel)
+                            SectionLabel(strings.sheets.linkLabel)
                             linkOptions.forEach { option ->
                                 CheckRow(option.label, option.id in linkIds) {
                                     linkIds = if (option.id in linkIds) linkIds - option.id else linkIds + option.id
@@ -275,7 +275,7 @@ fun EntityFormSheet(
             }
             Spacer(Modifier.height(4.dp))
             PrimaryButton(
-                text = strings.save,
+                text = strings.common.save,
                 modifier = Modifier.fillMaxWidth(),
                 enabled = name.isNotBlank() &&
                     (!isTask || recurrence != Recurrence.DAYS_OF_WEEK || daysOfWeek.isNotEmpty()) &&
@@ -302,9 +302,9 @@ fun EntityFormSheet(
             }
             if (onDelete != null) {
                 if (confirmingDelete) {
-                    Text(strings.deleteTaskConfirm, style = sansStyle(13.sp, Paper.muted))
+                    Text(strings.cad.deleteTaskConfirm, style = sansStyle(13.sp, Paper.muted))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        SelectChip(label = strings.cancel, selected = false) { confirmingDelete = false }
+                        SelectChip(label = strings.common.cancel, selected = false) { confirmingDelete = false }
                         Box(
                             Modifier
                                 .clip(RoundedCornerShape(99.dp))
@@ -312,12 +312,12 @@ fun EntityFormSheet(
                                 .paperClick(onClick = onDelete)
                                 .padding(horizontal = 18.dp, vertical = 9.dp),
                         ) {
-                            Text(strings.deleteTask, style = sansStyle(13.sp, Paper.onDark, FontWeight.Bold))
+                            Text(strings.cad.deleteTask, style = sansStyle(13.sp, Paper.onDark, FontWeight.Bold))
                         }
                     }
                 } else {
                     Text(
-                        strings.deleteTask,
+                        strings.cad.deleteTask,
                         Modifier
                             .align(Alignment.CenterHorizontally)
                             .paperClick { confirmingDelete = true }
@@ -341,22 +341,22 @@ private fun HealthGoalFields(
     onTarget: (String) -> Unit,
 ) {
     val strings = LocalStrings.current
-    SectionLabel(strings.healthGoal)
+    SectionLabel(strings.health.goal)
     val metrics = HealthMetric.entries
     SegmentedControl(
-        options = listOf(strings.healthGoalNone) + metrics.map { strings.healthMetricName(it) },
+        options = listOf(strings.health.goalNone) + metrics.map { strings.healthMetricName(it) },
         selectedIndex = metric?.let { metrics.indexOf(it) + 1 } ?: 0,
     ) { index -> onMetric(metrics.getOrNull(index - 1)) }
     if (metric != null) {
         SegmentedControl(
-            options = listOf(strings.healthAtLeast, strings.healthAtMost),
+            options = listOf(strings.health.atLeast, strings.health.atMost),
             selectedIndex = if (comparison == HealthComparison.AT_LEAST) 0 else 1,
         ) { onComparison(if (it == 0) HealthComparison.AT_LEAST else HealthComparison.AT_MOST) }
         SectionLabel(
             when (metric) {
-                HealthMetric.STEPS -> strings.healthTargetSteps
-                HealthMetric.SLEEP -> strings.healthTargetSleep
-                HealthMetric.WEIGHT -> strings.healthTargetWeight
+                HealthMetric.STEPS -> strings.health.targetSteps
+                HealthMetric.SLEEP -> strings.health.targetSleep
+                HealthMetric.WEIGHT -> strings.health.targetWeight
             },
         )
         PaperTextField(
@@ -379,7 +379,7 @@ private fun HealthGoalFields(
                 keyboardType = if (metric == HealthMetric.STEPS) KeyboardType.Number else KeyboardType.Decimal,
             ),
         )
-        Text(strings.healthGoalHint, style = sansStyle(11.5.sp, Paper.muted))
+        Text(strings.health.goalHint, style = sansStyle(11.5.sp, Paper.muted))
     }
 }
 
@@ -449,7 +449,7 @@ fun PenaltyListSheet(
     onApply: (com.adamfoerster.mdhabits.domain.model.Penalty) -> Unit,
 ) {
     val strings = LocalStrings.current
-    PaperSheet(title = strings.penaltySheetTitle, subtitle = strings.penaltySheetSub, onDismiss = onDismiss) {
+    PaperSheet(title = strings.sheets.penaltySheetTitle, subtitle = strings.sheets.penaltySheetSub, onDismiss = onDismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             penalties.forEach { penalty ->
                 Row(

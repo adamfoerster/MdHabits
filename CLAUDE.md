@@ -60,7 +60,8 @@ MdHabits/
   `core/designsystem/theme/Theme.kt` and `core/designsystem/components/` — do not hardcode colors, fonts, or one-off
   paddings. The app is intentionally light-only.
 - **i18n:** all user-facing strings go through `core/i18n/Strings.kt` in **all three
-  languages** (English, Portuguese, Spanish). Never hardcode display text in a screen.
+  languages** (English, Portuguese, Spanish), grouped per feature (`strings.home`, `strings.settings`, …).
+  Never hardcode display text in a screen.
 - **DI:** register new ViewModels/use cases/repositories in `di/Modules.kt`.
 
 ## Commits
@@ -139,9 +140,10 @@ entry and the iOS project disagree.
 - Release is minified with R8: anything instantiated by name (Glance `ActionCallback`, AppFunctions, nav routes) needs a rule in `androidApp/proguard-rules.pro`, and `verifyR8Output` must list it.
 - `kotlinx-datetime` is pinned to `0.8.0-0.6.x-compat` in the version catalog because the
   standard 0.6.2 breaks iOS/native on Kotlin 2.4. Don't "upgrade" it blindly.
-- `Strings` (`core/i18n/Strings.kt`) sits at the JVM's limit of 255 constructor parameters: adding one more
-  compiles but fails at runtime (`ClassFormatError: Too many arguments in method signature`, every test
-  touching `Strings` breaks). Reuse an existing string, or split a group into a nested class, before adding a field.
+- `Strings` (`core/i18n/Strings.kt`) is a set of per-feature groups (`strings.common`, `.home`, `.settings`, …).
+  Add a string to its group, in all three languages, and delete strings nothing reads. A data class fails at
+  runtime (`ClassFormatError: Too many arguments in method signature`) past ~245 constructor params, so keep
+  groups small (`StringsShapeTest` caps them at 60) and add a new group rather than growing one past that.
 - Repositories are Markdown-backed (`core/data/markdown/Markdown*`): each entity is one note
   with YAML frontmatter (values written as JSON literals — valid YAML 1.2 — so parsing
   stays unambiguous while Obsidian shows them as properties). File access goes through

@@ -14,6 +14,11 @@ The short, user-facing version of these notes is shown in the app (the "What's n
 ### Changed
 
 - CHANGELOG.md now follows Keep a Changelog: an [Unreleased] section and dated version headings.
+- `Strings` is split into per-feature groups (`strings.home`, `strings.settings`, …); no displayed text changed.
+
+### Removed
+
+- 19 UI strings that no screen displayed (`add`, `next`, `finish`, `name`, `description`, `title`, `points`, `cost`, `giveName`, `theme`, `penalty`, `redeem`, `balance`, `frequency`, `comingSoon`, `language`, `systemDefault`, `vaultFolder`, `revWeekStartedTemplate`) in all three languages.
 
 ## [0.30.2] - 2026-11-30
 

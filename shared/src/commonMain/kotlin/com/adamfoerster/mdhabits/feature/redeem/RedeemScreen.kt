@@ -43,8 +43,8 @@ fun RedeemRoot(viewModel: RedeemViewModel = koinViewModel()) {
 
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
-            is RedeemEvent.Redeemed -> toast.show(strings.redeemed(event.rewardName))
-            RedeemEvent.InsufficientBalance -> toast.show(strings.insufficientBalance)
+            is RedeemEvent.Redeemed -> toast.show(strings.redeemScreen.redeemed(event.rewardName))
+            RedeemEvent.InsufficientBalance -> toast.show(strings.redeemScreen.insufficientBalance)
         }
     }
 
@@ -61,8 +61,8 @@ fun RedeemScreen(state: RedeemState, onAction: (RedeemAction) -> Unit) {
     Box(Modifier.fillMaxSize().background(Paper.bg)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 18.dp)) {
-                Kicker(strings.tabRedeem)
-                Text(strings.redeemTitle, Modifier.padding(top = 2.dp), style = handStyle(34.sp))
+                Kicker(strings.tabs.redeem)
+                Text(strings.redeemScreen.title, Modifier.padding(top = 2.dp), style = handStyle(34.sp))
 
                 // Balance card.
                 Row(
@@ -76,11 +76,11 @@ fun RedeemScreen(state: RedeemState, onAction: (RedeemAction) -> Unit) {
                 ) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            strings.currentBalance.uppercase(),
+                            strings.redeemScreen.currentBalance.uppercase(),
                             style = sansStyle(12.sp, Paper.onDarkFaded, FontWeight.Medium).copy(letterSpacing = 0.7.sp),
                         )
                         Text(
-                            "${state.balance} ${strings.pointsSuffix}",
+                            "${state.balance} ${strings.common.pointsSuffix}",
                             Modifier.padding(top = 2.dp),
                             style = handStyle(40.sp, Paper.onDark),
                         )
@@ -108,7 +108,7 @@ fun RedeemScreen(state: RedeemState, onAction: (RedeemAction) -> Unit) {
                         Column(Modifier.weight(1f)) {
                             Text(reward.name, style = sansStyle(16.sp, Paper.ink, FontWeight.SemiBold))
                             Text(
-                                if (canRedeem) strings.availableNow else strings.missing(reward.pointCost - state.balance),
+                                if (canRedeem) strings.redeemScreen.availableNow else strings.redeemScreen.missing(reward.pointCost - state.balance),
                                 style = sansStyle(12.sp, if (canRedeem) Paper.green else Paper.muted),
                             )
                         }
@@ -122,8 +122,8 @@ fun RedeemScreen(state: RedeemState, onAction: (RedeemAction) -> Unit) {
                                 .padding(horizontal = 16.dp, vertical = 10.dp),
                         ) {
                             Text(
-                                if (canRedeem) "${strings.tradeLabel} · ${reward.pointCost}"
-                                else "${reward.pointCost} ${strings.pointsSuffix}",
+                                if (canRedeem) "${strings.redeemScreen.tradeLabel} · ${reward.pointCost}"
+                                else "${reward.pointCost} ${strings.common.pointsSuffix}",
                                 style = sansStyle(13.sp, if (canRedeem) Paper.onDark else Paper.faded, FontWeight.Bold),
                             )
                         }

@@ -74,19 +74,19 @@ fun WeekReportScreen(state: WeekReportState, onAction: (WeekReportAction) -> Uni
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Chevron(left = true, color = Paper.subtle, size = 16.dp)
-                Text(strings.back, style = sansStyle(13.sp, Paper.subtle, FontWeight.SemiBold))
+                Text(strings.common.back, style = sansStyle(13.sp, Paper.subtle, FontWeight.SemiBold))
             }
 
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp)) {
-                Kicker(strings.week(state.weekNumber))
+                Kicker(strings.common.week(state.weekNumber))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(strings.revReport, Modifier.weight(1f), style = handStyle(34.sp))
+                    Text(strings.review.report, Modifier.weight(1f), style = handStyle(34.sp))
                     ReadOnlyTag(strings)
                 }
                 state.range?.let { range ->
                     Text(
-                        "${strings.shortDate(range.start.dayOfMonth, range.start.monthNumber)} – " +
-                            strings.shortDate(range.endInclusive.dayOfMonth, range.endInclusive.monthNumber),
+                        "${strings.common.shortDate(range.start.dayOfMonth, range.start.monthNumber)} – " +
+                            strings.common.shortDate(range.endInclusive.dayOfMonth, range.endInclusive.monthNumber),
                         Modifier.padding(top = 2.dp),
                         style = sansStyle(12.5.sp, Paper.muted, FontWeight.Medium),
                     )
@@ -99,10 +99,10 @@ fun WeekReportScreen(state: WeekReportState, onAction: (WeekReportAction) -> Uni
             ) {
                 val report = state.report
                 val stats = listOf(
-                    Triple("${state.completed.size}", strings.statTasksDone, Paper.green),
-                    Triple("+${report?.earned ?: 0}", strings.statPointsEarned, Paper.ink),
-                    Triple("${state.slips.size}", strings.statPenalties, Paper.danger),
-                    Triple("${report?.endingBalance ?: 0}", strings.statBalance, Paper.accent),
+                    Triple("${state.completed.size}", strings.review.statTasksDone, Paper.green),
+                    Triple("+${report?.earned ?: 0}", strings.review.statPointsEarned, Paper.ink),
+                    Triple("${state.slips.size}", strings.review.statPenalties, Paper.danger),
+                    Triple("${report?.endingBalance ?: 0}", strings.review.statBalance, Paper.accent),
                 )
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     stats.chunked(2).forEach { rowStats ->
@@ -126,13 +126,13 @@ fun WeekReportScreen(state: WeekReportState, onAction: (WeekReportAction) -> Uni
                     }
                 }
 
-                EntrySection(strings.repCompleted, state.completed, Paper.green)
-                EntrySection(strings.repObjectives, report?.achievedObjectives.orEmpty(), Paper.accent)
-                EntrySection(strings.repSlips, state.slips, Paper.danger)
-                EntrySection(strings.repRedemptions, state.redemptions, Paper.subtle)
+                EntrySection(strings.report.completed, state.completed, Paper.green)
+                EntrySection(strings.report.objectives, report?.achievedObjectives.orEmpty(), Paper.accent)
+                EntrySection(strings.report.slips, state.slips, Paper.danger)
+                EntrySection(strings.report.redemptions, state.redemptions, Paper.subtle)
 
                 Column {
-                    SectionLabel(strings.revJournal, Modifier.padding(bottom = 10.dp))
+                    SectionLabel(strings.review.journal, Modifier.padding(bottom = 10.dp))
                     Box(
                         Modifier
                             .fillMaxWidth()
@@ -141,7 +141,7 @@ fun WeekReportScreen(state: WeekReportState, onAction: (WeekReportAction) -> Uni
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                     ) {
                         Text(
-                            state.journal.ifBlank { strings.repJournalEmpty },
+                            state.journal.ifBlank { strings.report.journalEmpty },
                             style = sansStyle(
                                 14.sp,
                                 if (state.journal.isBlank()) Paper.muted else Paper.body,
@@ -158,7 +158,7 @@ fun WeekReportScreen(state: WeekReportState, onAction: (WeekReportAction) -> Uni
                             .dashedBorder(radius = 13)
                             .padding(horizontal = 16.dp, vertical = 14.dp),
                     ) {
-                        Text(strings.repEmpty, style = sansStyle(13.sp, Paper.muted))
+                        Text(strings.report.empty, style = sansStyle(13.sp, Paper.muted))
                     }
                 }
             }
@@ -176,7 +176,7 @@ private fun ReadOnlyTag(strings: Strings) {
             .padding(horizontal = 9.dp, vertical = 5.dp),
     ) {
         Text(
-            strings.repReadOnly.uppercase(),
+            strings.report.readOnly.uppercase(),
             style = sansStyle(9.5.sp, Paper.subtle, FontWeight.Bold).copy(letterSpacing = 0.8.sp),
         )
     }

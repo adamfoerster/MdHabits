@@ -104,7 +104,7 @@ fun RegisterRoot(
 
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
-            RegisterEvent.Saved -> toast.show(strings.saved)
+            RegisterEvent.Saved -> toast.show(strings.common.saved)
         }
     }
 
@@ -158,8 +158,8 @@ fun RegisterScreen(
     Box(Modifier.fillMaxSize().background(Paper.bg)) {
         Column(Modifier.fillMaxSize()) {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp)) {
-                Kicker(strings.tabRegister, color = Paper.subtle)
-                Text(strings.cadTitle, Modifier.padding(top = 2.dp), style = handStyle(38.sp, weight = FontWeight.Bold))
+                Kicker(strings.tabs.register, color = Paper.subtle)
+                Text(strings.cad.title, Modifier.padding(top = 2.dp), style = handStyle(38.sp, weight = FontWeight.Bold))
             }
 
             CadTabSelector(
@@ -526,11 +526,11 @@ private fun plateColors(tab: CadTab): Pair<Color, Color> = when (tab) {
 }
 
 private fun tabLabel(strings: Strings, tab: CadTab): String = when (tab) {
-    CadTab.TASKS -> strings.cadTasks
-    CadTab.OBJECTIVES -> strings.cadObjectives
-    CadTab.VALUES -> strings.cadValues
-    CadTab.PENALTIES -> strings.cadPenalties
-    CadTab.REWARDS -> strings.cadRewards
+    CadTab.TASKS -> strings.cad.tasks
+    CadTab.OBJECTIVES -> strings.cad.objectives
+    CadTab.VALUES -> strings.cad.values
+    CadTab.PENALTIES -> strings.cad.penalties
+    CadTab.REWARDS -> strings.cad.rewards
 }
 
 private fun newLabel(strings: Strings, tab: CadTab): String = when (tab) {
@@ -542,13 +542,13 @@ private fun newLabel(strings: Strings, tab: CadTab): String = when (tab) {
 }
 
 private fun filterLabel(strings: Strings, filter: TaskFilter) = when (filter) {
-    TaskFilter.ALL -> strings.filterAll
-    TaskFilter.ADHOC -> strings.recurAdhoc
-    TaskFilter.WEEKLY -> strings.recurWeekly
+    TaskFilter.ALL -> strings.cad.filterAll
+    TaskFilter.ADHOC -> strings.taskForm.recurAdhoc
+    TaskFilter.WEEKLY -> strings.taskForm.recurWeekly
     TaskFilter.MONTHLY -> strings.cad.recurMonthly
-    TaskFilter.DAILY -> strings.recurDaily
-    TaskFilter.DAYS_OF_WEEK -> strings.recurDaysOfWeek
-    TaskFilter.HABIT -> strings.recurHabit
+    TaskFilter.DAILY -> strings.taskForm.recurDaily
+    TaskFilter.DAYS_OF_WEEK -> strings.taskForm.recurDaysOfWeek
+    TaskFilter.HABIT -> strings.taskForm.recurHabit
 }
 
 private fun totalFor(tab: CadTab, state: RegisterState): Int = when (tab) {
@@ -598,15 +598,15 @@ private fun itemsFor(
         CadTab.PENALTIES -> state.penalties.map { penalty ->
             CadItem(
                 id = penalty.id,
-                name = penalty.name, meta = strings.metaPenalty,
+                name = penalty.name, meta = strings.cad.metaPenalty,
                 pointsLabel = "−${penalty.pointCost}", pointsColor = Paper.danger,
             )
         }
         CadTab.REWARDS -> state.rewards.map { reward ->
             CadItem(
                 id = reward.id,
-                name = reward.name, meta = strings.metaReward,
-                pointsLabel = "${reward.pointCost} ${strings.pointsSuffix}", pointsColor = Paper.ink,
+                name = reward.name, meta = strings.cad.metaReward,
+                pointsLabel = "${reward.pointCost} ${strings.common.pointsSuffix}", pointsColor = Paper.ink,
             )
         }
     }

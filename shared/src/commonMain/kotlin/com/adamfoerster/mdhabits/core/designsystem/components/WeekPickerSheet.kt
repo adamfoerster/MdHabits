@@ -40,8 +40,8 @@ fun WeekPickerSheet(
 ) {
     val strings = LocalStrings.current
     PaperSheet(
-        title = strings.weekPickerTitle,
-        subtitle = strings.weekPickerSub,
+        title = strings.report.weekPickerTitle,
+        subtitle = strings.report.weekPickerSub,
         onDismiss = onDismiss,
     ) {
         // Month header: ‹ JUL 2026 ›
@@ -51,7 +51,7 @@ fun WeekPickerSheet(
         ) {
             MonthArrow(left = true, enabled = canGoBack) { onMonthChange(1) }
             Text(
-                "${strings.monthsShort[grid.month - 1].uppercase()} ${grid.year}",
+                "${strings.common.monthsShort[grid.month - 1].uppercase()} ${grid.year}",
                 Modifier.weight(1f),
                 style = sansStyle(14.sp, Paper.ink, FontWeight.Bold).copy(letterSpacing = 1.2.sp),
                 textAlign = TextAlign.Center,
@@ -62,7 +62,7 @@ fun WeekPickerSheet(
         // Weekday initials, aligned with the day cells (the week-number column sits to the left).
         Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
             Box(Modifier.width(WEEK_LABEL_WIDTH))
-            strings.daysShort.forEach { day ->
+            strings.common.daysShort.forEach { day ->
                 Text(
                     day.take(1).uppercase(),
                     Modifier.weight(1f),
@@ -75,14 +75,14 @@ fun WeekPickerSheet(
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             grid.weeks.forEach { week ->
                 // A compact, localized week tag: "W27" / "S27".
-                val tag = strings.weekPrefix.take(1).uppercase() + week.weekNumber
+                val tag = strings.common.weekPrefix.take(1).uppercase() + week.weekNumber
                 WeekPickerRow(week, grid.month, tag) { onSelectWeek(week.weekId) }
             }
         }
 
         if (grid.weeks.none { it.hasRecords }) {
             Text(
-                strings.weekPickerEmpty,
+                strings.report.weekPickerEmpty,
                 Modifier.padding(top = 12.dp),
                 style = sansStyle(12.sp, Paper.muted),
             )

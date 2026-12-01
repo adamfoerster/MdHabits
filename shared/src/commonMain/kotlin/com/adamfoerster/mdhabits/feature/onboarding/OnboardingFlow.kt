@@ -111,7 +111,7 @@ fun OnboardingScreen(
                     )
                 }
             }
-            Kicker(strings.onbKickers[step], Modifier.padding(top = 12.dp))
+            Kicker(strings.onboarding.kickers[step], Modifier.padding(top = 12.dp))
         }
 
         // Step content.
@@ -142,7 +142,7 @@ fun OnboardingScreen(
                 BackSquareButton { step = if (state.vaultHasTheme) 0 else step - 1 }
             }
             PrimaryButton(
-                text = if (step == STEP_COUNT - 1) strings.onbEnterApp else strings.onbContinue,
+                text = if (step == STEP_COUNT - 1) strings.onboarding.enterApp else strings.onboarding.continueLabel,
                 modifier = Modifier.weight(1f),
                 enabled = canAdvance,
             ) {
@@ -192,17 +192,17 @@ fun OnboardingScreen(
 private fun WelcomeStep(state: OnboardingState, onAction: (OnboardingAction) -> Unit) {
     val strings = LocalStrings.current
     Column(Modifier.fillMaxWidth()) {
-        Text(strings.onbWelcomeTitle, Modifier.padding(top = 6.dp), style = handStyle(40.sp))
+        Text(strings.onboarding.welcomeTitle, Modifier.padding(top = 6.dp), style = handStyle(40.sp))
         Text(
-            strings.onbWelcomeBody,
+            strings.onboarding.welcomeBody,
             Modifier.padding(top = 8.dp),
             style = sansStyle(15.sp, Paper.body, lineHeight = 23.sp),
         )
         Spacer(Modifier.height(28.dp))
-        SectionLabel(strings.cfgLanguage, Modifier.padding(bottom = 8.dp))
+        SectionLabel(strings.settings.language, Modifier.padding(bottom = 8.dp))
         LanguageSelector(selected = state.lang, onSelect = { onAction(OnboardingAction.OnLanguageSelect(it)) })
         Spacer(Modifier.height(20.dp))
-        SectionLabel(strings.onbWhereData, Modifier.padding(bottom = 8.dp))
+        SectionLabel(strings.onboarding.whereData, Modifier.padding(bottom = 8.dp))
         Row(
             Modifier
                 .fillMaxWidth()
@@ -222,20 +222,20 @@ private fun WelcomeStep(state: OnboardingState, onAction: (OnboardingAction) -> 
             }
             Column(Modifier.weight(1f)) {
                 Text(
-                    state.vault?.displayName ?: strings.onbChooseFolder,
+                    state.vault?.displayName ?: strings.onboarding.chooseFolder,
                     style = sansStyle(14.5.sp, Paper.ink, FontWeight.SemiBold),
                 )
                 Text(
                     when {
-                        state.vaultHasTheme -> strings.onbExistingVaultHint
-                        state.vault != null -> strings.onbFolderSavedHint
-                        else -> strings.onbFolderTapHint
+                        state.vaultHasTheme -> strings.onboarding.existingVaultHint
+                        state.vault != null -> strings.onboarding.folderSavedHint
+                        else -> strings.onboarding.folderTapHint
                     },
                     style = sansStyle(12.sp, Paper.muted),
                 )
             }
             Text(
-                if (state.vault != null) strings.onbSwap else strings.onbOpen,
+                if (state.vault != null) strings.onboarding.swap else strings.onboarding.open,
                 style = sansStyle(13.sp, Paper.accent, FontWeight.SemiBold),
             )
         }
@@ -246,9 +246,9 @@ private fun WelcomeStep(state: OnboardingState, onAction: (OnboardingAction) -> 
 private fun ValuesStep(state: OnboardingState, onAction: (OnboardingAction) -> Unit, onAdd: () -> Unit) {
     val strings = LocalStrings.current
     Column(Modifier.fillMaxWidth()) {
-        Text(strings.onbValuesTitle, Modifier.padding(top = 6.dp), style = handStyle(36.sp))
+        Text(strings.onboarding.valuesTitle, Modifier.padding(top = 6.dp), style = handStyle(36.sp))
         Text(
-            strings.onbValuesBody,
+            strings.onboarding.valuesBody,
             Modifier.padding(top = 6.dp, bottom = 16.dp),
             style = sansStyle(14.sp, Paper.body, lineHeight = 21.sp),
         )
@@ -262,14 +262,14 @@ private fun ValuesStep(state: OnboardingState, onAction: (OnboardingAction) -> U
                     GlyphPlate(value.name.take(1), size = 30.dp, glyphSize = 16.sp, color = Paper.subtle)
                     Text(value.name, Modifier.weight(1f), style = sansStyle(15.sp, Paper.ink, FontWeight.SemiBold))
                     Text(
-                        strings.remove,
+                        strings.common.remove,
                         Modifier.paperClick { onAction(OnboardingAction.OnRemoveValue(value.id)) },
                         style = sansStyle(13.sp, Paper.faded),
                     )
                 }
             }
         }
-        DashedAddButton(strings.addValueCta, Modifier.padding(top = 12.dp), onClick = onAdd)
+        DashedAddButton(strings.onboarding.addValueCta, Modifier.padding(top = 12.dp), onClick = onAdd)
     }
 }
 
@@ -277,30 +277,30 @@ private fun ValuesStep(state: OnboardingState, onAction: (OnboardingAction) -> U
 private fun ThemeStep(state: OnboardingState, onAction: (OnboardingAction) -> Unit, onAddObjective: () -> Unit) {
     val strings = LocalStrings.current
     Column(Modifier.fillMaxWidth()) {
-        Text(strings.onbThemeTitle, Modifier.padding(top = 6.dp), style = handStyle(36.sp))
+        Text(strings.onboarding.themeTitle, Modifier.padding(top = 6.dp), style = handStyle(36.sp))
         Text(
-            strings.onbThemeBody,
+            strings.onboarding.themeBody,
             Modifier.padding(top = 6.dp, bottom = 14.dp),
             style = sansStyle(14.sp, Paper.body, lineHeight = 21.sp),
         )
-        SectionLabel(strings.onbThemeName, Modifier.padding(bottom = 5.dp))
+        SectionLabel(strings.onboarding.themeName, Modifier.padding(bottom = 5.dp))
         PaperTextField(
             value = state.themeName,
             onValueChange = { onAction(OnboardingAction.OnThemeNameChange(it)) },
-            placeholder = strings.onbThemeNamePh,
+            placeholder = strings.onboarding.themeNamePh,
         )
         Spacer(Modifier.height(12.dp))
-        SectionLabel(strings.onbThemeDescription, Modifier.padding(bottom = 5.dp))
+        SectionLabel(strings.onboarding.themeDescription, Modifier.padding(bottom = 5.dp))
         PaperTextField(
             value = state.themeDescription,
             onValueChange = { onAction(OnboardingAction.OnThemeDescriptionChange(it)) },
-            placeholder = strings.onbThemeDescPh,
+            placeholder = strings.onboarding.themeDescPh,
             bold = false,
             singleLine = false,
             minHeight = 96.dp,
         )
         Spacer(Modifier.height(16.dp))
-        SectionLabel(strings.onbObjectivesTitle, Modifier.padding(bottom = 8.dp))
+        SectionLabel(strings.onboarding.objectivesTitle, Modifier.padding(bottom = 8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
             state.objectives.forEachIndexed { index, objective ->
                 Row(
@@ -312,7 +312,7 @@ private fun ThemeStep(state: OnboardingState, onAction: (OnboardingAction) -> Un
                     Text(objective.title, Modifier.weight(1f), style = sansStyle(14.5.sp, Paper.ink, FontWeight.SemiBold))
                     Text("+${objective.points}", style = sansStyle(13.sp, Paper.subtle, FontWeight.Bold))
                     Text(
-                        strings.remove,
+                        strings.common.remove,
                         Modifier.paperClick { onAction(OnboardingAction.OnRemoveObjective(objective.id)) },
                         style = sansStyle(13.sp, Paper.faded),
                     )
@@ -320,7 +320,7 @@ private fun ThemeStep(state: OnboardingState, onAction: (OnboardingAction) -> Un
             }
         }
         if (state.objectives.size < 3) {
-            DashedAddButton("+ ${strings.sheetObjectiveTitle}", Modifier.padding(top = 12.dp), onClick = onAddObjective)
+            DashedAddButton("+ ${strings.sheets.objectiveTitle}", Modifier.padding(top = 12.dp), onClick = onAddObjective)
         }
     }
 }
@@ -334,13 +334,13 @@ private fun TasksStep(
 ) {
     val strings = LocalStrings.current
     Column(Modifier.fillMaxWidth()) {
-        Text(strings.onbTasksTitle, Modifier.padding(top = 6.dp), style = handStyle(36.sp))
+        Text(strings.onboarding.tasksTitle, Modifier.padding(top = 6.dp), style = handStyle(36.sp))
         Text(
-            strings.onbTasksBody,
+            strings.onboarding.tasksBody,
             Modifier.padding(top = 6.dp, bottom = 14.dp),
             style = sansStyle(14.sp, Paper.body, lineHeight = 21.sp),
         )
-        SectionLabel(strings.cadTasks, Modifier.padding(bottom = 8.dp))
+        SectionLabel(strings.cad.tasks, Modifier.padding(bottom = 8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             state.tasks.forEach { task ->
                 Row(
@@ -355,15 +355,15 @@ private fun TasksStep(
                     )
                     Text("+${task.points}", style = sansStyle(13.sp, Paper.green, FontWeight.Bold))
                     Text(
-                        strings.remove,
+                        strings.common.remove,
                         Modifier.paperClick { onAction(OnboardingAction.OnRemoveTask(task.id)) },
                         style = sansStyle(13.sp, Paper.faded),
                     )
                 }
             }
         }
-        DashedAddButton("+ ${strings.sheetTaskTitle}", Modifier.padding(top = 10.dp), onClick = onAddTask)
-        SectionLabel(strings.onbPenaltiesTitle, Modifier.padding(top = 16.dp, bottom = 8.dp))
+        DashedAddButton("+ ${strings.sheets.taskTitle}", Modifier.padding(top = 10.dp), onClick = onAddTask)
+        SectionLabel(strings.onboarding.penaltiesTitle, Modifier.padding(top = 16.dp, bottom = 8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             state.penalties.forEach { penalty ->
                 Row(
@@ -374,14 +374,14 @@ private fun TasksStep(
                     Text(penalty.name, Modifier.weight(1f), style = sansStyle(14.5.sp, Paper.ink, FontWeight.SemiBold))
                     Text("−${penalty.pointCost}", style = sansStyle(13.sp, Paper.danger, FontWeight.Bold))
                     Text(
-                        strings.remove,
+                        strings.common.remove,
                         Modifier.paperClick { onAction(OnboardingAction.OnRemovePenalty(penalty.id)) },
                         style = sansStyle(13.sp, Paper.faded),
                     )
                 }
             }
         }
-        DashedAddButton("+ ${strings.sheetPenaltyTitle}", Modifier.padding(top = 10.dp), onClick = onAddPenalty)
+        DashedAddButton("+ ${strings.sheets.penaltyTitle}", Modifier.padding(top = 10.dp), onClick = onAddPenalty)
     }
 }
 
@@ -389,9 +389,9 @@ private fun TasksStep(
 private fun RewardsStep(state: OnboardingState, onAction: (OnboardingAction) -> Unit, onAdd: () -> Unit) {
     val strings = LocalStrings.current
     Column(Modifier.fillMaxWidth()) {
-        Text(strings.onbRewardsTitle, Modifier.padding(top = 6.dp), style = handStyle(36.sp))
+        Text(strings.onboarding.rewardsTitle, Modifier.padding(top = 6.dp), style = handStyle(36.sp))
         Text(
-            strings.onbRewardsBody,
+            strings.onboarding.rewardsBody,
             Modifier.padding(top = 6.dp, bottom = 14.dp),
             style = sansStyle(14.sp, Paper.body, lineHeight = 21.sp),
         )
@@ -404,16 +404,16 @@ private fun RewardsStep(state: OnboardingState, onAction: (OnboardingAction) -> 
                 ) {
                     GlyphPlate("★", glyphSize = 18.sp)
                     Text(reward.name, Modifier.weight(1f), style = sansStyle(15.sp, Paper.ink, FontWeight.SemiBold))
-                    Text("${reward.pointCost} ${strings.pointsSuffix}", style = sansStyle(14.sp, Paper.subtle, FontWeight.Bold))
+                    Text("${reward.pointCost} ${strings.common.pointsSuffix}", style = sansStyle(14.sp, Paper.subtle, FontWeight.Bold))
                     Text(
-                        strings.remove,
+                        strings.common.remove,
                         Modifier.paperClick { onAction(OnboardingAction.OnRemoveReward(reward.id)) },
                         style = sansStyle(13.sp, Paper.faded),
                     )
                 }
             }
         }
-        DashedAddButton(strings.addRewardCta, Modifier.padding(top = 12.dp), onClick = onAdd)
+        DashedAddButton(strings.onboarding.addRewardCta, Modifier.padding(top = 12.dp), onClick = onAdd)
     }
 }
 
@@ -430,9 +430,9 @@ private fun DoneStep() {
         ) {
             CheckMark(color = androidx.compose.ui.graphics.Color.White, size = 40.dp, stroke = 2.4f)
         }
-        Text(strings.onbDoneTitle, Modifier.padding(top = 22.dp), style = handStyle(40.sp), textAlign = TextAlign.Center)
+        Text(strings.onboarding.doneTitle, Modifier.padding(top = 22.dp), style = handStyle(40.sp), textAlign = TextAlign.Center)
         Text(
-            strings.onbDoneBody,
+            strings.onboarding.doneBody,
             Modifier.padding(top = 6.dp, start = 32.dp, end = 32.dp),
             style = sansStyle(15.sp, Paper.body, lineHeight = 23.sp),
             textAlign = TextAlign.Center,

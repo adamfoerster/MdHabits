@@ -27,7 +27,7 @@ data class ReleaseNote(
  * Release notes shown in the "What's new" popup. Newest first. Every released version that changes
  * something the user can notice must have an entry here (see CLAUDE.md).
  *
- * The popup labels live here, not in `Strings`, which is at the JVM's 255-parameter limit.
+ * The popup labels live here, not in `Strings`.
  */
 object ReleaseNotes {
     val title = LocalizedText("What's new", "Novidades", "Novedades")

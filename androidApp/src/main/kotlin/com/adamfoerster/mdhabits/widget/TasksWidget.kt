@@ -86,7 +86,7 @@ private fun WidgetBody(content: WidgetContent) {
     ) {
         Row(modifier = GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = strings.appName,
+                text = strings.common.appName,
                 modifier = GlanceModifier.defaultWeight().clickable(actionStartActivity<MainActivity>()),
                 style = TextStyle(color = ColorProvider(Paper.inkDeep), fontSize = 16.sp, fontWeight = FontWeight.Bold),
             )
@@ -111,8 +111,8 @@ private fun WidgetBody(content: WidgetContent) {
             )
         } else {
             LazyColumn(modifier = GlanceModifier.fillMaxSize()) {
-                section(strings.todaySection, snapshot.today)
-                section(strings.weeklySection, snapshot.week)
+                section(strings.home.todaySection, snapshot.today)
+                section(strings.home.weeklySection, snapshot.week)
             }
         }
     }

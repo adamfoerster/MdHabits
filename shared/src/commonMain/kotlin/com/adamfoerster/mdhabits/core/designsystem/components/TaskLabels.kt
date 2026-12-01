@@ -15,22 +15,22 @@ import kotlin.math.roundToLong
  * the chosen weekdays ("mon, wed, fri") for a days-of-week task.
  */
 fun Strings.frequencyLabel(task: Task): String = when (task.recurrence) {
-    Recurrence.ADHOC -> recurAdhoc.lowercase()
-    Recurrence.DAILY -> recurDaily.lowercase()
-    Recurrence.HABIT -> recurHabit.lowercase()
-    Recurrence.WEEKLY -> recurWeekly.lowercase()
+    Recurrence.ADHOC -> taskForm.recurAdhoc.lowercase()
+    Recurrence.DAILY -> taskForm.recurDaily.lowercase()
+    Recurrence.HABIT -> taskForm.recurHabit.lowercase()
+    Recurrence.WEEKLY -> taskForm.recurWeekly.lowercase()
     Recurrence.MONTHLY -> cad.recurMonthly.lowercase()
     Recurrence.DAYS_OF_WEEK -> task.daysOfWeek
         .sortedBy { it.isoDayNumber }
-        .joinToString(", ") { daysShort[it.isoDayNumber - 1].lowercase() }
-        .ifEmpty { recurDaysOfWeek.lowercase() }
+        .joinToString(", ") { common.daysShort[it.isoDayNumber - 1].lowercase() }
+        .ifEmpty { taskForm.recurDaysOfWeek.lowercase() }
 }
 
 /** The metric's display name: "Steps", "Sleep", "Weight". */
 fun Strings.healthMetricName(metric: HealthMetric): String = when (metric) {
-    HealthMetric.STEPS -> healthSteps
-    HealthMetric.SLEEP -> healthSleep
-    HealthMetric.WEIGHT -> healthWeight
+    HealthMetric.STEPS -> health.steps
+    HealthMetric.SLEEP -> health.sleep
+    HealthMetric.WEIGHT -> health.weight
 }
 
 /** A value in the metric's unit, as people read it: `8000`, `7h12` (sleep minutes), `79.4 kg`. */

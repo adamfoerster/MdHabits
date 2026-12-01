@@ -37,7 +37,7 @@ class ReminderSyncer(
             completedToday(),
             locale.lang,
         ) { all, completedIds, lang ->
-            planReminders(all, completedIds, stringsFor(lang).reminderBody)
+            planReminders(all, completedIds, stringsFor(lang).taskForm.reminderBody)
         }.distinctUntilChanged().collect { scheduler.schedule(it) }
     }
 

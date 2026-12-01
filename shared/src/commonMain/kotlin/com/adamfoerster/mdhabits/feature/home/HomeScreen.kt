@@ -73,8 +73,8 @@ fun HomeRoot(
 
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
-            is HomeEvent.PointsEarned -> toast.show("+${event.points} ${strings.pointsWord} · ${event.title}")
-            is HomeEvent.PenaltyApplied -> toast.show("−${event.pointCost} ${strings.pointsWord} · ${event.name}")
+            is HomeEvent.PointsEarned -> toast.show("+${event.points} ${strings.common.pointsWord} · ${event.title}")
+            is HomeEvent.PenaltyApplied -> toast.show("−${event.pointCost} ${strings.common.pointsWord} · ${event.name}")
         }
     }
 
@@ -138,7 +138,7 @@ fun HomeScreen(state: HomeState, onAction: (HomeAction) -> Unit) {
                         .paperClick { showPenalties = true },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(strings.penaltyCta, style = sansStyle(13.sp, Paper.danger, FontWeight.Bold))
+                    Text(strings.home.penaltyCta, style = sansStyle(13.sp, Paper.danger, FontWeight.Bold))
                 }
                 Box(
                     Modifier
@@ -151,7 +151,7 @@ fun HomeScreen(state: HomeState, onAction: (HomeAction) -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        "${strings.redeemCta} · ${state.balance}",
+                        "${strings.home.redeemCta} · ${state.balance}",
                         style = sansStyle(13.sp, Paper.onDark, FontWeight.Bold),
                     )
                 }
@@ -161,21 +161,21 @@ fun HomeScreen(state: HomeState, onAction: (HomeAction) -> Unit) {
             Column(Modifier.padding(start = 46.dp, end = 20.dp, top = 14.dp, bottom = 20.dp)) {
                 val allTasks = state.allTasks
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-                    Text(strings.tasksHand, Modifier.weight(1f), style = handStyle(20.sp, Paper.subtle))
+                    Text(strings.home.tasksHand, Modifier.weight(1f), style = handStyle(20.sp, Paper.subtle))
                     Text(
-                        strings.doneOf(allTasks.count { it.completed }, allTasks.size),
+                        strings.home.doneOf(allTasks.count { it.completed }, allTasks.size),
                         style = sansStyle(12.sp, Paper.faded, FontWeight.Medium),
                     )
                 }
 
                 if (allTasks.isEmpty() && !state.loading) {
-                    Text(strings.emptyTasks, Modifier.padding(top = 14.dp), style = sansStyle(14.sp, Paper.muted))
+                    Text(strings.home.emptyTasks, Modifier.padding(top = 14.dp), style = sansStyle(14.sp, Paper.muted))
                 }
                 val sections = listOf(
-                    strings.todaySection to state.todayTasks,
-                    strings.weeklySection to state.weeklyTasks,
+                    strings.home.todaySection to state.todayTasks,
+                    strings.home.weeklySection to state.weeklyTasks,
                     strings.cad.monthlySection to state.monthlyTasks,
-                    strings.adhocSection to state.visibleAdhocTasks,
+                    strings.home.adhocSection to state.visibleAdhocTasks,
                 ).filter { it.second.isNotEmpty() }
                 sections.forEachIndexed { index, (label, rows) ->
                     TaskSectionLabel(label, topPadding = if (index == 0) 12 else 16)
@@ -184,13 +184,13 @@ fun HomeScreen(state: HomeState, onAction: (HomeAction) -> Unit) {
 
                 // Penalties applied this week, in the penalty colour so they never read as tasks.
                 if (state.appliedPenalties.isNotEmpty()) {
-                    TaskSectionLabel(strings.penaltiesSection, topPadding = 16, color = Paper.danger)
+                    TaskSectionLabel(strings.home.penaltiesSection, topPadding = 16, color = Paper.danger)
                     state.appliedPenalties.forEach { PenaltyRow(it) }
                 }
 
                 // Points spent on rewards today, in the clay colour: spent, not lost like a penalty.
                 if (state.todayRedemptions.isNotEmpty()) {
-                    TaskSectionLabel(strings.repRedemptions, topPadding = 16, color = Paper.clay)
+                    TaskSectionLabel(strings.report.redemptions, topPadding = 16, color = Paper.clay)
                     state.todayRedemptions.forEach { PenaltyRow(it, Paper.clay, Paper.claySoft) }
                 }
 
@@ -198,7 +198,7 @@ fun HomeScreen(state: HomeState, onAction: (HomeAction) -> Unit) {
                 // still be checked off until its week closes.
                 if (state.pastDays.isNotEmpty()) {
                     Text(
-                        if (showPastDays) strings.hidePastDays else strings.showPastDays,
+                        if (showPastDays) strings.home.hidePastDays else strings.home.showPastDays,
                         Modifier
                             .padding(top = 14.dp)
                             .paperClick { showPastDays = !showPastDays }
@@ -210,8 +210,8 @@ fun HomeScreen(state: HomeState, onAction: (HomeAction) -> Unit) {
                         state.pastDays.forEach { pastDay ->
                             val date = pastDay.date
                             TaskSectionLabel(
-                                "${strings.daysShort[date.dayOfWeek.isoDayNumber - 1]} · " +
-                                    strings.shortDate(date.dayOfMonth, date.monthNumber),
+                                "${strings.common.daysShort[date.dayOfWeek.isoDayNumber - 1]} · " +
+                                    strings.common.shortDate(date.dayOfMonth, date.monthNumber),
                                 topPadding = 12,
                             )
                             pastDay.tasks.forEach { row ->
@@ -239,8 +239,8 @@ fun HomeScreen(state: HomeState, onAction: (HomeAction) -> Unit) {
                     ) {
                         GlyphPlate("✎", bg = Paper.card, size = 36.dp, glyphSize = 20.sp)
                         Column(Modifier.weight(1f)) {
-                            Text(strings.weeklyReviewTitle, style = sansStyle(14.5.sp, Paper.ink, FontWeight.SemiBold))
-                            Text(strings.weeklyReviewSub, style = sansStyle(12.sp, Paper.muted))
+                            Text(strings.home.weeklyReviewTitle, style = sansStyle(14.5.sp, Paper.ink, FontWeight.SemiBold))
+                            Text(strings.home.weeklyReviewSub, style = sansStyle(12.sp, Paper.muted))
                         }
                         Chevron(left = false, color = Paper.accent, size = 18.dp)
                     }
@@ -314,14 +314,14 @@ private fun Header(
                     .padding(horizontal = 12.dp, vertical = 6.dp),
             ) {
                 Text(
-                    "${strings.weekPrefix.uppercase()} ${state.weekNumber}",
+                    "${strings.common.weekPrefix.uppercase()} ${state.weekNumber}",
                     style = sansStyle(13.sp, Paper.body, FontWeight.Bold).copy(letterSpacing = 0.8.sp),
                 )
                 state.range?.let {
                     Text(formatRange(strings, it), style = sansStyle(11.5.sp, Paper.muted, FontWeight.Medium))
                 }
                 Text(
-                    strings.seeWeeks,
+                    strings.home.seeWeeks,
                     Modifier.padding(top = 2.dp),
                     style = sansStyle(10.5.sp, Paper.accent, FontWeight.SemiBold)
                         .copy(textDecoration = TextDecoration.Underline),
@@ -346,11 +346,11 @@ private fun Header(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                if (state.hasTheme) state.themeName else strings.noTheme,
+                if (state.hasTheme) state.themeName else strings.themeScreen.noTheme,
                 style = handStyle(30.sp),
             )
             Text(
-                strings.seeTheme,
+                strings.home.seeTheme,
                 style = sansStyle(12.sp, Paper.accent, FontWeight.SemiBold)
                     .copy(textDecoration = TextDecoration.Underline),
             )
@@ -446,5 +446,5 @@ private fun TaskRow(row: HomeTaskRow, strings: Strings, onToggle: (Boolean) -> U
 }
 
 private fun formatRange(strings: Strings, range: WeekRange): String =
-    "${strings.shortDate(range.start.dayOfMonth, range.start.monthNumber)} – " +
-        strings.shortDate(range.endInclusive.dayOfMonth, range.endInclusive.monthNumber)
+    "${strings.common.shortDate(range.start.dayOfMonth, range.start.monthNumber)} – " +
+        strings.common.shortDate(range.endInclusive.dayOfMonth, range.endInclusive.monthNumber)

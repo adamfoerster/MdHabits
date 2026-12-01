@@ -61,10 +61,10 @@ fun MainScaffold() {
     val strings = LocalStrings.current
     val navController = rememberNavController()
     val tabs = listOf(
-        TabItem(HomeTab, HomeTab::class, strings.tabHome) { color -> HomeTabIcon(color) },
-        TabItem(RedeemTab, RedeemTab::class, strings.tabRedeem) { color -> GiftTabIcon(color) },
-        TabItem(RegisterTab, RegisterTab::class, strings.tabRegister) { color -> ListTabIcon(color) },
-        TabItem(SettingsTab, SettingsTab::class, strings.tabSettings) { color -> GearIcon(color, 21.dp) },
+        TabItem(HomeTab, HomeTab::class, strings.tabs.home) { color -> HomeTabIcon(color) },
+        TabItem(RedeemTab, RedeemTab::class, strings.tabs.redeem) { color -> GiftTabIcon(color) },
+        TabItem(RegisterTab, RegisterTab::class, strings.tabs.register) { color -> ListTabIcon(color) },
+        TabItem(SettingsTab, SettingsTab::class, strings.tabs.settings) { color -> GearIcon(color, 21.dp) },
     )
 
     fun switchTab(route: Any) = navController.navigate(route) {

@@ -50,7 +50,7 @@ fun ThemeRoot(
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
             is ThemeEvent.ObjectiveAchieved ->
-                toast.show("+${event.points} ${strings.pointsWord} · ${event.title}")
+                toast.show("+${event.points} ${strings.common.pointsWord} · ${event.title}")
         }
     }
 
@@ -81,12 +81,12 @@ fun ThemeScreen(state: ThemeState, onAction: (ThemeAction) -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Chevron(left = true, color = Paper.subtle, size = 16.dp)
-                Text(strings.back, style = sansStyle(13.sp, Paper.subtle, FontWeight.SemiBold))
+                Text(strings.common.back, style = sansStyle(13.sp, Paper.subtle, FontWeight.SemiBold))
             }
 
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 18.dp)) {
-                Kicker(strings.themeKicker(state.year))
-                Text(theme?.name ?: strings.noTheme, Modifier.padding(top = 4.dp), style = handStyle(44.sp))
+                Kicker(strings.themeScreen.kicker(state.year))
+                Text(theme?.name ?: strings.themeScreen.noTheme, Modifier.padding(top = 4.dp), style = handStyle(44.sp))
                 val description = theme?.description.orEmpty()
                 if (description.isNotBlank()) {
                     Text(
@@ -104,7 +104,7 @@ fun ThemeScreen(state: ThemeState, onAction: (ThemeAction) -> Unit) {
             }
 
             Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 24.dp)) {
-                Text(strings.threeObjectivesHand, style = handStyle(20.sp, Paper.subtle))
+                Text(strings.themeScreen.threeObjectivesHand, style = handStyle(20.sp, Paper.subtle))
                 Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     theme?.objectives.orEmpty().forEachIndexed { index, objective ->
                         val earned = if (objective.achieved) objective.points else 0
@@ -149,12 +149,12 @@ fun ThemeScreen(state: ThemeState, onAction: (ThemeAction) -> Unit) {
                             }
                             Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
                                 Text(
-                                    strings.progressOf(earned, objective.points),
+                                    strings.themeScreen.progressOf(earned, objective.points),
                                     Modifier.weight(1f),
                                     style = sansStyle(11.5.sp, Paper.muted),
                                 )
                                 Text(
-                                    if (objective.achieved) strings.statusDone else "${(progress * 100).toInt()}%",
+                                    if (objective.achieved) strings.themeScreen.statusDone else "${(progress * 100).toInt()}%",
                                     style = sansStyle(
                                         11.5.sp,
                                         if (objective.achieved) Paper.green else Paper.muted,

@@ -12,7 +12,7 @@
 | Version lives in | `gradle.properties` (`app.version`; Android code and desktop derive from it) and `iosApp/iosApp.xcodeproj/project.pbxproj` (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION` = MAJOR*10000+MINOR*100+PATCH, Debug **and** Release) |
 | CHANGELOG style | Keep a Changelog: `## [Unreleased]`, then `## [X.Y.Z] - YYYY-MM-DD` + `### Added/Changed/Fixed`, newest first |
 | In-app release notes | `shared/src/commonMain/kotlin/com/adamfoerster/mdhabits/core/releasenotes/ReleaseNotes.kt` (`ReleaseNotes.all`, newest first, EN/PT/ES) |
-| Strings | `core/i18n/Strings.kt` — **at the 255-param JVM limit**: reuse or nest a group before adding |
+| Strings | `core/i18n/Strings.kt` — per-feature groups (`strings.<group>.<key>`), each <= 60 params (`StringsShapeTest`) |
 | Cache / writes | `core/data/storage/CachedVaultFileSystem` (memory + `NoteCacheStorage` snapshot, queued writes, `flush()`); `MarkdownWeekStore` owns `weeks/<weekId>.md`; `VaultWatcher` + `FolderStamps` |
 | Test fakes | `core/data/repo/InMemory*` repositories; for background-scope writes use `advanceTimeBy` + `runCurrent()` |
 | Presentation pattern | MVI everywhere (`*State`/`*Action`/`*Event`, `*Root` + `*Screen`, `ObserveAsEvents`) |
@@ -31,5 +31,5 @@
 - [x] **G4** Android release has no `signingConfig`/minify → read `mdhabits.*` Gradle properties.
 - [x] **G5** Packages `ui/`, `storage/` → `feature/`, `core/data`, `core/designsystem` layout.
 - [x] **G6** CHANGELOG → Keep-a-Changelog form with `[Unreleased]`.
-- [ ] **G7** `Strings` at the 255-parameter limit → split into nested groups.
+- [x] **G7** `Strings` at the 255-parameter limit → split into nested groups. Done: 13 groups in `Strings.kt`, 19 unread strings removed.
 - [ ] **G8** `domain/` → `core/domain` (MDSUITE §2 target); `platform/` actuals stay for now.

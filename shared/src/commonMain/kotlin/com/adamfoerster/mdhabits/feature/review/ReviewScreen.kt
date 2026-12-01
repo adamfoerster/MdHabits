@@ -85,14 +85,14 @@ fun ReviewScreen(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Chevron(left = true, color = Paper.subtle, size = 16.dp)
-                Text(strings.back, style = sansStyle(13.sp, Paper.subtle, FontWeight.SemiBold))
+                Text(strings.common.back, style = sansStyle(13.sp, Paper.subtle, FontWeight.SemiBold))
             }
 
             // Header with two-step progress.
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 8.dp)) {
-                Kicker(strings.revKicker(state.reviewWeekNumber))
+                Kicker(strings.review.kicker(state.reviewWeekNumber))
                 Text(
-                    if (state.step == 1) strings.revTitle1 else strings.revTitle2,
+                    if (state.step == 1) strings.review.title1 else strings.review.title2,
                     Modifier.padding(top = 2.dp),
                     style = handStyle(34.sp),
                 )
@@ -104,7 +104,7 @@ fun ReviewScreen(
                     )
                 }
                 Text(
-                    if (state.step == 1) strings.revStep1 else strings.revStep2,
+                    if (state.step == 1) strings.review.step1 else strings.review.step2,
                     Modifier.padding(top = 6.dp),
                     style = sansStyle(11.5.sp, Paper.muted, FontWeight.Medium),
                 )
@@ -138,13 +138,13 @@ private fun RetrospectiveStep(
     ) {
         // Report stats 2x2.
         Column {
-            SectionLabel(strings.revReport, Modifier.padding(bottom = 10.dp))
+            SectionLabel(strings.review.report, Modifier.padding(bottom = 10.dp))
             val report = state.report
             val stats = listOf(
-                Triple("${report?.completedTasks?.size ?: state.completedCount}/${state.tasks.size}", strings.statTasksDone, Paper.green),
-                Triple("+${report?.earned ?: 0}", strings.statPointsEarned, Paper.ink),
-                Triple("${report?.penalties?.size ?: 0}", strings.statPenalties, Paper.danger),
-                Triple("${report?.endingBalance ?: 0}", strings.statBalance, Paper.accent),
+                Triple("${report?.completedTasks?.size ?: state.completedCount}/${state.tasks.size}", strings.review.statTasksDone, Paper.green),
+                Triple("+${report?.earned ?: 0}", strings.review.statPointsEarned, Paper.ink),
+                Triple("${report?.penalties?.size ?: 0}", strings.review.statPenalties, Paper.danger),
+                Triple("${report?.endingBalance ?: 0}", strings.review.statBalance, Paper.accent),
             )
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 stats.chunked(2).forEach { rowStats ->
@@ -167,11 +167,11 @@ private fun RetrospectiveStep(
 
         // Journal.
         Column {
-            SectionLabel(strings.revJournal, Modifier.padding(bottom = 10.dp))
+            SectionLabel(strings.review.journal, Modifier.padding(bottom = 10.dp))
             PaperTextField(
                 value = journal,
                 onValueChange = { onAction(ReviewAction.OnJournalChange(it)) },
-                placeholder = strings.revJournalPh,
+                placeholder = strings.review.journalPh,
                 bold = false,
                 singleLine = false,
                 minHeight = 130.dp,
@@ -180,9 +180,9 @@ private fun RetrospectiveStep(
 
         // Proximity 1..5.
         Column {
-            SectionLabel(strings.revProximityQ, Modifier.padding(bottom = 4.dp))
+            SectionLabel(strings.review.proximityQ, Modifier.padding(bottom = 4.dp))
             Text(
-                strings.proxLabels[proximity - 1],
+                strings.review.proxLabels[proximity - 1],
                 Modifier.padding(bottom = 12.dp),
                 style = sansStyle(13.sp, Paper.muted),
             )
@@ -214,7 +214,7 @@ private fun RetrospectiveStep(
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PrimaryButton(strings.revPlanNext, Modifier.weight(1f)) { onAction(ReviewAction.OnNextClick) }
+            PrimaryButton(strings.review.planNext, Modifier.weight(1f)) { onAction(ReviewAction.OnNextClick) }
         }
     }
 }
@@ -226,21 +226,21 @@ private fun CommitStep(
     onAction: (ReviewAction) -> Unit,
 ) {
     val range = state.planWeekRange ?: return
-    val rangeLabel = "${strings.shortDate(range.start.dayOfMonth, range.start.monthNumber)} – " +
-        strings.shortDate(range.endInclusive.dayOfMonth, range.endInclusive.monthNumber)
+    val rangeLabel = "${strings.common.shortDate(range.start.dayOfMonth, range.start.monthNumber)} – " +
+        strings.common.shortDate(range.endInclusive.dayOfMonth, range.endInclusive.monthNumber)
 
     Column(
         Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
-            strings.revCommitIntro(state.planWeekNumber, rangeLabel),
+            strings.review.commitIntro(state.planWeekNumber, rangeLabel),
             style = sansStyle(14.sp, Paper.body, lineHeight = 22.sp),
         )
 
         val groups = listOf(
-            strings.recurrentSection to state.tasks.filter { it.recurrence != Recurrence.ADHOC },
-            strings.adhocSection to state.tasks.filter { it.recurrence == Recurrence.ADHOC },
+            strings.home.recurrentSection to state.tasks.filter { it.recurrence != Recurrence.ADHOC },
+            strings.home.adhocSection to state.tasks.filter { it.recurrence == Recurrence.ADHOC },
         ).filter { it.second.isNotEmpty() }
 
         groups.forEach { (title, tasks) ->
@@ -269,14 +269,14 @@ private fun CommitStep(
                 .padding(horizontal = 16.dp, vertical = 14.dp),
         ) {
             Text(
-                strings.revCommitSummary(committed.size, committed.sumOf { it.points }),
+                strings.review.commitSummary(committed.size, committed.sumOf { it.points }),
                 style = sansStyle(14.sp, Paper.ink, FontWeight.SemiBold),
             )
         }
 
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             BackSquareButton { onAction(ReviewAction.OnBackToStep1Click) }
-            PrimaryButton(strings.revStartWeek, Modifier.weight(1f)) {
+            PrimaryButton(strings.review.startWeek, Modifier.weight(1f)) {
                 onAction(ReviewAction.OnStartWeekClick)
             }
         }
