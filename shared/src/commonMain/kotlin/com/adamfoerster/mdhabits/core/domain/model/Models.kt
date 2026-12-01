@@ -1,4 +1,4 @@
-package com.adamfoerster.mdhabits.domain.model
+package com.adamfoerster.mdhabits.core.domain.model
 
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.Instant
@@ -36,7 +36,7 @@ enum class Recurrence {
     /**
      * A habit due every day whose points work the other way around: a day that ends without it
      * being completed *costs* [Task.points] instead of earning them. The charge is applied by
-     * [com.adamfoerster.mdhabits.domain.usecase.PenalizeMissedHabitsUseCase].
+     * [com.adamfoerster.mdhabits.core.domain.usecase.PenalizeMissedHabitsUseCase].
      */
     HABIT,
 }
@@ -109,7 +109,7 @@ data class Task(
     /**
      * The deadline of a [Recurrence.ADHOC] task: done on or before it earns [points] as usual, but a
      * deadline that passes undone costs [points] (a [PointsSource.DEADLINE_MISS] entry, charged once
-     * by [com.adamfoerster.mdhabits.domain.usecase.PenalizeMissedHabitsUseCase]). Null for no deadline.
+     * by [com.adamfoerster.mdhabits.core.domain.usecase.PenalizeMissedHabitsUseCase]). Null for no deadline.
      */
     val dueDate: LocalDate? = null,
     /** The [dueDate] already charged as missed, so the sweep never charges the same deadline twice. */

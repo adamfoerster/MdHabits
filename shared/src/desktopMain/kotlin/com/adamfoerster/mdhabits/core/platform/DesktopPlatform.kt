@@ -1,4 +1,4 @@
-package com.adamfoerster.mdhabits.platform
+package com.adamfoerster.mdhabits.core.platform
 
 import com.adamfoerster.mdhabits.AppVersion
 import com.adamfoerster.mdhabits.core.platform.AppInfo

@@ -1,7 +1,7 @@
-package com.adamfoerster.mdhabits.platform
+package com.adamfoerster.mdhabits.core.platform
 
-import com.adamfoerster.mdhabits.domain.model.ReminderPlan
-import com.adamfoerster.mdhabits.domain.repository.ReminderScheduler
+import com.adamfoerster.mdhabits.core.domain.model.ReminderPlan
+import com.adamfoerster.mdhabits.core.domain.repository.ReminderScheduler
 import kotlinx.datetime.isoDayNumber
 import platform.Foundation.NSDateComponents
 import platform.UserNotifications.UNAuthorizationOptionAlert

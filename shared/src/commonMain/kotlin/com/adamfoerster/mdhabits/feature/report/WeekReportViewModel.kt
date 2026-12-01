@@ -4,10 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
 import com.adamfoerster.mdhabits.core.datetime.WeekRange
-import com.adamfoerster.mdhabits.domain.model.PointsEvent
-import com.adamfoerster.mdhabits.domain.model.WeeklyReport
-import com.adamfoerster.mdhabits.domain.repository.PointsLedgerRepository
-import com.adamfoerster.mdhabits.domain.repository.WeeklyReviewRepository
+import com.adamfoerster.mdhabits.core.domain.model.PointsEvent
+import com.adamfoerster.mdhabits.core.domain.model.WeeklyReport
+import com.adamfoerster.mdhabits.core.domain.repository.PointsLedgerRepository
+import com.adamfoerster.mdhabits.core.domain.repository.WeeklyReviewRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

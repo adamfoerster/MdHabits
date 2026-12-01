@@ -2,15 +2,15 @@ package com.adamfoerster.mdhabits.di
 
 import com.adamfoerster.mdhabits.core.platform.AppInfo
 import com.adamfoerster.mdhabits.core.settings.AppSettings
-import com.adamfoerster.mdhabits.domain.repository.HealthDataSource
-import com.adamfoerster.mdhabits.domain.repository.ReminderScheduler
-import com.adamfoerster.mdhabits.domain.repository.UnsupportedHealthDataSource
-import com.adamfoerster.mdhabits.platform.IosReminderScheduler
-import com.adamfoerster.mdhabits.platform.IosAppInfo
-import com.adamfoerster.mdhabits.platform.IosAppSettings
-import com.adamfoerster.mdhabits.platform.IosNoteCacheStorage
-import com.adamfoerster.mdhabits.platform.IosVaultFileSystem
-import com.adamfoerster.mdhabits.platform.IosVaultPicker
+import com.adamfoerster.mdhabits.core.domain.repository.HealthDataSource
+import com.adamfoerster.mdhabits.core.domain.repository.ReminderScheduler
+import com.adamfoerster.mdhabits.core.domain.repository.UnsupportedHealthDataSource
+import com.adamfoerster.mdhabits.core.platform.IosReminderScheduler
+import com.adamfoerster.mdhabits.core.platform.IosAppInfo
+import com.adamfoerster.mdhabits.core.platform.IosAppSettings
+import com.adamfoerster.mdhabits.core.platform.IosNoteCacheStorage
+import com.adamfoerster.mdhabits.core.platform.IosVaultFileSystem
+import com.adamfoerster.mdhabits.core.platform.IosVaultPicker
 import com.adamfoerster.mdhabits.core.data.storage.NoteCacheStorage
 import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 import com.adamfoerster.mdhabits.core.data.storage.VaultPicker

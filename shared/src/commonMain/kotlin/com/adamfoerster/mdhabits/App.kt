@@ -21,7 +21,7 @@ import com.adamfoerster.mdhabits.core.platform.AppInfo
 import com.adamfoerster.mdhabits.core.releasenotes.ReleaseNotesTracker
 import com.adamfoerster.mdhabits.core.settings.AppSettings
 import com.adamfoerster.mdhabits.core.data.markdown.VaultWatcher
-import com.adamfoerster.mdhabits.domain.usecase.ReminderSyncer
+import com.adamfoerster.mdhabits.core.domain.usecase.ReminderSyncer
 import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 import com.adamfoerster.mdhabits.core.designsystem.components.ReleaseNotesSheet
 import com.adamfoerster.mdhabits.navigation.MainGraph

@@ -1,7 +1,7 @@
-package com.adamfoerster.mdhabits.platform
+package com.adamfoerster.mdhabits.core.platform
 
 import android.content.Context
-import com.adamfoerster.mdhabits.domain.usecase.CreateTaskUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.CreateTaskUseCase
 import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 
 /** A task [AndroidTaskCreator] saved, in plain types for the AppFunction's answer. */
@@ -9,7 +9,7 @@ class SavedTask(
     val id: String,
     val title: String,
     val points: Int,
-    /** The [com.adamfoerster.mdhabits.domain.model.Recurrence] name. */
+    /** The [com.adamfoerster.mdhabits.core.domain.model.Recurrence] name. */
     val frequency: String,
     /** English weekday names (`MONDAY`…); empty unless the task is a days-of-week one. */
     val daysOfWeek: List<String>,
@@ -17,7 +17,7 @@ class SavedTask(
 
 /** Backs the "create task" AppFunction (Gemini): adds the task and writes its note out right away. */
 object AndroidTaskCreator {
-    /** @throws com.adamfoerster.mdhabits.domain.usecase.InvalidTaskRequestException for an invalid request. */
+    /** @throws com.adamfoerster.mdhabits.core.domain.usecase.InvalidTaskRequestException for an invalid request. */
     suspend fun create(
         context: Context,
         title: String,

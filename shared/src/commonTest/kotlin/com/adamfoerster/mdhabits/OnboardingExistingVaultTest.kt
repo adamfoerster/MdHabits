@@ -10,7 +10,7 @@ import com.adamfoerster.mdhabits.core.data.markdown.MarkdownThemeRepository
 import com.adamfoerster.mdhabits.core.data.markdown.MarkdownValueRepository
 import com.adamfoerster.mdhabits.core.data.markdown.MarkdownWeekStore
 import com.adamfoerster.mdhabits.core.data.markdown.VaultInspector
-import com.adamfoerster.mdhabits.domain.model.AnnualTheme
+import com.adamfoerster.mdhabits.core.domain.model.AnnualTheme
 import com.adamfoerster.mdhabits.core.data.storage.VaultMigrator
 import com.adamfoerster.mdhabits.core.data.storage.VaultSelection
 import com.adamfoerster.mdhabits.feature.onboarding.OnboardingAction

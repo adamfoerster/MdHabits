@@ -1,16 +1,16 @@
-package com.adamfoerster.mdhabits.domain.repository
+package com.adamfoerster.mdhabits.core.domain.repository
 
 import com.adamfoerster.mdhabits.core.datetime.WeekRange
-import com.adamfoerster.mdhabits.domain.model.AnnualTheme
-import com.adamfoerster.mdhabits.domain.model.DailyHealth
-import com.adamfoerster.mdhabits.domain.model.Penalty
-import com.adamfoerster.mdhabits.domain.model.PersonalValue
-import com.adamfoerster.mdhabits.domain.model.PointsEvent
-import com.adamfoerster.mdhabits.domain.model.Reward
-import com.adamfoerster.mdhabits.domain.model.Task
-import com.adamfoerster.mdhabits.domain.model.TaskInstance
-import com.adamfoerster.mdhabits.domain.model.WeeklyReport
-import com.adamfoerster.mdhabits.domain.model.WeeklyReview
+import com.adamfoerster.mdhabits.core.domain.model.AnnualTheme
+import com.adamfoerster.mdhabits.core.domain.model.DailyHealth
+import com.adamfoerster.mdhabits.core.domain.model.Penalty
+import com.adamfoerster.mdhabits.core.domain.model.PersonalValue
+import com.adamfoerster.mdhabits.core.domain.model.PointsEvent
+import com.adamfoerster.mdhabits.core.domain.model.Reward
+import com.adamfoerster.mdhabits.core.domain.model.Task
+import com.adamfoerster.mdhabits.core.domain.model.TaskInstance
+import com.adamfoerster.mdhabits.core.domain.model.WeeklyReport
+import com.adamfoerster.mdhabits.core.domain.model.WeeklyReview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 

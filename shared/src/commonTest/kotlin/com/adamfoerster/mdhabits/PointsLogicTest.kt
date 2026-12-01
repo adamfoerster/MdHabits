@@ -3,11 +3,11 @@ package com.adamfoerster.mdhabits
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryPointsLedgerRepository
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryRewardRepository
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
-import com.adamfoerster.mdhabits.domain.model.Reward
-import com.adamfoerster.mdhabits.domain.model.Task
-import com.adamfoerster.mdhabits.domain.usecase.CompleteTaskUseCase
-import com.adamfoerster.mdhabits.domain.usecase.RedeemResult
-import com.adamfoerster.mdhabits.domain.usecase.RedeemRewardUseCase
+import com.adamfoerster.mdhabits.core.domain.model.Reward
+import com.adamfoerster.mdhabits.core.domain.model.Task
+import com.adamfoerster.mdhabits.core.domain.usecase.CompleteTaskUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.RedeemResult
+import com.adamfoerster.mdhabits.core.domain.usecase.RedeemRewardUseCase
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

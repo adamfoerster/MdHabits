@@ -1,7 +1,7 @@
 package com.adamfoerster.mdhabits
 
 import com.adamfoerster.mdhabits.core.data.markdown.MarkdownValueRepository
-import com.adamfoerster.mdhabits.domain.model.PersonalValue
+import com.adamfoerster.mdhabits.core.domain.model.PersonalValue
 import com.adamfoerster.mdhabits.core.data.storage.CachedVaultFileSystem
 import com.adamfoerster.mdhabits.core.data.storage.NoteCacheStorage
 import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem

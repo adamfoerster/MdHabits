@@ -17,25 +17,25 @@ import com.adamfoerster.mdhabits.core.data.markdown.MarkdownWeeklyReviewReposito
 import com.adamfoerster.mdhabits.core.data.markdown.PointsReport
 import com.adamfoerster.mdhabits.core.data.markdown.VaultInspector
 import com.adamfoerster.mdhabits.core.data.markdown.VaultWatcher
-import com.adamfoerster.mdhabits.domain.repository.HealthLogRepository
-import com.adamfoerster.mdhabits.domain.repository.MdPrayerRepository
-import com.adamfoerster.mdhabits.domain.repository.PenaltyRepository
-import com.adamfoerster.mdhabits.domain.repository.PointsLedgerRepository
-import com.adamfoerster.mdhabits.domain.repository.RewardRepository
-import com.adamfoerster.mdhabits.domain.repository.TaskRepository
-import com.adamfoerster.mdhabits.domain.repository.ThemeRepository
-import com.adamfoerster.mdhabits.domain.repository.ValueRepository
-import com.adamfoerster.mdhabits.domain.repository.WeeklyReviewRepository
-import com.adamfoerster.mdhabits.domain.usecase.AchieveObjectiveUseCase
-import com.adamfoerster.mdhabits.domain.usecase.ApplyPenaltyUseCase
-import com.adamfoerster.mdhabits.domain.usecase.CompleteTaskUseCase
-import com.adamfoerster.mdhabits.domain.usecase.CreateTaskUseCase
-import com.adamfoerster.mdhabits.domain.usecase.PenalizeMissedHabitsUseCase
-import com.adamfoerster.mdhabits.domain.usecase.RedeemRewardUseCase
-import com.adamfoerster.mdhabits.domain.usecase.ReminderSyncer
-import com.adamfoerster.mdhabits.domain.usecase.SyncHealthUseCase
-import com.adamfoerster.mdhabits.domain.usecase.SyncMdPrayerUseCase
-import com.adamfoerster.mdhabits.domain.usecase.WidgetTasksUseCase
+import com.adamfoerster.mdhabits.core.domain.repository.HealthLogRepository
+import com.adamfoerster.mdhabits.core.domain.repository.MdPrayerRepository
+import com.adamfoerster.mdhabits.core.domain.repository.PenaltyRepository
+import com.adamfoerster.mdhabits.core.domain.repository.PointsLedgerRepository
+import com.adamfoerster.mdhabits.core.domain.repository.RewardRepository
+import com.adamfoerster.mdhabits.core.domain.repository.TaskRepository
+import com.adamfoerster.mdhabits.core.domain.repository.ThemeRepository
+import com.adamfoerster.mdhabits.core.domain.repository.ValueRepository
+import com.adamfoerster.mdhabits.core.domain.repository.WeeklyReviewRepository
+import com.adamfoerster.mdhabits.core.domain.usecase.AchieveObjectiveUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.ApplyPenaltyUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.CompleteTaskUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.CreateTaskUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.PenalizeMissedHabitsUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.RedeemRewardUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.ReminderSyncer
+import com.adamfoerster.mdhabits.core.domain.usecase.SyncHealthUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.SyncMdPrayerUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.WidgetTasksUseCase
 import com.adamfoerster.mdhabits.core.data.storage.CachedVaultFileSystem
 import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 import com.adamfoerster.mdhabits.core.data.storage.VaultMigrator
@@ -63,8 +63,8 @@ import org.koin.dsl.module
  *  [com.adamfoerster.mdhabits.core.data.storage.VaultPicker],
  *  the real-files [com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem] (qualified [PlatformVault]),
  *  [com.adamfoerster.mdhabits.core.data.storage.NoteCacheStorage],
- *  [com.adamfoerster.mdhabits.domain.repository.HealthDataSource], and
- *  [com.adamfoerster.mdhabits.domain.repository.ReminderScheduler]. */
+ *  [com.adamfoerster.mdhabits.core.domain.repository.HealthDataSource], and
+ *  [com.adamfoerster.mdhabits.core.domain.repository.ReminderScheduler]. */
 expect fun platformModule(): Module
 
 /** Qualifies the platform's [VaultFileSystem] over the real files; everything else uses the cached one. */

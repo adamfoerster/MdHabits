@@ -6,11 +6,11 @@ import com.adamfoerster.mdhabits.core.designsystem.components.healthProgressLabe
 import com.adamfoerster.mdhabits.core.i18n.Lang
 import com.adamfoerster.mdhabits.core.i18n.Strings
 import com.adamfoerster.mdhabits.core.i18n.stringsFor
-import com.adamfoerster.mdhabits.domain.model.HealthComparison
-import com.adamfoerster.mdhabits.domain.model.HealthGoal
-import com.adamfoerster.mdhabits.domain.model.HealthMetric
-import com.adamfoerster.mdhabits.domain.model.Recurrence
-import com.adamfoerster.mdhabits.domain.model.Task
+import com.adamfoerster.mdhabits.core.domain.model.HealthComparison
+import com.adamfoerster.mdhabits.core.domain.model.HealthGoal
+import com.adamfoerster.mdhabits.core.domain.model.HealthMetric
+import com.adamfoerster.mdhabits.core.domain.model.Recurrence
+import com.adamfoerster.mdhabits.core.domain.model.Task
 import kotlinx.datetime.DayOfWeek
 import kotlin.test.Test
 import kotlin.test.assertEquals

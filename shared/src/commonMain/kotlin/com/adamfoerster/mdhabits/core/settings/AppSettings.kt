@@ -25,7 +25,7 @@ interface AppSettings {
     /** Platform reference to the mdPrayer folder (Android tree Uri string / iOS bookmark). */
     var mdPrayerFolderRef: String?
 
-    /** Id of the [com.adamfoerster.mdhabits.domain.model.Task] mdPrayer completions are applied to. */
+    /** Id of the [com.adamfoerster.mdhabits.core.domain.model.Task] mdPrayer completions are applied to. */
     var mdPrayerLinkedTaskId: String?
 
     /** Whether the optional health integration (Health Connect on Android) is turned on. */

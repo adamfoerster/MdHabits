@@ -9,9 +9,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.health.connect.client.PermissionController
 import com.adamfoerster.mdhabits.di.initKoinOnce
-import com.adamfoerster.mdhabits.platform.AndroidHealthBridge
-import com.adamfoerster.mdhabits.platform.AndroidNotificationBridge
-import com.adamfoerster.mdhabits.platform.AndroidVaultBridge
+import com.adamfoerster.mdhabits.core.platform.AndroidHealthBridge
+import com.adamfoerster.mdhabits.core.platform.AndroidNotificationBridge
+import com.adamfoerster.mdhabits.core.platform.AndroidVaultBridge
 import com.adamfoerster.mdhabits.navigation.NewTaskRequest
 import com.adamfoerster.mdhabits.widget.TasksWidget
 import kotlinx.coroutines.CoroutineScope

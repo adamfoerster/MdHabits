@@ -25,8 +25,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adamfoerster.mdhabits.core.i18n.LocalStrings
 import com.adamfoerster.mdhabits.core.i18n.Strings
-import com.adamfoerster.mdhabits.domain.model.PointsEvent
-import com.adamfoerster.mdhabits.domain.model.displayLabel
+import com.adamfoerster.mdhabits.core.domain.model.PointsEvent
+import com.adamfoerster.mdhabits.core.domain.model.displayLabel
 import com.adamfoerster.mdhabits.core.designsystem.components.Chevron
 import com.adamfoerster.mdhabits.core.designsystem.components.Kicker
 import com.adamfoerster.mdhabits.core.designsystem.components.SectionLabel

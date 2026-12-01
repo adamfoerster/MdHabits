@@ -28,8 +28,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.adamfoerster.mdhabits.core.i18n.LocalStrings
 import com.adamfoerster.mdhabits.core.i18n.Strings
 import com.adamfoerster.mdhabits.core.presentation.ObserveAsEvents
-import com.adamfoerster.mdhabits.domain.model.Recurrence
-import com.adamfoerster.mdhabits.domain.model.Task
+import com.adamfoerster.mdhabits.core.domain.model.Recurrence
+import com.adamfoerster.mdhabits.core.domain.model.Task
 import com.adamfoerster.mdhabits.core.designsystem.components.BackSquareButton
 import com.adamfoerster.mdhabits.core.designsystem.components.Chevron
 import com.adamfoerster.mdhabits.core.designsystem.components.CommitCheckbox

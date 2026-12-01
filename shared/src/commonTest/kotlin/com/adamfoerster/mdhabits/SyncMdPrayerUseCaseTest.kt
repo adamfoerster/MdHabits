@@ -3,11 +3,11 @@ package com.adamfoerster.mdhabits
 import com.adamfoerster.mdhabits.core.datetime.WeekRange
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryPointsLedgerRepository
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
-import com.adamfoerster.mdhabits.domain.model.Recurrence
-import com.adamfoerster.mdhabits.domain.model.Task
-import com.adamfoerster.mdhabits.domain.repository.MdPrayerRepository
-import com.adamfoerster.mdhabits.domain.usecase.CompleteTaskUseCase
-import com.adamfoerster.mdhabits.domain.usecase.SyncMdPrayerUseCase
+import com.adamfoerster.mdhabits.core.domain.model.Recurrence
+import com.adamfoerster.mdhabits.core.domain.model.Task
+import com.adamfoerster.mdhabits.core.domain.repository.MdPrayerRepository
+import com.adamfoerster.mdhabits.core.domain.usecase.CompleteTaskUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.SyncMdPrayerUseCase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate

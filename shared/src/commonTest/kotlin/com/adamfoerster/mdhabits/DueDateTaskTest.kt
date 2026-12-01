@@ -4,11 +4,11 @@ import com.adamfoerster.mdhabits.core.data.markdown.MarkdownCodecs
 import com.adamfoerster.mdhabits.core.data.markdown.WeekNote
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryPointsLedgerRepository
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
-import com.adamfoerster.mdhabits.domain.model.PointsEvent
-import com.adamfoerster.mdhabits.domain.model.PointsSource
-import com.adamfoerster.mdhabits.domain.model.Recurrence
-import com.adamfoerster.mdhabits.domain.model.Task
-import com.adamfoerster.mdhabits.domain.usecase.PenalizeMissedHabitsUseCase
+import com.adamfoerster.mdhabits.core.domain.model.PointsEvent
+import com.adamfoerster.mdhabits.core.domain.model.PointsSource
+import com.adamfoerster.mdhabits.core.domain.model.Recurrence
+import com.adamfoerster.mdhabits.core.domain.model.Task
+import com.adamfoerster.mdhabits.core.domain.usecase.PenalizeMissedHabitsUseCase
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDate

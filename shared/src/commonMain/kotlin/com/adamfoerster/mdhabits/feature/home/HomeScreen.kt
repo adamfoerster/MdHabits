@@ -37,8 +37,8 @@ import com.adamfoerster.mdhabits.core.datetime.WeekRange
 import com.adamfoerster.mdhabits.core.i18n.LocalStrings
 import com.adamfoerster.mdhabits.core.i18n.Strings
 import com.adamfoerster.mdhabits.core.presentation.ObserveAsEvents
-import com.adamfoerster.mdhabits.domain.model.PointsEvent
-import com.adamfoerster.mdhabits.domain.model.Recurrence
+import com.adamfoerster.mdhabits.core.domain.model.PointsEvent
+import com.adamfoerster.mdhabits.core.domain.model.Recurrence
 import com.adamfoerster.mdhabits.core.designsystem.components.Chevron
 import com.adamfoerster.mdhabits.core.designsystem.components.GearIcon
 import com.adamfoerster.mdhabits.core.designsystem.components.GlyphPlate

@@ -1,7 +1,7 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.platform.DesktopAppSettings
-import com.adamfoerster.mdhabits.platform.DesktopVaultFileSystem
+import com.adamfoerster.mdhabits.core.platform.DesktopAppSettings
+import com.adamfoerster.mdhabits.core.platform.DesktopVaultFileSystem
 import kotlinx.coroutines.test.runTest
 import java.io.File
 import java.nio.file.Files

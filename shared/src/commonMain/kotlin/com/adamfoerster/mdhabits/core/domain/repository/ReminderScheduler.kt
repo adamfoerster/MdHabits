@@ -1,6 +1,6 @@
-package com.adamfoerster.mdhabits.domain.repository
+package com.adamfoerster.mdhabits.core.domain.repository
 
-import com.adamfoerster.mdhabits.domain.model.ReminderPlan
+import com.adamfoerster.mdhabits.core.domain.model.ReminderPlan
 
 /**
  * Hands task reminders to the platform's notification system (AlarmManager on Android,

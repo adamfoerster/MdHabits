@@ -4,10 +4,10 @@ import androidx.lifecycle.viewModelScope
 import com.adamfoerster.mdhabits.core.i18n.LocaleController
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryThemeRepository
-import com.adamfoerster.mdhabits.domain.model.AnnualTheme
-import com.adamfoerster.mdhabits.domain.model.Task
-import com.adamfoerster.mdhabits.domain.repository.HealthDataSource
-import com.adamfoerster.mdhabits.domain.repository.UnsupportedHealthDataSource
+import com.adamfoerster.mdhabits.core.domain.model.AnnualTheme
+import com.adamfoerster.mdhabits.core.domain.model.Task
+import com.adamfoerster.mdhabits.core.domain.repository.HealthDataSource
+import com.adamfoerster.mdhabits.core.domain.repository.UnsupportedHealthDataSource
 import com.adamfoerster.mdhabits.core.data.storage.VaultMigrator
 import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
 import com.adamfoerster.mdhabits.core.data.storage.VaultSelection
@@ -210,7 +210,7 @@ class SettingsViewModelTest : MainDispatcherTest() {
     @Test
     fun pickedFolderIsInTheStateBeforeAnyCollector() = runTest {
         val settings = FakeAppSettings()
-        val mdPrayer = object : com.adamfoerster.mdhabits.domain.repository.MdPrayerRepository {
+        val mdPrayer = object : com.adamfoerster.mdhabits.core.domain.repository.MdPrayerRepository {
             override suspend fun looksLikeMdPrayerVault(ref: String) = true
             override suspend fun completedDates(ref: String, range: com.adamfoerster.mdhabits.core.datetime.WeekRange) =
                 emptySet<kotlinx.datetime.LocalDate>()

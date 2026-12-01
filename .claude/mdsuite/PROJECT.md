@@ -32,4 +32,5 @@
 - [x] **G5** Packages `ui/`, `storage/` → `feature/`, `core/data`, `core/designsystem` layout.
 - [x] **G6** CHANGELOG → Keep-a-Changelog form with `[Unreleased]`.
 - [x] **G7** `Strings` at the 255-parameter limit → split into nested groups. Done: 13 groups in `Strings.kt`, 19 unread strings removed.
-- [ ] **G8** `domain/` → `core/domain` (MDSUITE §2 target); `platform/` actuals stay for now.
+- [x] **G8** `domain/` → `core/domain`, `platform/` → `core/platform` (android/ios/desktop); exception: the two reminder receivers keep `…mdhabits.platform` (alarm PendingIntents + manifest).
+- [ ] **G9** Features (settings, onboarding) and App.kt import core/data (VaultMigrator/VaultPicker/VaultInspector/PointsReport) directly; core/domain imports core.i18n/core.settings → domain interfaces (§2 layering).

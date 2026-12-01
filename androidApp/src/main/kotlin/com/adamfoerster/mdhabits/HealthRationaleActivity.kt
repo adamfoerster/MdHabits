@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.adamfoerster.mdhabits.di.initKoinOnce
-import com.adamfoerster.mdhabits.platform.AndroidVaultBridge
+import com.adamfoerster.mdhabits.core.platform.AndroidVaultBridge
 import com.adamfoerster.mdhabits.feature.health.HealthPrivacyApp
 
 /**

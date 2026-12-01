@@ -1,10 +1,10 @@
 package com.adamfoerster.mdhabits
 
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
-import com.adamfoerster.mdhabits.domain.model.Recurrence
-import com.adamfoerster.mdhabits.domain.model.Task
-import com.adamfoerster.mdhabits.domain.usecase.CreateTaskUseCase
-import com.adamfoerster.mdhabits.domain.usecase.InvalidTaskRequestException
+import com.adamfoerster.mdhabits.core.domain.model.Recurrence
+import com.adamfoerster.mdhabits.core.domain.model.Task
+import com.adamfoerster.mdhabits.core.domain.usecase.CreateTaskUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.InvalidTaskRequestException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DayOfWeek

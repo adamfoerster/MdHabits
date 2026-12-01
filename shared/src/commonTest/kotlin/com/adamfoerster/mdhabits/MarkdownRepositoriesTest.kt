@@ -8,13 +8,13 @@ import com.adamfoerster.mdhabits.core.data.markdown.MarkdownThemeRepository
 import com.adamfoerster.mdhabits.core.data.markdown.MarkdownValueRepository
 import com.adamfoerster.mdhabits.core.data.markdown.MarkdownWeekStore
 import com.adamfoerster.mdhabits.core.data.markdown.MarkdownWeeklyReviewRepository
-import com.adamfoerster.mdhabits.domain.model.AnnualTheme
-import com.adamfoerster.mdhabits.domain.model.Objective
-import com.adamfoerster.mdhabits.domain.model.PersonalValue
-import com.adamfoerster.mdhabits.domain.model.PointsEvent
-import com.adamfoerster.mdhabits.domain.model.PointsSource
-import com.adamfoerster.mdhabits.domain.model.Task
-import com.adamfoerster.mdhabits.domain.model.WeeklyReview
+import com.adamfoerster.mdhabits.core.domain.model.AnnualTheme
+import com.adamfoerster.mdhabits.core.domain.model.Objective
+import com.adamfoerster.mdhabits.core.domain.model.PersonalValue
+import com.adamfoerster.mdhabits.core.domain.model.PointsEvent
+import com.adamfoerster.mdhabits.core.domain.model.PointsSource
+import com.adamfoerster.mdhabits.core.domain.model.Task
+import com.adamfoerster.mdhabits.core.domain.model.WeeklyReview
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.Instant
@@ -68,10 +68,10 @@ class MarkdownRepositoriesTest {
     @Test
     fun penaltiesAndRewardsPersist() = runTest {
         MarkdownPenaltyRepository(vault).upsert(
-            com.adamfoerster.mdhabits.domain.model.Penalty("p-1", "Dormir tarde", 10),
+            com.adamfoerster.mdhabits.core.domain.model.Penalty("p-1", "Dormir tarde", 10),
         )
         MarkdownRewardRepository(vault).upsert(
-            com.adamfoerster.mdhabits.domain.model.Reward("r-1", "Jantar fora", 50),
+            com.adamfoerster.mdhabits.core.domain.model.Reward("r-1", "Jantar fora", 50),
         )
 
         assertEquals("Dormir tarde", MarkdownPenaltyRepository(vault).getPenalty("p-1")?.name)

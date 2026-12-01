@@ -1,4 +1,4 @@
-package com.adamfoerster.mdhabits.platform
+package com.adamfoerster.mdhabits.core.platform
 
 import android.content.Context
 import androidx.health.connect.client.HealthConnectClient
@@ -9,9 +9,9 @@ import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
-import com.adamfoerster.mdhabits.domain.model.DailyHealth
-import com.adamfoerster.mdhabits.domain.repository.HealthAvailability
-import com.adamfoerster.mdhabits.domain.repository.HealthDataSource
+import com.adamfoerster.mdhabits.core.domain.model.DailyHealth
+import com.adamfoerster.mdhabits.core.domain.repository.HealthAvailability
+import com.adamfoerster.mdhabits.core.domain.repository.HealthDataSource
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.datetime.LocalDate
 import java.time.Duration

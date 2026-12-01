@@ -3,10 +3,10 @@ package com.adamfoerster.mdhabits.feature.theme
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
-import com.adamfoerster.mdhabits.domain.model.AnnualTheme
-import com.adamfoerster.mdhabits.domain.model.Objective
-import com.adamfoerster.mdhabits.domain.repository.ThemeRepository
-import com.adamfoerster.mdhabits.domain.usecase.AchieveObjectiveUseCase
+import com.adamfoerster.mdhabits.core.domain.model.AnnualTheme
+import com.adamfoerster.mdhabits.core.domain.model.Objective
+import com.adamfoerster.mdhabits.core.domain.repository.ThemeRepository
+import com.adamfoerster.mdhabits.core.domain.usecase.AchieveObjectiveUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted

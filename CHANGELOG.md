@@ -15,6 +15,7 @@ The short, user-facing version of these notes is shown in the app (the "What's n
 
 - CHANGELOG.md now follows Keep a Changelog: an [Unreleased] section and dated version headings.
 - `Strings` is split into per-feature groups (`strings.home`, `strings.settings`, …); no displayed text changed.
+- Domain layer moved to `core/domain` and platform implementations to `core/platform`; the Android reminder receivers keep their class names so already-scheduled reminders still fire. No behaviour change.
 
 ### Removed
 

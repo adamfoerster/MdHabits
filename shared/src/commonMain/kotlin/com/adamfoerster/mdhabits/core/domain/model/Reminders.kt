@@ -1,4 +1,4 @@
-package com.adamfoerster.mdhabits.domain.model
+package com.adamfoerster.mdhabits.core.domain.model
 
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek

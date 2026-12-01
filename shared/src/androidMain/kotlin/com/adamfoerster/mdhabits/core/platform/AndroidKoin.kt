@@ -1,4 +1,4 @@
-package com.adamfoerster.mdhabits.platform
+package com.adamfoerster.mdhabits.core.platform
 
 import android.content.Context
 import com.adamfoerster.mdhabits.core.data.markdown.VaultWatcher

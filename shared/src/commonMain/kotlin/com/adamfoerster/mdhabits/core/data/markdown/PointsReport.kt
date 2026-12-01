@@ -3,9 +3,9 @@ package com.adamfoerster.mdhabits.core.data.markdown
 import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
 import com.adamfoerster.mdhabits.core.platform.AppInfo
 import com.adamfoerster.mdhabits.core.settings.AppSettings
-import com.adamfoerster.mdhabits.domain.model.PointsEvent
-import com.adamfoerster.mdhabits.domain.model.displayLabel
-import com.adamfoerster.mdhabits.domain.repository.TaskRepository
+import com.adamfoerster.mdhabits.core.domain.model.PointsEvent
+import com.adamfoerster.mdhabits.core.domain.model.displayLabel
+import com.adamfoerster.mdhabits.core.domain.repository.TaskRepository
 import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.Clock

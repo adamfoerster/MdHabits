@@ -2,16 +2,16 @@ package com.adamfoerster.mdhabits.di
 
 import com.adamfoerster.mdhabits.core.platform.AppInfo
 import com.adamfoerster.mdhabits.core.settings.AppSettings
-import com.adamfoerster.mdhabits.domain.repository.HealthDataSource
-import com.adamfoerster.mdhabits.domain.repository.ReminderScheduler
-import com.adamfoerster.mdhabits.platform.AndroidReminderScheduler
-import com.adamfoerster.mdhabits.platform.AndroidAppInfo
-import com.adamfoerster.mdhabits.platform.AndroidAppSettings
-import com.adamfoerster.mdhabits.platform.AndroidHealthConnectSource
-import com.adamfoerster.mdhabits.platform.AndroidVaultBridge
-import com.adamfoerster.mdhabits.platform.AndroidNoteCacheStorage
-import com.adamfoerster.mdhabits.platform.AndroidVaultFileSystem
-import com.adamfoerster.mdhabits.platform.AndroidVaultPicker
+import com.adamfoerster.mdhabits.core.domain.repository.HealthDataSource
+import com.adamfoerster.mdhabits.core.domain.repository.ReminderScheduler
+import com.adamfoerster.mdhabits.core.platform.AndroidReminderScheduler
+import com.adamfoerster.mdhabits.core.platform.AndroidAppInfo
+import com.adamfoerster.mdhabits.core.platform.AndroidAppSettings
+import com.adamfoerster.mdhabits.core.platform.AndroidHealthConnectSource
+import com.adamfoerster.mdhabits.core.platform.AndroidVaultBridge
+import com.adamfoerster.mdhabits.core.platform.AndroidNoteCacheStorage
+import com.adamfoerster.mdhabits.core.platform.AndroidVaultFileSystem
+import com.adamfoerster.mdhabits.core.platform.AndroidVaultPicker
 import com.adamfoerster.mdhabits.core.data.storage.NoteCacheStorage
 import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 import com.adamfoerster.mdhabits.core.data.storage.VaultPicker

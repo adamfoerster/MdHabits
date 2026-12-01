@@ -36,10 +36,10 @@ import androidx.glance.text.TextDecoration
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.adamfoerster.mdhabits.MainActivity
-import com.adamfoerster.mdhabits.domain.model.Recurrence
-import com.adamfoerster.mdhabits.domain.usecase.WidgetTask
-import com.adamfoerster.mdhabits.platform.AndroidWidgetData
-import com.adamfoerster.mdhabits.platform.WidgetContent
+import com.adamfoerster.mdhabits.core.domain.model.Recurrence
+import com.adamfoerster.mdhabits.core.domain.usecase.WidgetTask
+import com.adamfoerster.mdhabits.core.platform.AndroidWidgetData
+import com.adamfoerster.mdhabits.core.platform.WidgetContent
 import com.adamfoerster.mdhabits.core.designsystem.theme.Paper
 
 /**

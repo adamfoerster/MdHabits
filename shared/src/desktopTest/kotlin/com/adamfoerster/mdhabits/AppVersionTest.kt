@@ -1,7 +1,7 @@
 package com.adamfoerster.mdhabits
 
 import com.adamfoerster.mdhabits.core.releasenotes.ReleaseNotes
-import com.adamfoerster.mdhabits.platform.DesktopAppInfo
+import com.adamfoerster.mdhabits.core.platform.DesktopAppInfo
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

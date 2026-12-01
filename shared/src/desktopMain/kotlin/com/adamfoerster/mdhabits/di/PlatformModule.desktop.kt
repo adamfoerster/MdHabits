@@ -2,15 +2,15 @@ package com.adamfoerster.mdhabits.di
 
 import com.adamfoerster.mdhabits.core.platform.AppInfo
 import com.adamfoerster.mdhabits.core.settings.AppSettings
-import com.adamfoerster.mdhabits.domain.repository.HealthDataSource
-import com.adamfoerster.mdhabits.domain.repository.ReminderScheduler
-import com.adamfoerster.mdhabits.domain.repository.UnsupportedHealthDataSource
-import com.adamfoerster.mdhabits.domain.repository.UnsupportedReminderScheduler
-import com.adamfoerster.mdhabits.platform.DesktopAppInfo
-import com.adamfoerster.mdhabits.platform.DesktopAppSettings
-import com.adamfoerster.mdhabits.platform.DesktopNoteCacheStorage
-import com.adamfoerster.mdhabits.platform.DesktopVaultFileSystem
-import com.adamfoerster.mdhabits.platform.DesktopVaultPicker
+import com.adamfoerster.mdhabits.core.domain.repository.HealthDataSource
+import com.adamfoerster.mdhabits.core.domain.repository.ReminderScheduler
+import com.adamfoerster.mdhabits.core.domain.repository.UnsupportedHealthDataSource
+import com.adamfoerster.mdhabits.core.domain.repository.UnsupportedReminderScheduler
+import com.adamfoerster.mdhabits.core.platform.DesktopAppInfo
+import com.adamfoerster.mdhabits.core.platform.DesktopAppSettings
+import com.adamfoerster.mdhabits.core.platform.DesktopNoteCacheStorage
+import com.adamfoerster.mdhabits.core.platform.DesktopVaultFileSystem
+import com.adamfoerster.mdhabits.core.platform.DesktopVaultPicker
 import com.adamfoerster.mdhabits.core.data.storage.NoteCacheStorage
 import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 import com.adamfoerster.mdhabits.core.data.storage.VaultPicker

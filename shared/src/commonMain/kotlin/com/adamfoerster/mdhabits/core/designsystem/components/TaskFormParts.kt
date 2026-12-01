@@ -22,7 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.adamfoerster.mdhabits.domain.model.ReminderTime
+import com.adamfoerster.mdhabits.core.domain.model.ReminderTime
 import com.adamfoerster.mdhabits.core.designsystem.theme.Paper
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate

@@ -25,18 +25,18 @@ MdHabits/
 │   └── src/
 │       ├── commonMain/kotlin/com/adamfoerster/mdhabits/
 │       │   ├── core/
-│       │   │   ├── data/        storage/ (VaultFileSystem, CachedVaultFileSystem, VaultPicker, per-platform file access), markdown/ (repositories, codecs, week store, watcher), repo/ (InMemory* for ViewModel tests)
+│       │   │   ├── data/        storage/ (VaultFileSystem, CachedVaultFileSystem, VaultPicker), markdown/ (repositories, codecs, week store, watcher), repo/ (InMemory* for ViewModel tests)
 │       │   │   ├── designsystem/ theme/ (Theme.kt — Paper palette + PaperFonts) and components/ (reusable widgets: Paper.kt, PaperIcons.kt, EntityFormSheet.kt, NumberCircle.kt)
-│       │   │   └── …            datetime (WeekCalculator), i18n (Strings), presentation (ObserveAsEvents), settings, ids, releasenotes
-│       │   ├── domain/          model/ (data classes), repository/ (interfaces), usecase/
+│       │   │   ├── domain/      model/ (data classes), repository/ (interfaces), usecase/
+│       │   │   └── …            datetime (WeekCalculator), i18n (Strings), platform (AppInfo; each platform source set's implementations live in core/platform), presentation (ObserveAsEvents), settings, ids, releasenotes
 │       │   ├── di/              Koin modules (Modules.kt) + expect platformModule()
 │       │   ├── feature/         health/ home/ onboarding/ redeem/ register/ report/ review/ settings/ theme/ (Screen + ViewModel each; features never import each other)
 │       │   └── navigation/      Routes.kt (type-safe destinations), MainScaffold.kt (tab bar), NewTaskRequest.kt
 │       ├── commonMain/composeResources/font/   Bundled TTFs (Caveat, Karla, Lora)
-│       ├── androidMain/         Android actuals (platformModule, settings, locale)
-│       ├── iosMain/             iOS actuals (MainViewController, platformModule, settings, locale)
+│       ├── androidMain/         Android actuals (platformModule, settings, locale) — implementations in `core/platform/`
+│       ├── iosMain/             iOS actuals (MainViewController, platformModule, settings, locale) — implementations in `core/platform/`
 │       ├── commonTest/          Shared unit tests (run on every target)
-│       ├── desktopMain/         Desktop actuals (platformModule, Preferences settings, file vault, Swing picker)
+│       ├── desktopMain/         Desktop actuals (platformModule, Preferences settings, file vault, Swing picker) — implementations in `core/platform/`
 │       ├── desktopTest/         Desktop-target tests (also runs commonTest on the JVM)
 │       ├── androidHostTest/     JVM-hosted tests
 │       └── iosTest/             iOS-target tests
@@ -47,7 +47,7 @@ MdHabits/
 
 ### Architecture conventions
 
-- **Layering:** `feature`/`navigation` → `domain` (usecases/repositories) → `core/data`. Nothing above the
+- **Layering:** `feature`/`navigation` → `core/domain` (usecases/repositories) ← `core/data`. Nothing above the
   repository interfaces knows about files or Markdown.
 - **MVI:** every stateful screen is a `*Root` + `*Screen` pair over a Koin-injected `*ViewModel` (`koinViewModel()`) that exposes
   `state: StateFlow<*State>`, `events: Flow<*Event>` and `onAction(*Action)`. `*Root` holds the VM, collects the state, observes
@@ -76,7 +76,7 @@ Do all of the following, in order, for any change to app behavior:
 
 1. **Add or update tests.** Put shared-logic tests in `shared/src/commonTest`. Cover the
    new behavior (a use case, a ViewModel state transition, a calculator, etc.). Prefer
-   testing `domain`/`core` and ViewModel logic over UI.
+   testing `core/domain`, `core/data` and ViewModel logic over UI.
 2. **Make the tests pass.** Run and confirm green:
    - `./gradlew :shared:testAndroidHostTest`
    - `./gradlew :shared:desktopTest`
@@ -137,6 +137,7 @@ entry and the iOS project disagree.
 
 ## Notes & gotchas
 
+- `ReminderReceiver`/`ReminderBootReceiver` stay in package `com.adamfoerster.mdhabits.platform` (androidMain `platform/ReminderReceivers.kt`): scheduled alarms and the manifest name them; renaming drops users' reminders after an update.
 - Release is minified with R8: anything instantiated by name (Glance `ActionCallback`, AppFunctions, nav routes) needs a rule in `androidApp/proguard-rules.pro`, and `verifyR8Output` must list it.
 - `kotlinx-datetime` is pinned to `0.8.0-0.6.x-compat` in the version catalog because the
   standard 0.6.2 breaks iOS/native on Kotlin 2.4. Don't "upgrade" it blindly.
@@ -219,7 +220,7 @@ entry and the iOS project disagree.
   `backgroundScope` work isn't run by `advanceUntilIdle`, so advance time and call `runCurrent()`.
 - Android components that run without `MainActivity` — the home-screen widget (`androidApp/.../widget`)
   and the Gemini AppFunction (`androidApp/.../appfunctions`, Android 16+) — reach the shared code through
-  `platform/AndroidKoin.ready` (sets the vault context, starts Koin, refreshes from the vault) and must
+  `core/platform/AndroidKoin.ready` (sets the vault context, starts Koin, refreshes from the vault) and must
   `flush()` the `VaultFileSystem` after writing, since their process may die right after. The AppFunction's
   KDoc *is* its description for the assistant (`isDescribedByKDoc = true`); keep it accurate.
 - `VaultFileSystem` implementations resolve the storage root from `AppSettings.vaultRef`

@@ -1,11 +1,11 @@
-package com.adamfoerster.mdhabits.domain.usecase
+package com.adamfoerster.mdhabits.core.domain.usecase
 
 import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
 import com.adamfoerster.mdhabits.core.i18n.LocaleController
 import com.adamfoerster.mdhabits.core.i18n.stringsFor
-import com.adamfoerster.mdhabits.domain.model.planReminders
-import com.adamfoerster.mdhabits.domain.repository.ReminderScheduler
-import com.adamfoerster.mdhabits.domain.repository.TaskRepository
+import com.adamfoerster.mdhabits.core.domain.model.planReminders
+import com.adamfoerster.mdhabits.core.domain.repository.ReminderScheduler
+import com.adamfoerster.mdhabits.core.domain.repository.TaskRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow

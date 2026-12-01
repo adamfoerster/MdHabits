@@ -26,12 +26,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.adamfoerster.mdhabits.core.i18n.LocalStrings
-import com.adamfoerster.mdhabits.domain.model.HealthComparison
-import com.adamfoerster.mdhabits.domain.model.HealthGoal
-import com.adamfoerster.mdhabits.domain.model.HealthMetric
-import com.adamfoerster.mdhabits.domain.model.Recurrence
-import com.adamfoerster.mdhabits.domain.model.ReminderTime
-import com.adamfoerster.mdhabits.domain.model.Task
+import com.adamfoerster.mdhabits.core.domain.model.HealthComparison
+import com.adamfoerster.mdhabits.core.domain.model.HealthGoal
+import com.adamfoerster.mdhabits.core.domain.model.HealthMetric
+import com.adamfoerster.mdhabits.core.domain.model.Recurrence
+import com.adamfoerster.mdhabits.core.domain.model.ReminderTime
+import com.adamfoerster.mdhabits.core.domain.model.Task
 import com.adamfoerster.mdhabits.core.designsystem.theme.Paper
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
@@ -444,9 +444,9 @@ fun TaskPickerSheet(
 /** The design's "penalty list mode" sheet: tap a penalty to apply it. */
 @Composable
 fun PenaltyListSheet(
-    penalties: List<com.adamfoerster.mdhabits.domain.model.Penalty>,
+    penalties: List<com.adamfoerster.mdhabits.core.domain.model.Penalty>,
     onDismiss: () -> Unit,
-    onApply: (com.adamfoerster.mdhabits.domain.model.Penalty) -> Unit,
+    onApply: (com.adamfoerster.mdhabits.core.domain.model.Penalty) -> Unit,
 ) {
     val strings = LocalStrings.current
     PaperSheet(title = strings.sheets.penaltySheetTitle, subtitle = strings.sheets.penaltySheetSub, onDismiss = onDismiss) {

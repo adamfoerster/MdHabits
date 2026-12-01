@@ -1,10 +1,10 @@
-package com.adamfoerster.mdhabits.domain.usecase
+package com.adamfoerster.mdhabits.core.domain.usecase
 
 import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
-import com.adamfoerster.mdhabits.domain.model.Recurrence
-import com.adamfoerster.mdhabits.domain.model.Task
-import com.adamfoerster.mdhabits.domain.model.TaskInstance
-import com.adamfoerster.mdhabits.domain.repository.TaskRepository
+import com.adamfoerster.mdhabits.core.domain.model.Recurrence
+import com.adamfoerster.mdhabits.core.domain.model.Task
+import com.adamfoerster.mdhabits.core.domain.model.TaskInstance
+import com.adamfoerster.mdhabits.core.domain.repository.TaskRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 

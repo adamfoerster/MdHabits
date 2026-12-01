@@ -1,11 +1,11 @@
 package com.adamfoerster.mdhabits.core.designsystem.components
 
 import com.adamfoerster.mdhabits.core.i18n.Strings
-import com.adamfoerster.mdhabits.domain.model.HealthComparison
-import com.adamfoerster.mdhabits.domain.model.HealthGoal
-import com.adamfoerster.mdhabits.domain.model.HealthMetric
-import com.adamfoerster.mdhabits.domain.model.Recurrence
-import com.adamfoerster.mdhabits.domain.model.Task
+import com.adamfoerster.mdhabits.core.domain.model.HealthComparison
+import com.adamfoerster.mdhabits.core.domain.model.HealthGoal
+import com.adamfoerster.mdhabits.core.domain.model.HealthMetric
+import com.adamfoerster.mdhabits.core.domain.model.Recurrence
+import com.adamfoerster.mdhabits.core.domain.model.Task
 import kotlinx.datetime.isoDayNumber
 import kotlin.math.abs
 import kotlin.math.roundToLong

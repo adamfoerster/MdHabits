@@ -8,8 +8,8 @@ import androidx.appfunctions.AppFunctionSerializable
 import androidx.appfunctions.AppFunctionService
 import androidx.appfunctions.AppFunctionServiceEntryPoint
 import androidx.appfunctions.AppFunctionStringValueConstraint
-import com.adamfoerster.mdhabits.domain.usecase.InvalidTaskRequestException
-import com.adamfoerster.mdhabits.platform.AndroidTaskCreator
+import com.adamfoerster.mdhabits.core.domain.usecase.InvalidTaskRequestException
+import com.adamfoerster.mdhabits.core.platform.AndroidTaskCreator
 import com.adamfoerster.mdhabits.widget.TasksWidget
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers

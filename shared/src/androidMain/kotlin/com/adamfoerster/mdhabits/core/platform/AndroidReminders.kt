@@ -1,19 +1,18 @@
-package com.adamfoerster.mdhabits.platform
+package com.adamfoerster.mdhabits.core.platform
 
 import android.Manifest
 import android.app.AlarmManager
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
-import com.adamfoerster.mdhabits.domain.model.ReminderPlan
-import com.adamfoerster.mdhabits.domain.model.ReminderTime
-import com.adamfoerster.mdhabits.domain.model.nextReminderAt
-import com.adamfoerster.mdhabits.domain.repository.ReminderScheduler
+import com.adamfoerster.mdhabits.core.domain.model.ReminderPlan
+import com.adamfoerster.mdhabits.core.domain.model.ReminderTime
+import com.adamfoerster.mdhabits.core.domain.model.nextReminderAt
+import com.adamfoerster.mdhabits.core.domain.repository.ReminderScheduler
+import com.adamfoerster.mdhabits.platform.ReminderReceiver
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DayOfWeek
@@ -143,39 +142,4 @@ internal object ReminderAlarms {
             )
         }
     }.getOrDefault(emptyList())
-}
-
-/** Posts the notification of a fired reminder, then arms the one after it. */
-class ReminderReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        val taskId = intent.getStringExtra(ReminderAlarms.EXTRA_TASK_ID) ?: return
-        val plan = ReminderAlarms.find(context, taskId) ?: return
-        post(context, plan)
-        ReminderAlarms.arm(context, plan)
-    }
-
-    private fun post(context: Context, plan: ReminderPlan) {
-        val manager = context.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(ReminderAlarms.CHANNEL_ID, "Reminders", NotificationManager.IMPORTANCE_DEFAULT),
-        )
-        val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
-            PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        }
-        val notification = android.app.Notification.Builder(context, ReminderAlarms.CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_popup_reminder)
-            .setContentTitle(plan.title)
-            .setContentText(plan.body)
-            .setContentIntent(open)
-            .setAutoCancel(true)
-            .build()
-        runCatching { manager.notify(plan.taskId.hashCode(), notification) }
-    }
-}
-
-/** Re-arms the reminders after the device restarts. */
-class ReminderBootReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_BOOT_COMPLETED) ReminderAlarms.rearmAll(context)
-    }
 }

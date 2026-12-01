@@ -3,11 +3,11 @@ package com.adamfoerster.mdhabits.feature.redeem
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
-import com.adamfoerster.mdhabits.domain.model.Reward
-import com.adamfoerster.mdhabits.domain.repository.PointsLedgerRepository
-import com.adamfoerster.mdhabits.domain.repository.RewardRepository
-import com.adamfoerster.mdhabits.domain.usecase.RedeemResult
-import com.adamfoerster.mdhabits.domain.usecase.RedeemRewardUseCase
+import com.adamfoerster.mdhabits.core.domain.model.Reward
+import com.adamfoerster.mdhabits.core.domain.repository.PointsLedgerRepository
+import com.adamfoerster.mdhabits.core.domain.repository.RewardRepository
+import com.adamfoerster.mdhabits.core.domain.usecase.RedeemResult
+import com.adamfoerster.mdhabits.core.domain.usecase.RedeemRewardUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted

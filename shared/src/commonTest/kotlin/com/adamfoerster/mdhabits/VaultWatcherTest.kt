@@ -7,10 +7,10 @@ import com.adamfoerster.mdhabits.core.data.markdown.MarkdownValueRepository
 import com.adamfoerster.mdhabits.core.data.markdown.MarkdownWeekStore
 import com.adamfoerster.mdhabits.core.data.markdown.VaultWatcher
 import com.adamfoerster.mdhabits.core.data.markdown.WeekNote
-import com.adamfoerster.mdhabits.domain.model.AnnualTheme
-import com.adamfoerster.mdhabits.domain.model.PersonalValue
-import com.adamfoerster.mdhabits.domain.model.TaskInstance
-import com.adamfoerster.mdhabits.domain.model.completing
+import com.adamfoerster.mdhabits.core.domain.model.AnnualTheme
+import com.adamfoerster.mdhabits.core.domain.model.PersonalValue
+import com.adamfoerster.mdhabits.core.domain.model.TaskInstance
+import com.adamfoerster.mdhabits.core.domain.model.completing
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy

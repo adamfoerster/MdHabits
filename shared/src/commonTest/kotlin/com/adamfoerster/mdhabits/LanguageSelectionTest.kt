@@ -11,7 +11,7 @@ import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryThemeRepository
 import com.adamfoerster.mdhabits.core.data.markdown.VaultInspector
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryValueRepository
-import com.adamfoerster.mdhabits.domain.repository.UnsupportedHealthDataSource
+import com.adamfoerster.mdhabits.core.domain.repository.UnsupportedHealthDataSource
 import com.adamfoerster.mdhabits.core.data.storage.VaultMigrator
 import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
 import com.adamfoerster.mdhabits.core.data.storage.VaultSelection

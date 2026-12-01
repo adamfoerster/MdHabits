@@ -1,11 +1,11 @@
-package com.adamfoerster.mdhabits.platform
+package com.adamfoerster.mdhabits.core.platform
 
 import android.content.Context
 import com.adamfoerster.mdhabits.core.i18n.LocaleController
 import com.adamfoerster.mdhabits.core.i18n.Strings
 import com.adamfoerster.mdhabits.core.i18n.stringsFor
-import com.adamfoerster.mdhabits.domain.usecase.WidgetSnapshot
-import com.adamfoerster.mdhabits.domain.usecase.WidgetTasksUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.WidgetSnapshot
+import com.adamfoerster.mdhabits.core.domain.usecase.WidgetTasksUseCase
 import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 import kotlinx.coroutines.CancellationException
 

@@ -12,10 +12,10 @@ import com.adamfoerster.mdhabits.core.data.markdown.MarkdownWeekStore
 import com.adamfoerster.mdhabits.core.data.markdown.VaultInspector
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryThemeRepository
-import com.adamfoerster.mdhabits.domain.model.AnnualTheme
-import com.adamfoerster.mdhabits.domain.model.Penalty
-import com.adamfoerster.mdhabits.domain.model.Task
-import com.adamfoerster.mdhabits.domain.repository.UnsupportedHealthDataSource
+import com.adamfoerster.mdhabits.core.domain.model.AnnualTheme
+import com.adamfoerster.mdhabits.core.domain.model.Penalty
+import com.adamfoerster.mdhabits.core.domain.model.Task
+import com.adamfoerster.mdhabits.core.domain.repository.UnsupportedHealthDataSource
 import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 import com.adamfoerster.mdhabits.core.data.storage.VaultMigrator
 import com.adamfoerster.mdhabits.core.data.storage.VaultPicker
