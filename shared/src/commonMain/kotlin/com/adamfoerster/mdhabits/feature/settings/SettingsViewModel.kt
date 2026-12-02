@@ -2,7 +2,7 @@ package com.adamfoerster.mdhabits.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekCalculator
 import com.adamfoerster.mdhabits.core.i18n.Lang
 import com.adamfoerster.mdhabits.core.i18n.LocaleController
 import com.adamfoerster.mdhabits.core.platform.AppInfo

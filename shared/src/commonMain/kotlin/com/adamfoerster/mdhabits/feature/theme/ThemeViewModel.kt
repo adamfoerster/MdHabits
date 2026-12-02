@@ -2,7 +2,7 @@ package com.adamfoerster.mdhabits.feature.theme
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekCalculator
 import com.adamfoerster.mdhabits.core.domain.model.AnnualTheme
 import com.adamfoerster.mdhabits.core.domain.model.Objective
 import com.adamfoerster.mdhabits.core.domain.repository.ThemeRepository

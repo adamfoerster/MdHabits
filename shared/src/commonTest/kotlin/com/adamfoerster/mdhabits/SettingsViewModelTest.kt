@@ -212,7 +212,7 @@ class SettingsViewModelTest : MainDispatcherTest() {
         val settings = FakeAppSettings()
         val mdPrayer = object : com.adamfoerster.mdhabits.core.domain.repository.MdPrayerRepository {
             override suspend fun looksLikeMdPrayerVault(ref: String) = true
-            override suspend fun completedDates(ref: String, range: com.adamfoerster.mdhabits.core.datetime.WeekRange) =
+            override suspend fun completedDates(ref: String, range: com.adamfoerster.mdhabits.core.domain.datetime.WeekRange) =
                 emptySet<kotlinx.datetime.LocalDate>()
         }
         val viewModel = SettingsViewModel(

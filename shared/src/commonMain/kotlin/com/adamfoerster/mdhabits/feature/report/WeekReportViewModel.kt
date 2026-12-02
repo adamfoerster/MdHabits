@@ -2,8 +2,8 @@ package com.adamfoerster.mdhabits.feature.report
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
-import com.adamfoerster.mdhabits.core.datetime.WeekRange
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekCalculator
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekRange
 import com.adamfoerster.mdhabits.core.domain.model.PointsEvent
 import com.adamfoerster.mdhabits.core.domain.model.WeeklyReport
 import com.adamfoerster.mdhabits.core.domain.repository.PointsLedgerRepository

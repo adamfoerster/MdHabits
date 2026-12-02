@@ -1,6 +1,6 @@
 package com.adamfoerster.mdhabits.core.data.markdown
 
-import com.adamfoerster.mdhabits.core.datetime.WeekRange
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekRange
 import com.adamfoerster.mdhabits.core.domain.repository.MdPrayerRepository
 import com.adamfoerster.mdhabits.core.data.storage.VaultFileSystem
 import kotlinx.datetime.LocalDate

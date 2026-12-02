@@ -1,4 +1,4 @@
-package com.adamfoerster.mdhabits.core
+package com.adamfoerster.mdhabits.core.domain
 
 import kotlin.random.Random
 

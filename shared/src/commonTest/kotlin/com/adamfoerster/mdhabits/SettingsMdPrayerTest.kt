@@ -1,6 +1,6 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.core.datetime.WeekRange
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekRange
 import com.adamfoerster.mdhabits.core.i18n.LocaleController
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryPointsLedgerRepository
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository

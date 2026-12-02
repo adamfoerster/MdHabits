@@ -2,7 +2,7 @@ package com.adamfoerster.mdhabits.feature.redeem
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekCalculator
 import com.adamfoerster.mdhabits.core.domain.model.Reward
 import com.adamfoerster.mdhabits.core.domain.repository.PointsLedgerRepository
 import com.adamfoerster.mdhabits.core.domain.repository.RewardRepository

@@ -1,7 +1,7 @@
 package com.adamfoerster.mdhabits.core.domain.usecase
 
-import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
-import com.adamfoerster.mdhabits.core.newId
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekCalculator
+import com.adamfoerster.mdhabits.core.domain.newId
 import com.adamfoerster.mdhabits.core.domain.model.Recurrence
 import com.adamfoerster.mdhabits.core.domain.model.Task
 import com.adamfoerster.mdhabits.core.domain.model.stampHabitSince

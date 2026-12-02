@@ -1,8 +1,8 @@
 package com.adamfoerster.mdhabits.core.domain.usecase
 
-import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
-import com.adamfoerster.mdhabits.core.datetime.WeekRange
-import com.adamfoerster.mdhabits.core.newId
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekCalculator
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekRange
+import com.adamfoerster.mdhabits.core.domain.newId
 import com.adamfoerster.mdhabits.core.domain.repository.HealthSettings
 import com.adamfoerster.mdhabits.core.domain.repository.MdPrayerSettings
 import com.adamfoerster.mdhabits.core.domain.model.Objective

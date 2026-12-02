@@ -1,6 +1,6 @@
 package com.adamfoerster.mdhabits.core.data.markdown
 
-import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekCalculator
 import com.adamfoerster.mdhabits.core.domain.model.DailyHealth
 import com.adamfoerster.mdhabits.core.domain.model.PointsEvent
 import com.adamfoerster.mdhabits.core.domain.model.TaskInstance

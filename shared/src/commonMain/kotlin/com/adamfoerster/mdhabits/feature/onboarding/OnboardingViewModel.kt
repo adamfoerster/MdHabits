@@ -2,10 +2,10 @@ package com.adamfoerster.mdhabits.feature.onboarding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekCalculator
 import com.adamfoerster.mdhabits.core.i18n.Lang
 import com.adamfoerster.mdhabits.core.i18n.LocaleController
-import com.adamfoerster.mdhabits.core.newId
+import com.adamfoerster.mdhabits.core.domain.newId
 import com.adamfoerster.mdhabits.core.settings.AppSettings
 import com.adamfoerster.mdhabits.core.domain.model.AnnualTheme
 import com.adamfoerster.mdhabits.core.domain.model.Objective

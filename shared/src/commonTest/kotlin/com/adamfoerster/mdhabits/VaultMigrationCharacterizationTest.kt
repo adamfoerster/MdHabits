@@ -15,7 +15,7 @@ import com.adamfoerster.mdhabits.core.domain.model.VaultSelection
 import com.adamfoerster.mdhabits.core.domain.model.AnnualTheme
 import com.adamfoerster.mdhabits.core.domain.repository.MdPrayerRepository
 import com.adamfoerster.mdhabits.core.domain.repository.UnsupportedHealthDataSource
-import com.adamfoerster.mdhabits.core.datetime.WeekRange
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekRange
 import com.adamfoerster.mdhabits.core.i18n.LocaleController
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryTaskRepository
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryThemeRepository

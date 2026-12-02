@@ -26,7 +26,7 @@ import com.adamfoerster.mdhabits.core.domain.usecase.SyncMdPrayerUseCase
 import com.adamfoerster.mdhabits.core.domain.repository.MdPrayerRepository
 import com.adamfoerster.mdhabits.core.domain.repository.PenaltyRepository
 import com.adamfoerster.mdhabits.core.domain.repository.PointsLedgerRepository
-import com.adamfoerster.mdhabits.core.datetime.WeekRange
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekRange
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow

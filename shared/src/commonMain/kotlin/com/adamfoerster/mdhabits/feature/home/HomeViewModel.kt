@@ -2,9 +2,9 @@ package com.adamfoerster.mdhabits.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.adamfoerster.mdhabits.core.datetime.MonthGrid
-import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
-import com.adamfoerster.mdhabits.core.datetime.WeekRange
+import com.adamfoerster.mdhabits.core.domain.datetime.MonthGrid
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekCalculator
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekRange
 import com.adamfoerster.mdhabits.core.domain.model.Penalty
 import com.adamfoerster.mdhabits.core.domain.model.PointsEvent
 import com.adamfoerster.mdhabits.core.domain.model.PointsSource

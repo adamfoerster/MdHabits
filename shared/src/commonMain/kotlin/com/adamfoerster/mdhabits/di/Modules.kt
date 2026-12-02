@@ -1,6 +1,6 @@
 package com.adamfoerster.mdhabits.di
 
-import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekCalculator
 import com.adamfoerster.mdhabits.core.i18n.LocaleController
 import com.adamfoerster.mdhabits.core.releasenotes.ReleaseNotesTracker
 import com.adamfoerster.mdhabits.core.settings.AppSettings

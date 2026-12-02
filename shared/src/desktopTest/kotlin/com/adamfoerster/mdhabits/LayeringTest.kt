@@ -24,15 +24,19 @@ class LayeringTest {
         fail("commonMain not found")
     }
 
-    private fun imports(folder: String): List<Pair<String, String>> =
-        File(commonMain(), folder).walkTopDown()
+    private fun imports(folder: String): List<Pair<String, String>> {
+        val files = File(commonMain(), folder).walkTopDown()
             .filter { it.isFile && it.extension == "kt" }
+            .toList()
+        assertTrue(files.isNotEmpty(), "no .kt under $folder")
+        return files.asSequence()
             .flatMap { file ->
                 file.readLines().map { it.trim() }
-                    .filter { it.startsWith("import $root.") }
+                    .filter { it.startsWith("import ") }
                     .map { file.name to it.removePrefix("import ") }
             }
             .toList()
+    }
 
     @Test
     fun features_and_navigation_do_not_import_core_data() {
@@ -41,9 +45,8 @@ class LayeringTest {
     }
 
     @Test
-    fun core_domain_depends_only_on_itself_plus_the_g10_utilities() {
-        // G10 (open): WeekCalculator/WeekRange and newId still live outside core/domain.
-        val allowed = listOf("$root.core.domain.", "$root.core.datetime.", "$root.core.newId")
+    fun core_domain_depends_only_on_itself_and_kotlin() {
+        val allowed = listOf("kotlin.", "kotlinx.", "$root.core.domain.")
         val bad = imports("core/domain").filter { (_, i) -> allowed.none { i.startsWith(it) } }
         assertTrue(bad.isEmpty(), "core/domain imports outside the allow-list: $bad")
     }

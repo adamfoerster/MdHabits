@@ -1,6 +1,6 @@
 package com.adamfoerster.mdhabits.core.domain.usecase
 
-import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekCalculator
 import com.adamfoerster.mdhabits.core.domain.model.planReminders
 import com.adamfoerster.mdhabits.core.domain.repository.ReminderScheduler
 import com.adamfoerster.mdhabits.core.domain.repository.ReminderTexts

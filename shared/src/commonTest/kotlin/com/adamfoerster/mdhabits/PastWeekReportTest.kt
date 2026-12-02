@@ -1,6 +1,6 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.core.newId
+import com.adamfoerster.mdhabits.core.domain.newId
 import com.adamfoerster.mdhabits.core.data.markdown.MarkdownPointsLedgerRepository
 import com.adamfoerster.mdhabits.core.data.markdown.MarkdownTaskRepository
 import com.adamfoerster.mdhabits.core.data.markdown.MarkdownWeekStore

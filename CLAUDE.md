@@ -27,8 +27,8 @@ MdHabits/
 │       │   ├── core/
 │       │   │   ├── data/        storage/ (VaultFileSystem, CachedVaultFileSystem), markdown/ (repositories, codecs, week store, watcher), repo/ (InMemory* for ViewModel tests)
 │       │   │   ├── designsystem/ theme/ (Theme.kt — Paper palette + PaperFonts) and components/ (reusable widgets: Paper.kt, PaperIcons.kt, EntityFormSheet.kt, NumberCircle.kt)
-│       │   │   ├── domain/      model/ (data classes), repository/ (interfaces), usecase/
-│       │   │   └── …            datetime (WeekCalculator), i18n (Strings), platform (AppInfo; each platform source set's implementations live in core/platform), presentation (ObserveAsEvents, VaultPicker), settings, ids, releasenotes
+│       │   │   ├── domain/      model/ (data classes), repository/ (interfaces), usecase/, datetime/ (WeekCalculator), Id.kt (newId)
+│       │   │   └── …            i18n (Strings), platform (AppInfo; each platform source set's implementations live in core/platform), presentation (ObserveAsEvents, VaultPicker), settings, releasenotes
 │       │   ├── di/              Koin modules (Modules.kt) + expect platformModule()
 │       │   ├── feature/         health/ home/ onboarding/ redeem/ register/ report/ review/ settings/ theme/ (Screen + ViewModel each; features never import each other)
 │       │   └── navigation/      Routes.kt (type-safe destinations), MainScaffold.kt (tab bar), NewTaskRequest.kt
@@ -48,7 +48,7 @@ MdHabits/
 ### Architecture conventions
 
 - **Layering:** `feature`/`navigation` → `core/domain` (usecases/repositories) ← `core/data`. Nothing above the
-  repository interfaces knows about files or Markdown. Features never import `core/data`: they use domain ports (`VaultMigration`, `VaultInspection`, `PointsReportWriter`, …) bound in `di/Modules.kt`. `core/domain` imports only `core/datetime` and `core/newId` (G10). `App.kt` and `di/` are the composition root. `LayeringTest` enforces this.
+  repository interfaces knows about files or Markdown. Features never import `core/data`: they use domain ports (`VaultMigration`, `VaultInspection`, `PointsReportWriter`, …) bound in `di/Modules.kt`. `core/domain` imports nothing outside itself except Kotlin/kotlinx. `App.kt` and `di/` are the composition root. `LayeringTest` enforces this.
 - **MVI:** every stateful screen is a `*Root` + `*Screen` pair over a Koin-injected `*ViewModel` (`koinViewModel()`) that exposes
   `state: StateFlow<*State>`, `events: Flow<*Event>` and `onAction(*Action)`. `*Root` holds the VM, collects the state, observes
   one-off events via `core/presentation/ObserveAsEvents` (toasts) and intercepts navigation actions; `*Screen` takes `state` + `onAction`

@@ -34,4 +34,4 @@
 - [x] **G7** `Strings` at the 255-parameter limit → split into nested groups. Done: 13 groups in `Strings.kt`, 19 unread strings removed.
 - [x] **G8** `domain/` → `core/domain`, `platform/` → `core/platform` (android/ios/desktop); exception: the two reminder receivers keep `…mdhabits.platform` (alarm PendingIntents + manifest).
 - [x] **G9** Features no longer import core/data (domain ports `VaultMigration`, `VaultInspection`, `PointsReportWriter`; `VaultPicker` moved to core/presentation; `MdPrayerSettings`/`HealthSettings`/`ReminderTexts` keep core/domain off i18n and settings); `LayeringTest` guards it. App.kt stays the composition root.
-- [ ] **G10** core/domain still imports core.datetime (WeekCalculator/WeekRange) and core.newId → move them into core/domain (or inject a Today port), per §2 "depends on NOTHING".
+- [x] **G10** core/domain still imports core.datetime (WeekCalculator/WeekRange) and core.newId → move them into core/domain (or inject a Today port), per §2 "depends on NOTHING". → relocated to `core/domain/datetime` and `core/domain/Id.kt`; no port (both are pure); `LayeringTest` allows only kotlin/kotlinx

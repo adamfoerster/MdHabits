@@ -1,7 +1,7 @@
 package com.adamfoerster.mdhabits
 
-import com.adamfoerster.mdhabits.core.datetime.WeekCalculator
-import com.adamfoerster.mdhabits.core.datetime.WeekRange
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekCalculator
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekRange
 import com.adamfoerster.mdhabits.core.platform.AppInfo
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryHealthLogRepository
 import com.adamfoerster.mdhabits.core.data.repo.InMemoryPointsLedgerRepository

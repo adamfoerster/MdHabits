@@ -1,4 +1,4 @@
-package com.adamfoerster.mdhabits.core.datetime
+package com.adamfoerster.mdhabits.core.domain.datetime
 
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DateTimeUnit

@@ -1,6 +1,6 @@
 package com.adamfoerster.mdhabits.core.domain.repository
 
-import com.adamfoerster.mdhabits.core.datetime.WeekRange
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekRange
 import com.adamfoerster.mdhabits.core.domain.model.AnnualTheme
 import com.adamfoerster.mdhabits.core.domain.model.DailyHealth
 import com.adamfoerster.mdhabits.core.domain.model.Penalty

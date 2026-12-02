@@ -19,8 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.adamfoerster.mdhabits.core.datetime.MonthGrid
-import com.adamfoerster.mdhabits.core.datetime.WeekRow
+import com.adamfoerster.mdhabits.core.domain.datetime.MonthGrid
+import com.adamfoerster.mdhabits.core.domain.datetime.WeekRow
 import com.adamfoerster.mdhabits.core.i18n.LocalStrings
 import com.adamfoerster.mdhabits.core.designsystem.theme.Paper
 
