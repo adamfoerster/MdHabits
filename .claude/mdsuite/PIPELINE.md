@@ -46,6 +46,7 @@ Otherwise Agent `publisher` with the work folder.
 - Gate result, review rounds used, anything unverified (iOS, device-only).
 - Artifacts table from publish.md (or why publishing was skipped).
 - The suggested commit message(s) in fenced blocks.
+- **Show the evidence, since the owner often follows via Remote Control:** send every screenshot from `<work>/screens/` with `SendUserFile` (display `render`; skip superseded duplicates, keep the latest round), and list the other artifacts of the task (plan.md, tests.md, impl.md, review.md, publish.md) as clickable links in the report.
 **Never commit, stage or offer to.**
 
 ## Rules for you

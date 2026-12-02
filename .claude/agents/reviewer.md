@@ -27,11 +27,19 @@ You never edit source or test files — only `.claude/work/<slug>/review.md`.
    - **Release hygiene §3:** version agrees everywhere, CHANGELOG in KaC form, in-app notes written for users.
    - Scope creep, dead code, comments that explain *what* instead of *why*.
 
+4. **Visual check (feature/fix with any on-screen effect):** after the gate is green, run the debug app on an
+   emulator with sample data and capture screenshots of the affected screens, covering each distinct state
+   (e.g. default, expanded/collapsed, empty, after an interaction). Seed data ONLY into the debug build's
+   app-private vault (`adb run-as`), never the user's real vault. Save PNGs in `.claude/work/<slug>/screens/`,
+   look at them yourself, and list each file plus any visual defect (clipping, wrong count, bad contrast,
+   untranslated text) in review.md under `## Visual`; a defect is a MUST. Skip only for changes with no UI
+   effect, and say so. If no emulator is available, say so under Notes.
 ## Output — write `.claude/work/<slug>/review.md`
 ```
 Verdict: APPROVED | CHANGES_REQUESTED      Round: N
 Gate: <command> → PASS|FAIL
 ## MUST   (blocking; file:line, what is wrong, what would fix it)
+## Visual (screenshots taken, files, defects; or "n/a: no UI effect")
 ## SHOULD (non-blocking improvements)
 ## Notes  (unverified areas, e.g. iOS)
 ```
