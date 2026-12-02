@@ -229,8 +229,8 @@ internal fun flattenStrings(s: Strings): Map<String, String> {
     m["revStartWeek"] = s.review.startWeek
     m["seeWeeks"] = s.home.seeWeeks
     m["weekPickerTitle"] = s.report.weekPickerTitle
-    m["showPastDays"] = s.home.showPastDays
-    m["hidePastDays"] = s.home.hidePastDays
+    m["adhocDueSection"] = s.home.adhocDueSection
+    m["pastDaysSection"] = s.home.pastDaysSection
     m["weekPickerSub"] = s.report.weekPickerSub
     m["weekPickerEmpty"] = s.report.weekPickerEmpty
     m["repReadOnly"] = s.report.readOnly

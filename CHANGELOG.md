@@ -11,8 +11,17 @@ The short, user-facing version of these notes is shown in the app (the "What's n
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-01
+
+_Collapsible Home groups_
+
+### Added
+
+- Home groups tasks into collapsible sections (Today, This week, This month, ad-hoc with a deadline, other ad-hoc, previous days), each with a pending count and an arrow to fold/unfold; ad-hoc tasks with a deadline get their own section ordered by due date. Other ad-hoc tasks and previous days start folded.
+
 ### Changed
 
+- The *Show previous days* link became the collapsible *Previous days* group.
 - CHANGELOG.md now follows Keep a Changelog: an [Unreleased] section and dated version headings.
 - `Strings` is split into per-feature groups (`strings.home`, `strings.settings`, …); no displayed text changed.
 - Domain layer moved to `core/domain` and platform implementations to `core/platform`; the Android reminder receivers keep their class names so already-scheduled reminders still fire. No behaviour change.

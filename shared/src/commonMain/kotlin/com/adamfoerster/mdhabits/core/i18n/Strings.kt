@@ -105,8 +105,8 @@ private val En = Strings(
         weeklyReviewSub = "Report + journal of the week",
         emptyTasks = "No tasks for this week.",
         seeWeeks = "past weeks",
-        showPastDays = "Show previous days",
-        hidePastDays = "Hide previous days",
+        adhocDueSection = "With a deadline",
+        pastDaysSection = "Previous days",
     ),
     redeemScreen = RedeemStrings(
         title = "Trade your points",
@@ -388,8 +388,8 @@ private val Pt = Strings(
         weeklyReviewSub = "Relatório + diário da semana",
         emptyTasks = "Nenhuma tarefa nesta semana.",
         seeWeeks = "ver semanas",
-        showPastDays = "Mostrar dias anteriores",
-        hidePastDays = "Ocultar dias anteriores",
+        adhocDueSection = "Avulsas com prazo",
+        pastDaysSection = "Dias anteriores",
     ),
     redeemScreen = RedeemStrings(
         title = "Troque seus pontos",
@@ -671,8 +671,8 @@ private val Es = Strings(
         weeklyReviewSub = "Informe + diario de la semana",
         emptyTasks = "No hay tareas esta semana.",
         seeWeeks = "ver semanas",
-        showPastDays = "Mostrar días anteriores",
-        hidePastDays = "Ocultar días anteriores",
+        adhocDueSection = "Sueltas con plazo",
+        pastDaysSection = "Días anteriores",
     ),
     redeemScreen = RedeemStrings(
         title = "Canjea tus puntos",
@@ -975,8 +975,8 @@ data class HomeStrings(
     /** The link on Home's week badge that opens the past-weeks calendar. */
     val seeWeeks: String,
     /** Home's toggle for the ended days of the weeks still open, which can still be checked off. */
-    val showPastDays: String,
-    val hidePastDays: String,
+    val adhocDueSection: String,
+    val pastDaysSection: String,
 ) {
     fun doneOf(done: Int, total: Int): String =
         doneOfTemplate.replace("%1", done.toString()).replace("%2", total.toString())

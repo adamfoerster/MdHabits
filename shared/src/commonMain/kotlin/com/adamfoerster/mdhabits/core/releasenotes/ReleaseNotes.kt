@@ -44,6 +44,16 @@ object ReleaseNotes {
 
     val all: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "0.31.0",
+            features = listOf(
+                LocalizedText(
+                    "The Home screen groups your tasks into sections you can fold and unfold with the arrow. Ad-hoc tasks with a deadline now have their own section, sorted by due date.",
+                    "A tela inicial agrupa suas tarefas em seções que você pode dobrar e desdobrar pela seta. Tarefas avulsas com prazo agora têm uma seção própria, ordenada pelo prazo.",
+                    "La pantalla de inicio agrupa tus tareas en secciones que puedes plegar y desplegar con la flecha. Las tareas sueltas con plazo ahora tienen su propia sección, ordenada por fecha límite.",
+                ),
+            ),
+        ),
+        ReleaseNote(
             version = "0.30.2",
             features = listOf(
                 LocalizedText(

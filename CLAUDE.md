@@ -185,7 +185,7 @@ entry and the iOS project disagree.
 - Past weeks are read-only: Home's week badge opens a calendar (`WeekPickerSheet`, built from
   `WeekCalculator.monthGrid`) listing only weeks `PointsLedgerRepository.observeRecordedWeekIds`
   reports, and the week it opens (`WeekReportScreen`) only reads the ledger and that week's review.
-  Editing stays on Home, which is always the current week — plus, under *Show previous days*
+  Editing stays on Home, which is always the current week — plus, in the collapsible *Previous days* group
   (`HomeState.pastDays`), the ended days of the weeks still open (`WeekCalculator.isPastClosing`
   and `isWeekClosed` both false), whose per-day tasks can be checked off late. Checking off an
   ended habit day reverses its `HABIT_MISS` charge, and unchecking one charges it right away

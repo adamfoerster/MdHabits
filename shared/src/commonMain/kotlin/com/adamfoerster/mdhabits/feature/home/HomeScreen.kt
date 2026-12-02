@@ -98,7 +98,7 @@ fun HomeScreen(state: HomeState, onAction: (HomeAction) -> Unit) {
     val strings = LocalStrings.current
     var showPenalties by remember { mutableStateOf(false) }
     var showWeeks by remember { mutableStateOf(false) }
-    var showPastDays by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(HomeGroup.defaultExpanded) }
 
     Box(Modifier.fillMaxSize().background(Paper.bg)) {
         Column(
@@ -171,42 +171,25 @@ fun HomeScreen(state: HomeState, onAction: (HomeAction) -> Unit) {
                 if (allTasks.isEmpty() && !state.loading) {
                     Text(strings.home.emptyTasks, Modifier.padding(top = 14.dp), style = sansStyle(14.sp, Paper.muted))
                 }
-                val sections = listOf(
-                    strings.home.todaySection to state.todayTasks,
-                    strings.home.weeklySection to state.weeklyTasks,
-                    strings.cad.monthlySection to state.monthlyTasks,
-                    strings.home.adhocSection to state.visibleAdhocTasks,
-                ).filter { it.second.isNotEmpty() }
-                sections.forEachIndexed { index, (label, rows) ->
-                    TaskSectionLabel(label, topPadding = if (index == 0) 12 else 16)
-                    rows.forEach { row -> TaskRow(row, strings) { toggled -> onAction(HomeAction.OnToggleTask(row.task, toggled)) } }
-                }
-
-                // Penalties applied this week, in the penalty colour so they never read as tasks.
-                if (state.appliedPenalties.isNotEmpty()) {
-                    TaskSectionLabel(strings.home.penaltiesSection, topPadding = 16, color = Paper.danger)
-                    state.appliedPenalties.forEach { PenaltyRow(it) }
-                }
-
-                // Points spent on rewards today, in the clay colour: spent, not lost like a penalty.
-                if (state.todayRedemptions.isNotEmpty()) {
-                    TaskSectionLabel(strings.report.redemptions, topPadding = 16, color = Paper.clay)
-                    state.todayRedemptions.forEach { PenaltyRow(it, Paper.clay, Paper.claySoft) }
-                }
-
-                // Earlier days of the weeks still open, collapsed by default: a day forgotten can
-                // still be checked off until its week closes.
-                if (state.pastDays.isNotEmpty()) {
-                    Text(
-                        if (showPastDays) strings.home.hidePastDays else strings.home.showPastDays,
-                        Modifier
-                            .padding(top = 14.dp)
-                            .paperClick { showPastDays = !showPastDays }
-                            .padding(vertical = 4.dp),
-                        style = sansStyle(12.sp, Paper.accent, FontWeight.SemiBold)
-                            .copy(textDecoration = TextDecoration.Underline),
+                state.taskGroups.forEachIndexed { index, group ->
+                    val open = group in expanded
+                    GroupHeader(
+                        label = when (group) {
+                            HomeGroup.TODAY -> strings.home.todaySection
+                            HomeGroup.WEEKLY -> strings.home.weeklySection
+                            HomeGroup.MONTHLY -> strings.cad.monthlySection
+                            HomeGroup.ADHOC_DUE -> strings.home.adhocDueSection
+                            HomeGroup.ADHOC_OTHER -> strings.home.adhocSection
+                            HomeGroup.PAST_DAYS -> strings.home.pastDaysSection
+                        },
+                        pending = state.pendingCount(group),
+                        expanded = open,
+                        topPadding = if (index == 0) 12 else 16,
+                        onToggle = { expanded = expanded.toggled(group) },
                     )
-                    if (showPastDays) {
+                    if (!open) return@forEachIndexed
+                    if (group == HomeGroup.PAST_DAYS) {
+                        // A day forgotten can still be checked off until its week closes.
                         state.pastDays.forEach { pastDay ->
                             val date = pastDay.date
                             TaskSectionLabel(
@@ -220,7 +203,23 @@ fun HomeScreen(state: HomeState, onAction: (HomeAction) -> Unit) {
                                 }
                             }
                         }
+                    } else {
+                        state.rowsOf(group).forEach { row ->
+                            TaskRow(row, strings) { toggled -> onAction(HomeAction.OnToggleTask(row.task, toggled)) }
+                        }
                     }
+                }
+
+                // Penalties applied this week, in the penalty colour so they never read as tasks.
+                if (state.appliedPenalties.isNotEmpty()) {
+                    TaskSectionLabel(strings.home.penaltiesSection, topPadding = 16, color = Paper.danger)
+                    state.appliedPenalties.forEach { PenaltyRow(it) }
+                }
+
+                // Points spent on rewards today, in the clay colour: spent, not lost like a penalty.
+                if (state.todayRedemptions.isNotEmpty()) {
+                    TaskSectionLabel(strings.report.redemptions, topPadding = 16, color = Paper.clay)
+                    state.todayRedemptions.forEach { PenaltyRow(it, Paper.clay, Paper.claySoft) }
                 }
 
                 // Weekly review CTA — only until the review creates this week's note.
@@ -365,6 +364,22 @@ private fun TaskSectionLabel(text: String, topPadding: Int = 12, color: Color = 
         Modifier.padding(top = topPadding.dp, bottom = 2.dp),
         style = sansStyle(10.sp, color.copy(alpha = 0.7f), FontWeight.Bold).copy(letterSpacing = 1.4.sp),
     )
+}
+
+/** A collapsible group's header: label, how many rows are still open, and a chevron (right folded, down open). */
+@Composable
+private fun GroupHeader(label: String, pending: Int, expanded: Boolean, topPadding: Int, onToggle: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().paperClick(onClick = onToggle).padding(top = topPadding.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            if (pending > 0) "${label.uppercase()} · $pending" else label.uppercase(),
+            style = sansStyle(10.sp, Paper.accent.copy(alpha = 0.7f), FontWeight.Bold).copy(letterSpacing = 1.4.sp),
+        )
+        Spacer(Modifier.weight(1f))
+        Box(Modifier.rotate(if (expanded) 90f else 0f)) { Chevron(left = false, color = Paper.accent, size = 14.dp) }
+    }
 }
 
 /** A penalty or a redemption: no checkbox (it can't be undone from here), name and cost in [color]. */

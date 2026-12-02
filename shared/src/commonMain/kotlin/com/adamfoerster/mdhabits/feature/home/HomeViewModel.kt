@@ -96,6 +96,10 @@ data class HomeState(
      * (struck through). Ones finished in an earlier week are history and stay off.
      */
     val visibleAdhocTasks: List<HomeTaskRow> = emptyList(),
+    /** [visibleAdhocTasks] with a deadline: pending first, then by due date. */
+    val dueAdhocTasks: List<HomeTaskRow> = emptyList(),
+    /** [visibleAdhocTasks] without a deadline. */
+    val otherAdhocTasks: List<HomeTaskRow> = emptyList(),
     /** The penalties applied this week by hand, newest first — each one a negative [PointsEvent]. */
     val appliedPenalties: List<PointsEvent> = emptyList(),
     /** The rewards redeemed today, newest first — points spent, each one a negative [PointsEvent]. */
@@ -251,6 +255,9 @@ class HomeViewModel(
             monthlyTasks = rows.filter { it.task.recurrence == Recurrence.MONTHLY },
             adhocTasks = adhocRows,
             visibleAdhocTasks = adhocRows,
+            dueAdhocTasks = adhocRows.filter { it.task.dueDate != null }
+                .sortedWith(compareBy({ it.completed }, { it.task.dueDate }, { it.task.title })),
+            otherAdhocTasks = adhocRows.filter { it.task.dueDate == null },
             // The ledger has no change feed of its own, but every entry moves the balance this
             // combine already watches, so reading the week here keeps the list current.
             appliedPenalties = weekEvents
