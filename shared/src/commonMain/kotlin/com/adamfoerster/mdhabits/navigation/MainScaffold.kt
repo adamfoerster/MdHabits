@@ -134,6 +134,7 @@ fun MainScaffold() {
                     onOpenRedeem = { switchTab(RedeemTab) },
                     onOpenReview = { navController.navigate(ReviewRoute("current")) },
                     onOpenWeekReport = { weekId -> navController.navigate(WeekReportRoute(weekId)) },
+                    reviewGate = { ReviewRoot(onBack = {}, blocking = true) },
                 )
             }
             composable<RedeemTab> { RedeemRoot() }

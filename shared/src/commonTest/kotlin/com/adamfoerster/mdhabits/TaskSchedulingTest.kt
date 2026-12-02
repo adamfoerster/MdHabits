@@ -74,6 +74,7 @@ class HomeSectionsTest : MainDispatcherTest() {
         penalizeMissedHabits = habitSweep(tasks, ledger, iso),
         syncHealth = disabledHealthSync(fixedWeekCalculator(iso)),
         healthLogRepository = InMemoryHealthLogRepository(),
+        reviewDue = noReviewDue(),
     )
 
     @Test

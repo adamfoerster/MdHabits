@@ -6,6 +6,9 @@ import com.adamfoerster.mdhabits.core.domain.model.HealthComparison
 import com.adamfoerster.mdhabits.core.domain.model.HealthGoal
 import com.adamfoerster.mdhabits.core.domain.model.HealthMetric
 import com.adamfoerster.mdhabits.core.domain.model.Objective
+import com.adamfoerster.mdhabits.core.domain.model.ObjectiveProgress
+import com.adamfoerster.mdhabits.core.domain.model.WeekStats
+import kotlinx.serialization.json.intOrNull
 import com.adamfoerster.mdhabits.core.domain.model.Penalty
 import com.adamfoerster.mdhabits.core.domain.model.PersonalValue
 import com.adamfoerster.mdhabits.core.domain.model.PointsEvent
@@ -270,10 +273,18 @@ object MarkdownCodecs {
                     note.pointsAtWeekStart?.let { put("pointsAtWeekStart", JsonPrimitive(it)) }
                     if (note.closed) note.pointsAtWeekEnd?.let { put("pointsAtWeekEnd", JsonPrimitive(it)) }
                     note.review?.let { review ->
-                        put("ratings", JsonObject(review.objectiveRatings.mapValues { JsonPrimitive(it.value) }))
+                        if (review.objectiveRatings.isNotEmpty()) {
+                            put("ratings", JsonObject(review.objectiveRatings.mapValues { JsonPrimitive(it.value) }))
+                        }
                         put("planned", review.plannedTaskIds.toJsonArray())
                         review.submittedAt?.let { put("submittedAt", JsonPrimitive(it.toString())) }
+                        if (review.feeling.isNotBlank()) put("feeling", JsonPrimitive(review.feeling))
+                        if (review.objectiveProgress.isNotEmpty()) {
+                            put("progress", JsonObject(review.objectiveProgress.mapValues { JsonPrimitive(it.value.name) }))
+                        }
+                        review.stats?.let { put("stats", encodeStats(it)) }
                     }
+                    putAll(note.extraFields)
                 },
                 body = listOfNotNull(
                     note.review?.journal?.trim()?.takeIf { it.isNotEmpty() },
@@ -308,7 +319,7 @@ object MarkdownCodecs {
         val sections = if (readBody) splitSections(doc.body) else emptyMap()
         val journal = sections[null].orEmpty().joinToString("\n").trim()
         val hasReview = journal.isNotEmpty() ||
-            listOf("ratings", "planned", "submittedAt").any { it in doc.fields }
+            listOf("ratings", "planned", "submittedAt", "feeling", "progress", "stats").any { it in doc.fields }
         val review = if (hasReview) {
             WeeklyReview(
                 weekId = weekId,
@@ -316,6 +327,9 @@ object MarkdownCodecs {
                 objectiveRatings = decodeRatings(doc),
                 plannedTaskIds = doc.stringList("planned"),
                 submittedAt = doc.string("submittedAt")?.toInstantOrNull(),
+                feeling = doc.string("feeling").orEmpty(),
+                objectiveProgress = decodeProgress(doc),
+                stats = (doc.fields["stats"] as? JsonObject)?.let(::decodeStats),
             )
         } else {
             null
@@ -329,8 +343,63 @@ object MarkdownCodecs {
             closed = closed,
             pointsAtWeekStart = pointsAtWeekStart,
             pointsAtWeekEnd = pointsAtWeekEnd.takeIf { closed },
+            extraFields = doc.fields.filterKeys { it !in WEEK_KNOWN_KEYS },
         )
     }
+
+    private val WEEK_KNOWN_KEYS = setOf(
+        "week", "closed", "pointsAtWeekStart", "pointsAtWeekEnd",
+        "ratings", "planned", "submittedAt", "feeling", "progress", "stats",
+    )
+
+    private fun encodeStats(stats: WeekStats): JsonObject = JsonObject(
+        linkedMapOf(
+            "completions" to JsonPrimitive(stats.completions),
+            "tasksCompleted" to JsonPrimitive(stats.tasksCompleted),
+            "activeDays" to JsonPrimitive(stats.activeDays),
+            "habitDaysMissed" to JsonPrimitive(stats.habitDaysMissed),
+            "deadlinesMissed" to JsonPrimitive(stats.deadlinesMissed),
+            "penalties" to JsonPrimitive(stats.penalties),
+            "rewardsRedeemed" to JsonPrimitive(stats.rewardsRedeemed),
+            "objectivesAchieved" to JsonPrimitive(stats.objectivesAchieved),
+            "pointsEarned" to JsonPrimitive(stats.pointsEarned),
+            "pointsLost" to JsonPrimitive(stats.pointsLost),
+            "pointsSpent" to JsonPrimitive(stats.pointsSpent),
+            "net" to JsonPrimitive(stats.net),
+            "endingBalance" to JsonPrimitive(stats.endingBalance),
+            "byObjective" to JsonObject(stats.byObjective.mapValues { JsonPrimitive(it.value) }),
+        ),
+    )
+
+    private fun decodeStats(obj: JsonObject): WeekStats {
+        fun n(key: String) = (obj[key] as? JsonPrimitive)?.intOrNull ?: 0
+        return WeekStats(
+            completions = n("completions"),
+            tasksCompleted = n("tasksCompleted"),
+            activeDays = n("activeDays"),
+            habitDaysMissed = n("habitDaysMissed"),
+            deadlinesMissed = n("deadlinesMissed"),
+            penalties = n("penalties"),
+            rewardsRedeemed = n("rewardsRedeemed"),
+            objectivesAchieved = n("objectivesAchieved"),
+            pointsEarned = n("pointsEarned"),
+            pointsLost = n("pointsLost"),
+            pointsSpent = n("pointsSpent"),
+            net = n("net"),
+            endingBalance = n("endingBalance"),
+            byObjective = (obj["byObjective"] as? JsonObject)?.mapNotNull { (key, value) ->
+                (value as? JsonPrimitive)?.intOrNull?.let { key to it }
+            }?.toMap().orEmpty(),
+        )
+    }
+
+    private fun decodeProgress(doc: MarkdownDoc): Map<String, ObjectiveProgress> =
+        (doc.fields["progress"] as? JsonObject)?.mapNotNull { (key, value) ->
+            val progress = (value as? JsonPrimitive)?.content?.let { name ->
+                ObjectiveProgress.entries.firstOrNull { it.name == name }
+            }
+            progress?.let { key to it }
+        }?.toMap().orEmpty()
 
     private fun section(heading: String, lines: List<String>): String =
         "$heading\n\n" + lines.joinToString("\n")

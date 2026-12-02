@@ -44,6 +44,16 @@ object ReleaseNotes {
 
     val all: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "0.32.0",
+            features = listOf(
+                LocalizedText(
+                    "The weekly review now shows everything you did in the week, with stats that will feed your year-end review. Tell how the week felt in one line and whether each objective progressed, stayed the same or regressed. Home opens once the review is done.",
+                    "A revisão semanal agora mostra tudo o que você fez na semana, com estatísticas que vão alimentar a revisão do ano. Conte numa frase como foi a semana e se cada objetivo progrediu, ficou na mesma ou regrediu. A Home abre depois que a revisão é concluída.",
+                    "La revisión semanal ahora muestra todo lo que hiciste en la semana, con estadísticas que alimentarán tu revisión del año. Cuenta en una frase cómo fue la semana y si cada objetivo avanzó, se quedó igual o retrocedió. El Inicio se abre cuando terminas la revisión.",
+                ),
+            ),
+        ),
+        ReleaseNote(
             version = "0.31.0",
             features = listOf(
                 LocalizedText(

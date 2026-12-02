@@ -30,6 +30,8 @@ import com.adamfoerster.mdhabits.core.domain.usecase.AchieveObjectiveUseCase
 import com.adamfoerster.mdhabits.core.domain.usecase.ApplyPenaltyUseCase
 import com.adamfoerster.mdhabits.core.domain.usecase.CompleteTaskUseCase
 import com.adamfoerster.mdhabits.core.domain.usecase.CreateTaskUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.BuildWeekSummaryUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.ObserveWeeklyReviewDueUseCase
 import com.adamfoerster.mdhabits.core.domain.usecase.PenalizeMissedHabitsUseCase
 import com.adamfoerster.mdhabits.core.domain.usecase.RedeemRewardUseCase
 import com.adamfoerster.mdhabits.core.domain.repository.PointsReportWriter
@@ -128,6 +130,8 @@ val domainModule = module {
     factory { RedeemRewardUseCase(get(), get()) }
     factory { SyncMdPrayerUseCase(get<AppSettings>(), get(), get(), get(), get()) }
     factory { PenalizeMissedHabitsUseCase(get(), get(), get()) }
+    factory { BuildWeekSummaryUseCase(get(), get()) }
+    factory { ObserveWeeklyReviewDueUseCase(get(), get(), get()) }
     factory { SyncHealthUseCase(get<AppSettings>(), get(), get(), get(), get(), get(), get()) }
     factory { ReminderSyncer(get(), get(), get(), get()) }
     factory { WidgetTasksUseCase(get(), get(), get()) }
@@ -136,13 +140,13 @@ val domainModule = module {
 
 val viewModelModule = module {
     viewModel { OnboardingViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { HomeViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { RedeemViewModel(get(), get(), get(), get()) }
     viewModel { RegisterViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { SettingsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
     viewModel { DiagnosticsViewModel(get()) }
     viewModel { ThemeViewModel(get(), get(), get()) }
-    viewModel { ReviewViewModel(get(), get(), get(), get(), get()) }
+    viewModel { ReviewViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { WeekReportViewModel(get(), get(), get()) }
 }
 

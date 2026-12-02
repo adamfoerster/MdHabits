@@ -267,15 +267,53 @@ val SLIP_SOURCES: Set<PointsSource> = setOf(PointsSource.PENALTY, PointsSource.H
 val PointsEvent.displayLabel: String
     get() = if ((source == PointsSource.HABIT_MISS || source == PointsSource.DEADLINE_MISS) && '@' in refId) "$label (${refId.substringAfter('@')})" else label
 
+/** How the user felt an objective moved during the reviewed week. */
+enum class ObjectiveProgress { REGRESSED, SAME, PROGRESSED }
+
+/** The numbers of one week, snapshotted into the week note's frontmatter when its review is submitted. */
+data class WeekStats(
+    val completions: Int,
+    val tasksCompleted: Int,
+    val activeDays: Int,
+    val habitDaysMissed: Int,
+    val deadlinesMissed: Int,
+    val penalties: Int,
+    val rewardsRedeemed: Int,
+    val objectivesAchieved: Int,
+    val pointsEarned: Int,
+    val pointsLost: Int,
+    val pointsSpent: Int,
+    val net: Int,
+    val endingBalance: Int,
+    /** ObjectiveId -> completions of the tasks linked to it; only objectives with at least one. */
+    val byObjective: Map<String, Int>,
+)
+
+/** A task done in the week, [count] times. */
+data class DoneTask(val taskId: String, val title: String, val count: Int)
+
+/** Everything the weekly review shows about the week that ended. */
+data class WeekSummary(
+    val stats: WeekStats,
+    val doneTasks: List<DoneTask>,
+    val objectivesAchieved: List<PointsEvent>,
+    val redemptions: List<PointsEvent>,
+    val slips: List<PointsEvent>,
+)
+
 /** A weekly review. [submittedAt] is null while the review is still a draft. */
 data class WeeklyReview(
     val weekId: String,
     val journal: String = "",
-    /** ObjectiveId -> 1..5 sense of being close to (5) or far from (1) the objective. */
+    /** Legacy: ObjectiveId -> 1..5 sense of being close to the objective. Kept, no longer asked. */
     val objectiveRatings: Map<String, Int> = emptyMap(),
     /** Tasks the user chose to focus on next week. */
     val plannedTaskIds: List<String> = emptyList(),
     val submittedAt: Instant? = null,
+    /** One line on how the week felt. */
+    val feeling: String = "",
+    val objectiveProgress: Map<String, ObjectiveProgress> = emptyMap(),
+    val stats: WeekStats? = null,
 )
 
 /** A read-model assembled from the ledger + instances for the weekly report screen. */

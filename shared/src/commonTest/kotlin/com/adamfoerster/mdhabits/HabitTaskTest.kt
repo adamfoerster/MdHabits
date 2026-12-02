@@ -252,6 +252,7 @@ class HabitOnHomeTest : MainDispatcherTest() {
             penalizeMissedHabits = habitSweep(tasks, ledger, THURSDAY),
             syncHealth = disabledHealthSync(weekCalculator),
             healthLogRepository = InMemoryHealthLogRepository(),
+            reviewDue = noReviewDue(),
         )
         keepHot(vm.state)
 
@@ -288,6 +289,7 @@ class HabitOnHomeTest : MainDispatcherTest() {
             penalizeMissedHabits = habitSweep(tasks, ledger, THURSDAY),
             syncHealth = disabledHealthSync(weekCalculator),
             healthLogRepository = InMemoryHealthLogRepository(),
+            reviewDue = noReviewDue(),
         )
         keepHot(vm.state)
 

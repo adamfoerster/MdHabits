@@ -141,3 +141,10 @@ abstract class MainDispatcherTest {
         Dispatchers.resetMain()
     }
 }
+
+/** An [ObserveWeeklyReviewDueUseCase] over empty repositories: Home is never gated by a due review. */
+fun noReviewDue() = com.adamfoerster.mdhabits.core.domain.usecase.ObserveWeeklyReviewDueUseCase(
+    com.adamfoerster.mdhabits.core.data.repo.InMemoryWeeklyReviewRepository(),
+    InMemoryPointsLedgerRepository(),
+    fixedWeekCalculator(),
+)

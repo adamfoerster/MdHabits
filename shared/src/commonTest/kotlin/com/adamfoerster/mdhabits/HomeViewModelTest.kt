@@ -33,6 +33,9 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
+import com.adamfoerster.mdhabits.core.data.repo.InMemoryWeeklyReviewRepository
+import com.adamfoerster.mdhabits.core.domain.model.WeeklyReview
+import com.adamfoerster.mdhabits.core.domain.usecase.ObserveWeeklyReviewDueUseCase
 import com.adamfoerster.mdhabits.feature.home.HomeAction
 import com.adamfoerster.mdhabits.feature.home.HomeEvent
 import com.adamfoerster.mdhabits.feature.home.HomeState
@@ -86,6 +89,28 @@ class HomeViewModelTest : MainDispatcherTest() {
         )
     }
 
+    @Test
+    fun reviewDueMirrorsUseCase() = runTest {
+        val ledger = InMemoryPointsLedgerRepository()
+        val reviews = InMemoryWeeklyReviewRepository()
+        // Clock is Thu 2026-07-02 (W27); the previous week W26 has a record.
+        ledger.append(PointsEvent("e1", Instant.parse("2026-06-24T10:00:00Z"), "2026-W26", PointsSource.TASK, "t1", "A", 5))
+        val vm = newViewModel(ledger = ledger, reviews = reviews)
+        keepHot(vm.state)
+        assertTrue(vm.state.value.reviewDue)
+        assertFalse(vm.state.value.showReviewCta)
+
+        reviews.upsert(WeeklyReview("2026-W26", submittedAt = Instant.parse("2026-07-01T10:00:00Z")))
+        assertFalse(vm.state.value.reviewDue)
+    }
+
+    @Test
+    fun reviewIsNotDueWithoutARecordedPreviousWeek() = runTest {
+        val vm = newViewModel()
+        keepHot(vm.state)
+        assertFalse(vm.state.value.reviewDue)
+    }
+
     private fun newViewModel(
         tasks: InMemoryTaskRepository = InMemoryTaskRepository(),
         ledger: PointsLedgerRepository = InMemoryPointsLedgerRepository(),
@@ -94,6 +119,7 @@ class HomeViewModelTest : MainDispatcherTest() {
         healthLog: InMemoryHealthLogRepository = InMemoryHealthLogRepository(),
         syncHealth: SyncHealthUseCase? = null,
         syncMdPrayer: SyncMdPrayerUseCase? = null,
+        reviews: InMemoryWeeklyReviewRepository = InMemoryWeeklyReviewRepository(),
     ): HomeViewModel {
         val theme = InMemoryThemeRepository()
         val wc = fixedWeekCalculator()
@@ -110,6 +136,7 @@ class HomeViewModelTest : MainDispatcherTest() {
             penalizeMissedHabits = habitSweep(tasks, ledger),
             syncHealth = syncHealth ?: disabledHealthSync(wc),
             healthLogRepository = healthLog,
+            reviewDue = ObserveWeeklyReviewDueUseCase(reviews, ledger, wc),
         )
     }
 

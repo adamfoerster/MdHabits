@@ -19,6 +19,7 @@ import com.adamfoerster.mdhabits.core.domain.repository.ThemeRepository
 import com.adamfoerster.mdhabits.core.domain.repository.ValueRepository
 import com.adamfoerster.mdhabits.core.domain.usecase.ApplyPenaltyUseCase
 import com.adamfoerster.mdhabits.core.domain.usecase.CompleteTaskUseCase
+import com.adamfoerster.mdhabits.core.domain.usecase.ObserveWeeklyReviewDueUseCase
 import com.adamfoerster.mdhabits.core.domain.usecase.PenalizeMissedHabitsUseCase
 import com.adamfoerster.mdhabits.core.domain.usecase.SyncHealthUseCase
 import com.adamfoerster.mdhabits.core.domain.usecase.SyncMdPrayerUseCase
@@ -76,6 +77,7 @@ private data class HomeSources(
     val instances: List<TaskInstance>,
     val previousInstances: List<TaskInstance>,
     val weekStarted: Boolean,
+    val reviewDue: Boolean,
     val everCompleted: Set<String>,
 )
 
@@ -107,6 +109,8 @@ data class HomeState(
     val balance: Int = 0,
     /** True while the current week's note doesn't exist yet — the review is what creates it. */
     val showReviewCta: Boolean = false,
+    /** The previous week has records and no submitted review: Home gives way to the review until it is done. */
+    val reviewDue: Boolean = false,
     /**
      * The days before today whose week is still open, newest first — they can still be checked off
      * late. A closed week (its final balance written into its note) is settled and never listed.
@@ -155,6 +159,7 @@ class HomeViewModel(
     private val penalizeMissedHabits: PenalizeMissedHabitsUseCase,
     private val syncHealth: SyncHealthUseCase,
     healthLogRepository: HealthLogRepository,
+    private val reviewDue: ObserveWeeklyReviewDueUseCase,
 ) : ViewModel() {
 
     private val weekId: String = weekCalculator.weekId()
@@ -178,10 +183,10 @@ class HomeViewModel(
             taskRepository.observeTasks(activeOnly = true),
             taskRepository.observeInstances(weekId),
             taskRepository.observeInstances(previousWeekId),
-            taskRepository.observeWeekStarted(weekId),
+            combine(taskRepository.observeWeekStarted(weekId), reviewDue()) { started, due -> started to due },
             taskRepository.observeCompletedTaskIds(),
-        ) { tasks, instances, previousInstances, weekStarted, everCompleted ->
-            HomeSources(tasks, instances, previousInstances, weekStarted, everCompleted)
+        ) { tasks, instances, previousInstances, (weekStarted, due), everCompleted ->
+            HomeSources(tasks, instances, previousInstances, weekStarted, due, everCompleted)
         },
         themeRepository.observeTheme(year),
         ledgerRepository.observeBalance(),
@@ -189,7 +194,7 @@ class HomeViewModel(
         combine(healthLogRepository.observeWeek(weekId), healthLogRepository.observeWeek(previousWeekId)) { current, previous ->
             previous + current
         },
-    ) { (tasks, instances, previousInstances, weekStarted, everCompleted), theme, balance, values, health ->
+    ) { (tasks, instances, previousInstances, weekStarted, reviewIsDue, everCompleted), theme, balance, values, health ->
         val today = weekCalculator.today()
         val healthToday = health.find { it.date == today }
         val (_, weekNumber) = weekCalculator.isoWeek(today)
@@ -267,7 +272,8 @@ class HomeViewModel(
                 .filter { it.source == PointsSource.REWARD && weekCalculator.dateOf(it.timestamp) == today }
                 .sortedByDescending { it.timestamp },
             balance = balance,
-            showReviewCta = !weekStarted,
+            showReviewCta = !weekStarted && !reviewIsDue,
+            reviewDue = reviewIsDue,
             pastDays = pastDays,
             loading = false,
         )

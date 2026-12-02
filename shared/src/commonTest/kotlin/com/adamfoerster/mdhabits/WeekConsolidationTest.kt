@@ -155,6 +155,7 @@ class WeekFileReviewFlowTest : MainDispatcherTest() {
             penalizeMissedHabits = habitSweep(tasks, ledger, iso),
             syncHealth = disabledHealthSync(fixedWeekCalculator(iso)),
             healthLogRepository = InMemoryHealthLogRepository(),
+            reviewDue = noReviewDue(),
         )
         keepHot(vm.state)
 
@@ -180,16 +181,17 @@ class WeekFileReviewFlowTest : MainDispatcherTest() {
             MarkdownWeeklyReviewRepository(store),
             MarkdownThemeRepository(vault),
             fixedWeekCalculator(iso),
+            com.adamfoerster.mdhabits.core.domain.usecase.BuildWeekSummaryUseCase(tasks, MarkdownPointsLedgerRepository(store)),
             fixedClock(iso),
         )
         keepHot(vm.state)
-        vm.onAction(ReviewAction.OnJournalChange("Great week."))
+        vm.onAction(ReviewAction.OnFeelingChange("Great week."))
         vm.onAction(ReviewAction.OnStartWeekClick)
 
-        // The journal landed in the previous week's file…
+        // The feeling landed in the previous week's file…
         assertEquals("2026-W26", vm.reviewWeekId)
         val previous = MarkdownCodecs.decodeWeekNote(vault.files.getValue("weeks/2026-W26.md"))!!
-        assertEquals("Great week.", previous.review?.journal)
+        assertEquals("Great week.", previous.review?.feeling)
 
         // …and the new week's file was created with the committed tasks.
         assertEquals("2026-W27", vm.planWeekId)

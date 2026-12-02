@@ -53,6 +53,7 @@ class PastDaysTest : MainDispatcherTest() {
         penalizeMissedHabits = habitSweep(tasks, ledger),
         syncHealth = disabledHealthSync(wc),
         healthLogRepository = InMemoryHealthLogRepository(),
+        reviewDue = noReviewDue(),
     )
 
     @Test

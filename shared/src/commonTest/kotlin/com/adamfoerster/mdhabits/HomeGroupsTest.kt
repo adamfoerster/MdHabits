@@ -46,6 +46,7 @@ class HomeGroupsTest : MainDispatcherTest() {
             penalizeMissedHabits = habitSweep(tasks, ledger),
             syncHealth = disabledHealthSync(wc),
             healthLogRepository = InMemoryHealthLogRepository(),
+            reviewDue = noReviewDue(),
         )
     }
 

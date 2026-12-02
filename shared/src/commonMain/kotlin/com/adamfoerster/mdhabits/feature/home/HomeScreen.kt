@@ -65,6 +65,8 @@ fun HomeRoot(
     onOpenRedeem: () -> Unit,
     onOpenReview: () -> Unit,
     onOpenWeekReport: (String) -> Unit,
+    /** What takes Home's place while the previous week's review is due; the features never import each other. */
+    reviewGate: @Composable () -> Unit = {},
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val strings = LocalStrings.current
@@ -76,6 +78,11 @@ fun HomeRoot(
             is HomeEvent.PointsEarned -> toast.show("+${event.points} ${strings.common.pointsWord} · ${event.title}")
             is HomeEvent.PenaltyApplied -> toast.show("−${event.pointCost} ${strings.common.pointsWord} · ${event.name}")
         }
+    }
+
+    if (!state.loading && state.reviewDue) {
+        reviewGate()
+        return
     }
 
     Box(Modifier.fillMaxSize()) {

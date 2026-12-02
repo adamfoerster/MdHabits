@@ -11,6 +11,18 @@ The short, user-facing version of these notes is shown in the app (the "What's n
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-02
+
+_Weekly review and year stats_
+
+### Added
+
+- Weekly review lists everything done in the week with statistics (check-offs, active days, points earned/lost/spent, missed habit days and deadlines), asks for a one-line feeling and whether each theme objective progressed, stayed the same or regressed, and stores feeling, progress and the week's stats in the week note's frontmatter (`feeling`, `progress`, `stats`) for the year-end theme review.
+
+### Changed
+
+- When the previous week has records and no submitted review, Home shows the review until it is submitted (the other tabs stay reachable); the 1–5 proximity question and the review journal box are replaced by the feeling line and per-objective progress (existing journals are kept); week notes keep unknown frontmatter properties.
+
 ## [0.31.0] - 2026-12-01
 
 _Collapsible Home groups_

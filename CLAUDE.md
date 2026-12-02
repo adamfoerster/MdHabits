@@ -160,10 +160,11 @@ entry and the iOS project disagree.
   directly. The store also migrates pre-0.7.0 vaults (separate `ledger/` and `reviews/`
   notes) on load. The Home weekly-review button shows only while the current week
   holds no planned or completed task (a habit charge alone doesn't count as starting a week);
-  submitting the review writes the journal into the previous week's note and creates the new one.
+  submitting the review writes the feeling, per-objective progress and the week's stats into the previous week's note and creates the new one.
+  While the previous week has a record (`observeRecordedWeekIds`) and no submitted review (`ObserveWeeklyReviewDueUseCase`), `HomeRoot` renders the review (`reviewGate`, supplied by `MainScaffold`) instead of Home; other tabs stay reachable. The `stats` are a snapshot taken at submission, kept in the frontmatter so closed weeks still expose them for the year-end review.
 - Week note format (`MarkdownCodecs.encodeWeekNote`): frontmatter holds `week` (plain scalar),
   `closed`, `pointsAtWeekStart`, `pointsAtWeekEnd` (closed weeks only) and the review fields
-  (`ratings`, `planned`, `submittedAt`); the body holds the journal, then `## Health`,
+  (`feeling`, `progress`, `stats`, `planned`, `submittedAt`, plus legacy `ratings`); unknown frontmatter keys are preserved (`WeekNote.extraFields`). The body holds the journal, then `## Health`,
   `## Instances` (`- [x] <completedOn> | <planned> | [[<root>/tasks/<id>|<title>]] | <dates JSON>`)
   and `## Ledger` (`- <ts> | <SOURCE> | [[<root>/<dir>/<id>|<name>]][@<date>] | <delta> | <id>`; an
   objective links into its theme note with its id as the anchor, `[[<root>/theme/<year>#<id>|<name>]]`).

@@ -185,6 +185,45 @@ class MarkdownRepositoriesTest {
         assertEquals(mapOf("obj-1" to 4), review?.objectiveRatings)
     }
 
+    @Test
+    fun reviewFeelingProgressAndStatsPersistAcrossRepositoryInstances() = runTest {
+        val stats = com.adamfoerster.mdhabits.core.domain.model.WeekStats(
+            completions = 2, tasksCompleted = 1, activeDays = 2, habitDaysMissed = 0, deadlinesMissed = 0,
+            penalties = 0, rewardsRedeemed = 0, objectivesAchieved = 0, pointsEarned = 20, pointsLost = 0,
+            pointsSpent = 0, net = 20, endingBalance = 20, byObjective = mapOf("o1" to 2),
+        )
+        reviewRepo().upsert(
+            WeeklyReview(
+                weekId = "2026-W26",
+                feeling = "Tranquila",
+                objectiveProgress = mapOf("o1" to com.adamfoerster.mdhabits.core.domain.model.ObjectiveProgress.REGRESSED),
+                stats = stats,
+                submittedAt = Instant.parse("2026-06-28T18:00:00Z"),
+            ),
+        )
+
+        val review = reviewRepo().getReview("2026-W26")!!
+        assertEquals("Tranquila", review.feeling)
+        assertEquals(
+            mapOf("o1" to com.adamfoerster.mdhabits.core.domain.model.ObjectiveProgress.REGRESSED),
+            review.objectiveProgress,
+        )
+        assertEquals(stats, review.stats)
+    }
+
+    @Test
+    fun anUnknownFrontmatterKeyInAWeekNoteSurvivesAReviewWrite() = runTest {
+        vault.write(
+            "weeks", "2026-W26.md",
+            "---\nweek: 2026-W26\nclosed: false\nmood_color: \"blue\"\n---\n\n## Instances\n\n- [ ] | true | [[MdHabits/tasks/t-1|Orar]] | []\n",
+        )
+        reviewRepo().upsert(WeeklyReview("2026-W26", feeling = "ok"))
+
+        val text = vault.files.getValue("weeks/2026-W26.md")
+        assertTrue("mood_color: \"blue\"" in text.lines(), text)
+        assertTrue("feeling: \"ok\"" in text.lines(), text)
+    }
+
     private fun event(
         id: String,
         weekId: String,

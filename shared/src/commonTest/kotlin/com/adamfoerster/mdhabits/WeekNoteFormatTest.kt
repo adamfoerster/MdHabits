@@ -6,11 +6,13 @@ import com.adamfoerster.mdhabits.core.data.markdown.MarkdownTaskRepository
 import com.adamfoerster.mdhabits.core.data.markdown.MarkdownWeekStore
 import com.adamfoerster.mdhabits.core.data.markdown.WeekNote
 import com.adamfoerster.mdhabits.core.domain.model.DailyHealth
+import com.adamfoerster.mdhabits.core.domain.model.ObjectiveProgress
 import com.adamfoerster.mdhabits.core.domain.model.PointsEvent
 import com.adamfoerster.mdhabits.core.domain.model.PointsSource
 import com.adamfoerster.mdhabits.core.domain.model.Recurrence
 import com.adamfoerster.mdhabits.core.domain.model.Task
 import com.adamfoerster.mdhabits.core.domain.model.TaskInstance
+import com.adamfoerster.mdhabits.core.domain.model.WeekStats
 import com.adamfoerster.mdhabits.core.domain.model.WeeklyReview
 import com.adamfoerster.mdhabits.core.domain.model.displayLabel
 import com.adamfoerster.mdhabits.core.domain.usecase.CompleteTaskUseCase
@@ -162,6 +164,99 @@ class WeekNoteFormatTest {
         val note = MarkdownCodecs.decodeWeekNote(text)!!
         assertFalse(note.closed)
         assertEquals(1, note.events.size)
+    }
+
+    private val stats = WeekStats(
+        completions = 10, tasksCompleted = 4, activeDays = 5, habitDaysMissed = 1, deadlinesMissed = 1,
+        penalties = 1, rewardsRedeemed = 1, objectivesAchieved = 1, pointsEarned = 78, pointsLost = 27,
+        pointsSpent = 30, net = 21, endingBalance = 221, byObjective = mapOf("o1" to 3, "o2" to 1),
+    )
+
+    private val reviewWithStats = WeeklyReview(
+        weekId = "2026-W41",
+        feeling = "Cansado, mas feliz",
+        objectiveProgress = mapOf("o1" to ObjectiveProgress.PROGRESSED),
+        stats = stats,
+        submittedAt = Instant.parse("2026-10-12T21:10:00Z"),
+    )
+
+    @Test
+    fun encodesFeelingProgressAndStatsAsCompactFrontmatter() {
+        val text = MarkdownCodecs.encodeWeekNote(WeekNote("2026-W41", review = reviewWithStats), "MdHabits")
+        val lines = text.lines()
+        assertTrue("feeling: \"Cansado, mas feliz\"" in lines, text)
+        assertTrue("progress: {\"o1\":\"PROGRESSED\"}" in lines, text)
+        assertTrue(
+            "stats: {\"completions\":10,\"tasksCompleted\":4,\"activeDays\":5,\"habitDaysMissed\":1," +
+                "\"deadlinesMissed\":1,\"penalties\":1,\"rewardsRedeemed\":1,\"objectivesAchieved\":1," +
+                "\"pointsEarned\":78,\"pointsLost\":27,\"pointsSpent\":30,\"net\":21," +
+                "\"endingBalance\":221,\"byObjective\":{\"o1\":3,\"o2\":1}}" in lines,
+            text,
+        )
+        // ratings is written only when there are legacy ratings.
+        assertTrue(lines.none { it.startsWith("ratings:") }, text)
+        assertEquals(reviewWithStats, MarkdownCodecs.decodeWeekNote(text)!!.review)
+    }
+
+    @Test
+    fun feelingProgressAndStatsAreOmittedWhenUnset() {
+        val text = MarkdownCodecs.encodeWeekNote(
+            WeekNote("2026-W41", review = WeeklyReview("2026-W41", journal = "x")),
+        )
+        val lines = text.lines()
+        assertTrue(lines.none { it.startsWith("feeling:") || it.startsWith("progress:") || it.startsWith("stats:") }, text)
+    }
+
+    @Test
+    fun aClosedNoteStillDecodesFeelingProgressAndStats() {
+        val open = WeekNote("2026-W41", review = reviewWithStats, pointsAtWeekStart = 100)
+        val text = MarkdownCodecs.encodeWeekNote(open.copy(closed = true, pointsAtWeekEnd = 221))
+        val closed = MarkdownCodecs.decodeWeekNote(text)!!
+        assertTrue(closed.closed)
+        assertEquals("Cansado, mas feliz", closed.review?.feeling)
+        assertEquals(mapOf("o1" to ObjectiveProgress.PROGRESSED), closed.review?.objectiveProgress)
+        assertEquals(stats, closed.review?.stats)
+    }
+
+    @Test
+    fun decodingTheNewKeysIsLenient() {
+        fun decode(extra: String) = MarkdownCodecs.decodeWeekNote(
+            "---\nweek: 2026-W41\nclosed: false\n" + extra + "\n---\n",
+        )!!.review
+
+        assertEquals(
+            mapOf("o2" to ObjectiveProgress.SAME),
+            decode("progress: {\"o1\":\"BETTER\",\"o2\":\"SAME\"}")?.objectiveProgress,
+        )
+        assertEquals(
+            WeekStats(2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, emptyMap()),
+            decode("stats: {\"completions\":2}")?.stats,
+        )
+        // A note with a non-object stats still counts as having a review, but reads no stats.
+        assertNull(decode("stats: \"x\"")?.stats)
+        // Any of the three keys alone means the note has a review.
+        assertEquals("hm", decode("feeling: \"hm\"")?.feeling)
+    }
+
+    @Test
+    fun unknownFrontmatterKeysAndJournalProseSurviveARoundTrip() {
+        val plain = MarkdownCodecs.encodeWeekNote(
+            WeekNote("2026-W41", review = WeeklyReview("2026-W41", journal = "Semana boa.\n\nCom dois paragrafos."), pointsAtWeekStart = 0),
+        )
+        val text = plain.replaceFirst("\n---\n", "\nmood_color: \"blue\"\n---\n")
+        assertTrue("mood_color: \"blue\"" in text.lines(), text)
+
+        val decoded = MarkdownCodecs.decodeWeekNote(text)!!
+        assertEquals(text, MarkdownCodecs.encodeWeekNote(decoded))
+    }
+
+    @Test
+    fun aClosedNoteWithAnUnknownKeyKeepsItWhenReEncoded() {
+        val closedText = MarkdownCodecs.encodeWeekNote(
+            WeekNote("2026-W41", closed = true, pointsAtWeekStart = 1, pointsAtWeekEnd = 2),
+        ).replaceFirst("\n---\n", "\nmood_color: \"blue\"\n---\n")
+        val decoded = MarkdownCodecs.decodeWeekNote(closedText)!!
+        assertEquals(closedText, MarkdownCodecs.encodeWeekNote(decoded))
     }
 }
 

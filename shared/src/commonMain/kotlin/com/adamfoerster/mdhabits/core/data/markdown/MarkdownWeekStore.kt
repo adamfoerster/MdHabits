@@ -15,6 +15,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
+import kotlinx.serialization.json.JsonElement
 
 /**
  * Everything the app stores for one ISO week, kept in a single `weeks/<weekId>.md` note.
@@ -35,6 +36,8 @@ data class WeekNote(
     val pointsAtWeekStart: Int? = null,
     /** Set only on a [closed] week. */
     val pointsAtWeekEnd: Int? = null,
+    /** Frontmatter keys this app doesn't know (added in Obsidian), re-emitted untouched. */
+    val extraFields: Map<String, JsonElement> = emptyMap(),
 )
 
 /** The balance at the start and end of a week. */
