@@ -8,13 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -25,15 +23,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.adamfoerster.mdhabits.core.designsystem.components.BackSquareButton
 import com.adamfoerster.mdhabits.core.designsystem.components.Chevron
-import com.adamfoerster.mdhabits.core.designsystem.components.CommitCheckbox
 import com.adamfoerster.mdhabits.core.designsystem.components.Kicker
 import com.adamfoerster.mdhabits.core.designsystem.components.PaperTextField
 import com.adamfoerster.mdhabits.core.designsystem.components.PrimaryButton
 import com.adamfoerster.mdhabits.core.designsystem.components.SectionLabel
-import com.adamfoerster.mdhabits.core.designsystem.components.dashedBorder
-import com.adamfoerster.mdhabits.core.designsystem.components.frequencyLabel
 import com.adamfoerster.mdhabits.core.designsystem.components.handStyle
 import com.adamfoerster.mdhabits.core.designsystem.components.paperCard
 import com.adamfoerster.mdhabits.core.designsystem.components.paperClick
@@ -41,8 +35,6 @@ import com.adamfoerster.mdhabits.core.designsystem.components.sansStyle
 import com.adamfoerster.mdhabits.core.designsystem.theme.Paper
 import com.adamfoerster.mdhabits.core.domain.model.ObjectiveProgress
 import com.adamfoerster.mdhabits.core.domain.model.PointsEvent
-import com.adamfoerster.mdhabits.core.domain.model.Recurrence
-import com.adamfoerster.mdhabits.core.domain.model.Task
 import com.adamfoerster.mdhabits.core.domain.model.displayLabel
 import com.adamfoerster.mdhabits.core.i18n.LocalStrings
 import com.adamfoerster.mdhabits.core.i18n.Strings
@@ -85,7 +77,6 @@ fun ReviewScreen(
 
     Box(Modifier.fillMaxSize().background(Paper.bg)) {
         val scroll = rememberScrollState()
-        LaunchedEffect(state.step) { scroll.scrollTo(0) }
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             // Back link.
             if (showBack) {
@@ -105,36 +96,15 @@ fun ReviewScreen(
             Column(Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 8.dp)) {
                 Kicker(strings.review.kicker(state.reviewWeekNumber))
                 Text(
-                    if (state.step == 1) strings.review.title1 else strings.review.title2,
+                    strings.review.title1,
                     Modifier.padding(top = 2.dp),
                     style = handStyle(34.sp),
                 )
-                Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StepBar(Paper.accent, Modifier.weight(1f))
-                    StepBar(
-                        if (state.step == 2) Paper.accent else Paper.marginRed.copy(alpha = 0.22f),
-                        Modifier.weight(1f),
-                    )
-                }
-                Text(
-                    if (state.step == 1) strings.review.step1 else strings.review.step2,
-                    Modifier.padding(top = 6.dp),
-                    style = sansStyle(11.5.sp, Paper.muted, FontWeight.Medium),
-                )
             }
 
-            if (state.step == 1) {
-                RetrospectiveStep(strings, state, onAction)
-            } else {
-                CommitStep(strings, state, onAction)
-            }
+            RetrospectiveStep(strings, state, onAction)
         }
     }
-}
-
-@Composable
-private fun StepBar(color: Color, modifier: Modifier) {
-    Box(modifier.height(4.dp).clip(RoundedCornerShape(2.dp)).background(color))
 }
 
 @Composable
@@ -246,8 +216,8 @@ private fun RetrospectiveStep(
             Text(review.answerAllHint, style = sansStyle(12.sp, Paper.muted))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            PrimaryButton(review.planNext, Modifier.weight(1f), enabled = state.canContinue) {
-                onAction(ReviewAction.OnNextClick)
+            PrimaryButton(review.startWeek, Modifier.weight(1f), enabled = state.canContinue) {
+                onAction(ReviewAction.OnStartWeekClick)
             }
         }
     }
@@ -308,92 +278,3 @@ private fun ProgressChips(
     }
 }
 
-@Composable
-private fun CommitStep(
-    strings: Strings,
-    state: ReviewState,
-    onAction: (ReviewAction) -> Unit,
-) {
-    val range = state.planWeekRange ?: return
-    val rangeLabel = "${strings.common.shortDate(range.start.dayOfMonth, range.start.monthNumber)} – " +
-        strings.common.shortDate(range.endInclusive.dayOfMonth, range.endInclusive.monthNumber)
-
-    Column(
-        Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(
-            strings.review.commitIntro(state.planWeekNumber, rangeLabel),
-            style = sansStyle(14.sp, Paper.body, lineHeight = 22.sp),
-        )
-
-        val groups = listOf(
-            strings.home.recurrentSection to state.tasks.filter { it.recurrence != Recurrence.ADHOC },
-            strings.home.adhocSection to state.tasks.filter { it.recurrence == Recurrence.ADHOC },
-        ).filter { it.second.isNotEmpty() }
-
-        groups.forEach { (title, tasks) ->
-            Column {
-                SectionLabel(title, Modifier.padding(bottom = 8.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                    tasks.forEach { task ->
-                        CommitRow(
-                            task = task,
-                            selected = task.id in state.commitIds,
-                            recurrenceLabel = strings.frequencyLabel(task),
-                        ) { onAction(ReviewAction.OnCommitToggle(task.id)) }
-                    }
-                }
-            }
-        }
-
-        // Summary.
-        val committed = state.tasks.filter { it.id in state.commitIds }
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .dashedBorder(radius = 13)
-                .clip(RoundedCornerShape(13.dp))
-                .background(Paper.inset)
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-        ) {
-            Text(
-                strings.review.commitSummary(committed.size, committed.sumOf { it.points }),
-                style = sansStyle(14.sp, Paper.ink, FontWeight.SemiBold),
-            )
-        }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            BackSquareButton { onAction(ReviewAction.OnBackToStep1Click) }
-            PrimaryButton(strings.review.startWeek, Modifier.weight(1f)) {
-                onAction(ReviewAction.OnStartWeekClick)
-            }
-        }
-    }
-}
-
-@Composable
-private fun CommitRow(task: Task, selected: Boolean, recurrenceLabel: String, onToggle: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(13.dp))
-            .background(if (selected) Paper.inset else Paper.card)
-            .border(
-                1.5.dp,
-                if (selected) Paper.selectedBorder else Paper.border,
-                RoundedCornerShape(13.dp),
-            )
-            .paperClick(onClick = onToggle)
-            .padding(horizontal = 15.dp, vertical = 13.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        CommitCheckbox(checked = selected)
-        Column(Modifier.weight(1f)) {
-            Text(task.title, style = sansStyle(15.sp, Paper.ink, FontWeight.SemiBold))
-            Text(recurrenceLabel, style = sansStyle(11.5.sp, Paper.muted))
-        }
-        Text("+${task.points}", style = handStyle(16.sp, Paper.subtle))
-    }
-}

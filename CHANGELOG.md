@@ -11,6 +11,12 @@ The short, user-facing version of these notes is shown in the app (the "What's n
 
 ## [Unreleased]
 
+## [0.32.1] - 2026-12-02
+
+### Changed
+
+- Weekly review is a single screen: the "week ahead" commitments step is removed, and submitting the review plans every active task (except finished ad-hoc ones) for the new week, as the pre-selected default did.
+
 ## [0.32.0] - 2026-12-02
 
 _Weekly review and year stats_

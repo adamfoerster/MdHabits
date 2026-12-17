@@ -51,21 +51,6 @@ class ReviewViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun commitmentsStartWithEveryTaskAndCanBeToggledOff() = runTest {
-        val tasks = InMemoryTaskRepository()
-        tasks.upsert(Task("t1", "A", points = 10))
-        tasks.upsert(Task("t2", "B", points = 5))
-        val wc = fixedWeekCalculator()
-
-        val vm = newVm(tasks = tasks)
-        keepHot(vm.state)
-
-        assertEquals(setOf("t1", "t2"), vm.state.value.commitIds)
-        vm.onAction(ReviewAction.OnCommitToggle("t2"))
-        assertEquals(setOf("t1"), vm.state.value.commitIds)
-    }
-
-    @Test
     fun submitWritesReviewIntoPreviousWeekAndPlansTheNewWeek() = runTest {
         val tasks = InMemoryTaskRepository()
         tasks.upsert(Task("t1", "A", points = 10))
@@ -78,7 +63,6 @@ class ReviewViewModelTest : MainDispatcherTest() {
         val vm = newVm(tasks = tasks, reviews = reviews, theme = theme)
         keepHot(vm.state)
 
-        vm.onAction(ReviewAction.OnCommitToggle("t2")) // drop t2 from the new week
         vm.onAction(ReviewAction.OnFeelingChange("Solid week"))
         vm.onAction(ReviewAction.OnObjectiveProgress("o1", ObjectiveProgress.PROGRESSED))
 
@@ -92,7 +76,7 @@ class ReviewViewModelTest : MainDispatcherTest() {
         assertEquals(wc.previousWeekId(), vm.reviewWeekId)
         val saved = reviews.getReview(vm.reviewWeekId)!!
         assertEquals("Solid week", saved.feeling)
-        assertEquals(setOf("t1"), saved.plannedTaskIds.toSet())
+        assertEquals(setOf("t1", "t2"), saved.plannedTaskIds.toSet())
         assertEquals(mapOf("o1" to ObjectiveProgress.PROGRESSED), saved.objectiveProgress)
 
         // …and the commitments start the current week.
@@ -101,7 +85,7 @@ class ReviewViewModelTest : MainDispatcherTest() {
             .filter { it.planned }
             .map { it.taskId }
             .toSet()
-        assertEquals(setOf("t1"), planned)
+        assertEquals(setOf("t1", "t2"), planned)
         assertTrue(tasks.observeWeekStarted(vm.planWeekId).first())
     }
 
@@ -151,16 +135,12 @@ class ReviewViewModelTest : MainDispatcherTest() {
         assertEquals("2026-W26", vm.reviewWeekId)
         assertEquals(26, vm.state.value.reviewWeekNumber)
         assertEquals("2026-W27", vm.planWeekId)
-        assertEquals(27, vm.state.value.planWeekNumber)
-        assertEquals(LocalDate(2026, 6, 29), vm.state.value.planWeekRange!!.start)
-        assertEquals(LocalDate(2026, 7, 5), vm.state.value.planWeekRange!!.endInclusive)
     }
 
     @Test
-    fun startsAtStepOneWithNothingAnswered() = runTest {
+    fun startsWithNothingAnswered() = runTest {
         val vm = newVm(theme = themeWith("o1"))
         keepHot(vm.state)
-        assertEquals(1, vm.state.value.step)
         assertEquals("", vm.state.value.feeling)
         assertEquals(emptyMap(), vm.state.value.progress)
         assertEquals(listOf("o1"), vm.state.value.objectives.map { it.id })
@@ -196,9 +176,7 @@ class ReviewViewModelTest : MainDispatcherTest() {
         keepHot(vm.state)
         val events = collectEvents(vm, reviews)
 
-        // Blocked: no step change, no write, no event.
-        vm.onAction(ReviewAction.OnNextClick)
-        assertEquals(1, vm.state.value.step)
+        // Blocked: no write, no event.
         vm.onAction(ReviewAction.OnStartWeekClick)
         assertEquals(null, reviews.getReview("2026-W26")?.submittedAt)
         assertEquals(emptyList(), events.received)
@@ -211,8 +189,8 @@ class ReviewViewModelTest : MainDispatcherTest() {
         vm.onAction(ReviewAction.OnObjectiveProgress("o3", ObjectiveProgress.REGRESSED))
         assertTrue(vm.state.value.canContinue)
 
-        vm.onAction(ReviewAction.OnNextClick)
-        assertEquals(2, vm.state.value.step)
+        vm.onAction(ReviewAction.OnStartWeekClick)
+        assertEquals<List<ReviewEvent>>(listOf(ReviewEvent.Submitted), events.received)
     }
 
     @Test
@@ -222,25 +200,6 @@ class ReviewViewModelTest : MainDispatcherTest() {
         assertFalse(vm.state.value.canContinue)
         vm.onAction(ReviewAction.OnFeelingChange("fine"))
         assertTrue(vm.state.value.canContinue)
-    }
-
-    @Test
-    fun navigatesBetweenStepsAndTogglingTwiceRestoresCommitment() = runTest {
-        val tasks = InMemoryTaskRepository()
-        tasks.upsert(Task("t1", "A", points = 10))
-        tasks.upsert(Task("t2", "B", points = 5))
-        val vm = newVm(tasks = tasks)
-        keepHot(vm.state)
-
-        vm.onAction(ReviewAction.OnFeelingChange("x"))
-        vm.onAction(ReviewAction.OnNextClick)
-        assertEquals(2, vm.state.value.step)
-        vm.onAction(ReviewAction.OnBackToStep1Click)
-        assertEquals(1, vm.state.value.step)
-
-        vm.onAction(ReviewAction.OnCommitToggle("t2"))
-        vm.onAction(ReviewAction.OnCommitToggle("t2"))
-        assertEquals(setOf("t1", "t2"), vm.state.value.commitIds)
     }
 
     @Test
@@ -283,7 +242,7 @@ class ReviewViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun finishedAdhocTasksAreNotOfferedForPlanning() = runTest {
+    fun finishedAdhocTasksAreNotPlanned() = runTest {
         val tasks = InMemoryTaskRepository()
         val ledger = InMemoryPointsLedgerRepository()
         val wc = fixedWeekCalculator()
@@ -291,14 +250,31 @@ class ReviewViewModelTest : MainDispatcherTest() {
         tasks.upsert(done)
         tasks.upsert(Task("t2", "Pay rent", points = 5, recurrence = Recurrence.ADHOC))
         CompleteTaskUseCase(tasks, ledger)(done, wc.previousWeekId(), nowCompleted = true)
+        val reviews = InMemoryWeeklyReviewRepository()
 
         val vm = ReviewViewModel(
-            tasks, ledger, InMemoryWeeklyReviewRepository(), InMemoryThemeRepository(), wc,
-            BuildWeekSummaryUseCase(tasks, ledger),
+            tasks, ledger, reviews, InMemoryThemeRepository(), wc,
+            BuildWeekSummaryUseCase(tasks, ledger), fixedClock(),
         )
         keepHot(vm.state)
+        vm.onAction(ReviewAction.OnFeelingChange("ok"))
+        vm.onAction(ReviewAction.OnStartWeekClick)
 
-        assertEquals(listOf("t2"), vm.state.value.tasks.map { it.id })
-        assertEquals(setOf("t2"), vm.state.value.commitIds)
+        val planned = tasks.observeInstances("2026-W27").first().filter { it.planned }.map { it.taskId }.toSet()
+        assertEquals(setOf("t2"), planned)
+        assertEquals(listOf("t2"), reviews.getReview("2026-W26")!!.plannedTaskIds)
+    }
+
+    @Test
+    fun submitRightAfterOpeningPlansEveryEligibleTask() = runTest {
+        val tasks = InMemoryTaskRepository()
+        tasks.upsert(Task("t1", "A", points = 10))
+        tasks.upsert(Task("t2", "B", points = 5))
+        val vm = newVm(tasks = tasks)
+        vm.onAction(ReviewAction.OnFeelingChange("quick"))
+        vm.onAction(ReviewAction.OnStartWeekClick)
+
+        val planned = tasks.observeInstances("2026-W27").first().filter { it.planned }.map { it.taskId }.toSet()
+        assertEquals(setOf("t1", "t2"), planned)
     }
 }

@@ -44,6 +44,16 @@ object ReleaseNotes {
 
     val all: List<ReleaseNote> = listOf(
         ReleaseNote(
+            version = "0.32.1",
+            features = listOf(
+                LocalizedText(
+                    "The weekly review is now a single screen: once you've told how the week went, it's done. No more commitments screen afterwards.",
+                    "A revisão semanal agora é uma tela só: depois de contar como foi a semana, ela está concluída. Não há mais a tela de compromissos em seguida.",
+                    "La revisión semanal ahora es una sola pantalla: después de contar cómo fue la semana, está lista. Ya no aparece la pantalla de compromisos después.",
+                ),
+            ),
+        ),
+        ReleaseNote(
             version = "0.32.0",
             features = listOf(
                 LocalizedText(

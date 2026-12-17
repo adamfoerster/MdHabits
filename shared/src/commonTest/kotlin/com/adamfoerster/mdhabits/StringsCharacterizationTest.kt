@@ -211,9 +211,6 @@ internal fun flattenStrings(s: Strings): Map<String, String> {
     m["progressTemplate"] = s.themeScreen.progressTemplate
     m["revKickerTemplate"] = s.review.kickerTemplate
     m["revTitle1"] = s.review.title1
-    m["revTitle2"] = s.review.title2
-    m["revStep1"] = s.review.step1
-    m["revStep2"] = s.review.step2
     m["revReport"] = s.review.report
     m["statTasksDone"] = s.review.statTasksDone
     m["statPointsEarned"] = s.review.statPointsEarned
@@ -237,9 +234,6 @@ internal fun flattenStrings(s: Strings): Map<String, String> {
     m["revProgressQ"] = s.review.progressQ
     s.review.progressLabels.forEachIndexed { i, v -> m["progressLabels[$i]"] = v }
     m["revAnswerAllHint"] = s.review.answerAllHint
-    m["revPlanNext"] = s.review.planNext
-    m["revCommitIntroTemplate"] = s.review.commitIntroTemplate
-    m["revCommitSummaryTemplate"] = s.review.commitSummaryTemplate
     m["revStartWeek"] = s.review.startWeek
     m["seeWeeks"] = s.home.seeWeeks
     m["weekPickerTitle"] = s.report.weekPickerTitle
@@ -286,8 +280,6 @@ internal fun flattenStrings(s: Strings): Map<String, String> {
     m["fn:themeKicker(2026)"] = s.themeScreen.kicker(2026)
     m["fn:progressOf(10,50)"] = s.themeScreen.progressOf(10, 50)
     m["fn:revKicker(27)"] = s.review.kicker(27)
-    m["fn:revCommitIntro(27)"] = s.review.commitIntro(27, "29 jun – 5 jul")
-    m["fn:revCommitSummary(3,40)"] = s.review.commitSummary(3, 40)
     m["fn:cad.due"] = s.cad.due("2026-12-01")
     m["fn:cad.search"] = s.cad.search("tasks")
     m["fn:cad.showing"] = s.cad.showing(3, 12, "tasks")

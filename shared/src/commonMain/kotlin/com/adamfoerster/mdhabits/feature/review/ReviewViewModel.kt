@@ -3,7 +3,6 @@ package com.adamfoerster.mdhabits.feature.review
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adamfoerster.mdhabits.core.domain.datetime.WeekCalculator
-import com.adamfoerster.mdhabits.core.domain.datetime.WeekRange
 import com.adamfoerster.mdhabits.core.domain.model.Objective
 import com.adamfoerster.mdhabits.core.domain.model.ObjectiveProgress
 import com.adamfoerster.mdhabits.core.domain.model.Recurrence
@@ -20,7 +19,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -31,17 +29,12 @@ import kotlinx.datetime.minus
 const val FEELING_MAX = 140
 
 data class ReviewState(
-    val step: Int = 1,
-    val tasks: List<Task> = emptyList(),
     val summary: WeekSummary? = null,
-    val commitIds: Set<String> = emptySet(),
     val feeling: String = "",
     /** The objectives of the theme of the reviewed week's year. */
     val objectives: List<Objective> = emptyList(),
     val progress: Map<String, ObjectiveProgress> = emptyMap(),
     val reviewWeekNumber: Int = 0,
-    val planWeekNumber: Int = 0,
-    val planWeekRange: WeekRange? = null,
 ) {
     val canContinue: Boolean
         get() = feeling.isNotBlank() && objectives.all { it.id in progress }
@@ -50,9 +43,6 @@ data class ReviewState(
 sealed interface ReviewAction {
     data class OnFeelingChange(val text: String) : ReviewAction
     data class OnObjectiveProgress(val objectiveId: String, val progress: ObjectiveProgress) : ReviewAction
-    data object OnNextClick : ReviewAction
-    data object OnBackToStep1Click : ReviewAction
-    data class OnCommitToggle(val taskId: String) : ReviewAction
     data object OnStartWeekClick : ReviewAction
     data object OnBackClick : ReviewAction
 }
@@ -80,7 +70,7 @@ class ReviewViewModel(
     private var legacyRatings: Map<String, Int> = emptyMap()
 
     // The review looks back at the week that just ended and plans the week that just started:
-    // the journal/report target the previous week's note, the commitments create the new one.
+    // the journal/report target the previous week's note, submitting plans every active task in the new one.
     private val previousMonday = weekCalculator.rangeOf().start.minus(7, DateTimeUnit.DAY)
     val reviewWeekId: String = weekCalculator.weekId(previousMonday)
 
@@ -91,8 +81,6 @@ class ReviewViewModel(
     private val _state = MutableStateFlow(
         ReviewState(
             reviewWeekNumber = weekCalculator.isoWeek(previousMonday).second,
-            planWeekNumber = weekCalculator.isoWeek(weekCalculator.today()).second,
-            planWeekRange = weekCalculator.rangeOf(),
         ),
     )
     val state: StateFlow<ReviewState> = _state.asStateFlow()
@@ -103,29 +91,12 @@ class ReviewViewModel(
 
     init {
         viewModelScope.launch {
-            combine(
-                taskRepository.observeTasks(activeOnly = true),
-                taskRepository.observeCompletedTaskIds(),
-            ) { tasks, everCompleted ->
-                tasks.filterNot { it.isFinishedAdhoc(everCompleted) }
-            }.collect { tasks ->
-                _state.update { it.copy(tasks = tasks) }
-            }
-        }
-        viewModelScope.launch {
             val summary = buildWeekSummary(reviewWeekId)
             _state.update { it.copy(summary = summary) }
         }
         viewModelScope.launch {
             val objectives = themeRepository.getTheme(reviewYear)?.objectives.orEmpty()
             _state.update { it.copy(objectives = objectives) }
-        }
-        // Pre-select every task as a commitment for the new week; the user unchecks what's out.
-        viewModelScope.launch {
-            val tasks = taskRepository.observeTasks(activeOnly = true).first()
-            val everCompleted = taskRepository.observeCompletedTaskIds().first()
-            val ids = tasks.filterNot { it.isFinishedAdhoc(everCompleted) }.map { it.id }.toSet()
-            _state.update { it.copy(commitIds = ids) }
         }
         // Restore a draft review if one exists.
         viewModelScope.launch {
@@ -147,12 +118,6 @@ class ReviewViewModel(
             is ReviewAction.OnObjectiveProgress -> _state.update {
                 it.copy(progress = it.progress + (action.objectiveId to action.progress))
             }
-            ReviewAction.OnNextClick -> _state.update { if (it.canContinue) it.copy(step = 2) else it }
-            ReviewAction.OnBackToStep1Click -> _state.update { it.copy(step = 1) }
-            is ReviewAction.OnCommitToggle -> _state.update {
-                val ids = it.commitIds
-                it.copy(commitIds = if (action.taskId in ids) ids - action.taskId else ids + action.taskId)
-            }
             ReviewAction.OnStartWeekClick -> submit()
             ReviewAction.OnBackClick -> Unit // navigation is the Root's job
         }
@@ -163,20 +128,24 @@ class ReviewViewModel(
         viewModelScope.launch {
             val current = _state.value
             if (!current.canContinue) return@launch
+            val everCompleted = taskRepository.observeCompletedTaskIds().first()
+            val planned = taskRepository.observeTasks(activeOnly = true).first()
+                .filterNot { it.isFinishedAdhoc(everCompleted) }
+                .map { it.id }
             val summary = buildWeekSummary(reviewWeekId)
             reviewRepository.upsert(
                 WeeklyReview(
                     weekId = reviewWeekId,
                     journal = legacyJournal,
                     objectiveRatings = legacyRatings,
-                    plannedTaskIds = current.commitIds.toList(),
+                    plannedTaskIds = planned,
                     submittedAt = clock.now(),
                     feeling = current.feeling.trim(),
                     objectiveProgress = current.progress.filterKeys { id -> current.objectives.any { it.id == id } },
                     stats = summary.stats,
                 ),
             )
-            taskRepository.setPlanned(planWeekId, current.commitIds.toList())
+            taskRepository.setPlanned(planWeekId, planned)
             _events.emit(ReviewEvent.Submitted)
         }
     }

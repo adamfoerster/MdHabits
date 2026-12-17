@@ -283,9 +283,6 @@ private val En = Strings(
     review = ReviewStrings(
         kickerTemplate = "Review · Week %1",
         title1 = "How was your week?",
-        title2 = "The week ahead",
-        step1 = "Step 1 of 2 · Retrospective",
-        step2 = "Step 2 of 2 · Commitments",
         report = "Week report",
         statTasksDone = "Tasks completed",
         statPointsEarned = "Points earned",
@@ -309,9 +306,6 @@ private val En = Strings(
         progressQ = "How is each objective going?",
         progressLabels = listOf("Regressed", "Stayed the same", "Progressed"),
         answerAllHint = "Say how the week felt and answer every objective to continue.",
-        planNext = "Plan next week",
-        commitIntroTemplate = "Which tasks do you commit to in week %1 (%2)? Select the ones for your list.",
-        commitSummaryTemplate = "%1 tasks · up to %2 pts possible",
         startWeek = "Start the week",
     ),
     report = ReportStrings(
@@ -577,9 +571,6 @@ private val Pt = Strings(
     review = ReviewStrings(
         kickerTemplate = "Revisão · Semana %1",
         title1 = "Como foi sua semana?",
-        title2 = "A próxima semana",
-        step1 = "Passo 1 de 2 · Retrospectiva",
-        step2 = "Passo 2 de 2 · Compromissos",
         report = "Relatório da semana",
         statTasksDone = "Tarefas cumpridas",
         statPointsEarned = "Pontos ganhos",
@@ -603,9 +594,6 @@ private val Pt = Strings(
         progressQ = "Como vai cada objetivo?",
         progressLabels = listOf("Regredi", "Fiquei na mesma", "Progredi"),
         answerAllHint = "Conte como foi a semana e responda cada objetivo para continuar.",
-        planNext = "Planejar próxima semana",
-        commitIntroTemplate = "Com quais tarefas você se compromete na semana %1 (%2)? Selecione as que entram na sua lista.",
-        commitSummaryTemplate = "%1 tarefas · até %2 pts possíveis",
         startWeek = "Iniciar a semana",
     ),
     report = ReportStrings(
@@ -871,9 +859,6 @@ private val Es = Strings(
     review = ReviewStrings(
         kickerTemplate = "Revisión · Semana %1",
         title1 = "¿Cómo fue tu semana?",
-        title2 = "La próxima semana",
-        step1 = "Paso 1 de 2 · Retrospectiva",
-        step2 = "Paso 2 de 2 · Compromisos",
         report = "Informe de la semana",
         statTasksDone = "Tareas cumplidas",
         statPointsEarned = "Puntos ganados",
@@ -897,9 +882,6 @@ private val Es = Strings(
         progressQ = "¿Cómo va cada objetivo?",
         progressLabels = listOf("Retrocedí", "Me quedé igual", "Avancé"),
         answerAllHint = "Cuenta cómo fue la semana y responde cada objetivo para continuar.",
-        planNext = "Planear la próxima semana",
-        commitIntroTemplate = "¿Con qué tareas te comprometes en la semana %1 (%2)? Selecciona las que entran en tu lista.",
-        commitSummaryTemplate = "%1 tareas · hasta %2 pts posibles",
         startWeek = "Iniciar la semana",
     ),
     report = ReportStrings(
@@ -1228,9 +1210,6 @@ data class ThemeStrings(
 data class ReviewStrings(
     val kickerTemplate: String,
     val title1: String,
-    val title2: String,
-    val step1: String,
-    val step2: String,
     val report: String,
     val statTasksDone: String,
     val statPointsEarned: String,
@@ -1255,9 +1234,6 @@ data class ReviewStrings(
     /** Regressed, same, progressed — in the order of [com.adamfoerster.mdhabits.core.domain.model.ObjectiveProgress]. */
     val progressLabels: List<String>,
     val answerAllHint: String,
-    val planNext: String,
-    val commitIntroTemplate: String,
-    val commitSummaryTemplate: String,
     val startWeek: String,
 ) {
     fun kicker(week: Int): String = kickerTemplate.replace("%1", week.toString())
@@ -1269,12 +1245,6 @@ data class ReviewStrings(
     fun pointsLost(points: Int): String = if (points > 0) "-$points" else "0"
 
     fun times(count: Int): String = timesTemplate.replace("%1", count.toString())
-
-    fun commitIntro(week: Int, range: String): String =
-        commitIntroTemplate.replace("%1", week.toString()).replace("%2", range)
-
-    fun commitSummary(count: Int, points: Int): String =
-        commitSummaryTemplate.replace("%1", count.toString()).replace("%2", points.toString())
 }
 
 /** Past weeks picker and read-only report strings. */
